@@ -4766,3 +4766,199 @@ typeof import without parentheses is an error
 type Q = typeof import<T>;
 
 ---
+
+==================================================
+Type keywords as a function type's parameter name
+==================================================
+
+var f: (number) => number;
+var g: (number);
+type A = (string)[];
+type B = ({a: string}: T) => R;
+
+---
+
+(program
+  (variable_declaration
+    (variable_declarator
+      (identifier)
+      (type_annotation
+        (function_type
+          (formal_parameters
+            (required_parameter
+              (identifier)))
+          (predefined_type)))))
+  (variable_declaration
+    (variable_declarator
+      (identifier)
+      (type_annotation
+        (parenthesized_type
+          (predefined_type)))))
+  (type_alias_declaration
+    (type_identifier)
+    (array_type
+      (parenthesized_type
+        (predefined_type))))
+  (type_alias_declaration
+    (type_identifier)
+    (function_type
+      (formal_parameters
+        (required_parameter
+          (object_pattern
+            (pair_pattern
+              (property_identifier)
+              (identifier)))
+          (type_annotation
+            (type_identifier))))
+      (type_identifier))))
+
+==================================================
+Qualified type names whose first part is a type keyword
+==================================================
+
+var x: string.X;
+var y: any.a.B;
+const z = v as string.X;
+const w = (v as string).length;
+
+---
+
+(program
+  (variable_declaration
+    (variable_declarator
+      (identifier)
+      (type_annotation
+        (nested_type_identifier
+          (identifier)
+          (type_identifier)))))
+  (variable_declaration
+    (variable_declarator
+      (identifier)
+      (type_annotation
+        (nested_type_identifier
+          (nested_identifier
+            (identifier)
+            (property_identifier))
+          (type_identifier)))))
+  (lexical_declaration
+    (variable_declarator
+      (identifier)
+      (as_expression
+        (identifier)
+        (nested_type_identifier
+          (identifier)
+          (type_identifier)))))
+  (lexical_declaration
+    (variable_declarator
+      (identifier)
+      (member_expression
+        (parenthesized_expression
+          (as_expression
+            (identifier)
+            (predefined_type)))
+        (property_identifier)))))
+
+==================================================
+infer constraints and conditional types inside infer
+==================================================
+
+type X10<T> = T extends (infer U extends number ? 1 : 0) ? 1 : 0;
+type X12<T> = T extends (infer U extends number) ? 1 : 0;
+type X13<T> = T extends infer U extends number ? 1 : 0;
+type X15<T> = T extends { [P in infer U extends keyof T ? 1 : 0]: 1; } ? 1 : 0;
+type X20<T> = T extends [infer U extends string | number] ? U : never;
+
+---
+
+(program
+  (type_alias_declaration
+    (type_identifier)
+    (type_parameters
+      (type_parameter
+        (type_identifier)))
+    (conditional_type
+      (type_identifier)
+      (parenthesized_type
+        (conditional_type
+          (infer_type
+            (type_identifier))
+          (predefined_type)
+          (literal_type
+            (number))
+          (literal_type
+            (number))))
+      (literal_type
+        (number))
+      (literal_type
+        (number))))
+  (type_alias_declaration
+    (type_identifier)
+    (type_parameters
+      (type_parameter
+        (type_identifier)))
+    (conditional_type
+      (type_identifier)
+      (parenthesized_type
+        (infer_type
+          (type_identifier)
+          (predefined_type)))
+      (literal_type
+        (number))
+      (literal_type
+        (number))))
+  (type_alias_declaration
+    (type_identifier)
+    (type_parameters
+      (type_parameter
+        (type_identifier)))
+    (conditional_type
+      (type_identifier)
+      (infer_type
+        (type_identifier)
+        (predefined_type))
+      (literal_type
+        (number))
+      (literal_type
+        (number))))
+  (type_alias_declaration
+    (type_identifier)
+    (type_parameters
+      (type_parameter
+        (type_identifier)))
+    (conditional_type
+      (type_identifier)
+      (object_type
+        (index_signature
+          (mapped_type_clause
+            (type_identifier)
+            (conditional_type
+              (infer_type
+                (type_identifier))
+              (index_type_query
+                (type_identifier))
+              (literal_type
+                (number))
+              (literal_type
+                (number))))
+          (type_annotation
+            (literal_type
+              (number)))))
+      (literal_type
+        (number))
+      (literal_type
+        (number))))
+  (type_alias_declaration
+    (type_identifier)
+    (type_parameters
+      (type_parameter
+        (type_identifier)))
+    (conditional_type
+      (type_identifier)
+      (tuple_type
+        (infer_type
+          (type_identifier)
+          (union_type
+            (predefined_type)
+            (predefined_type))))
+      (type_identifier)
+      (predefined_type))))

@@ -85,6 +85,8 @@ module.exports = function defineGrammar(dialect) {
         'extends',
         'instantiation',
       ],
+      // `x as string.X` casts to the qualified name, as `x as a.b` does (#102, #125).
+      ['nested_type', $.predefined_type],
       [
         $.readonly_type,
         $.intersection_type,
@@ -113,7 +115,6 @@ module.exports = function defineGrammar(dialect) {
       [$.override_modifier, $.primary_expression],
       [$.decorator_call_expression, $.decorator],
       [$.literal_type, $.pattern],
-      [$.predefined_type, $.pattern],
       [$.new_expression, $.primary_expression],
       [$.meta_property, $.primary_expression],
       [$.construct_signature, $._property_name],
@@ -144,6 +145,12 @@ module.exports = function defineGrammar(dialect) {
       [$.nested_identifier, $.nested_type_identifier, $.primary_expression],
 
       [$._call_signature, $.function_type],
+      // `(number) => T` (a parameter named `number`) vs the parenthesized type
+      // `(number)`: `=>` decides, as in tsc's lookahead (#125).
+      [$.pattern, $.predefined_type],
+      [$.infer_type],
+      [$.primary_expression, $._type_keyword_name],
+      [$.primary_expression, $.pattern, $.predefined_type],
       [$._call_signature, $.constructor_type],
 
       [$.primary_expression, $._parameter_name],
@@ -953,10 +960,29 @@ module.exports = function defineGrammar(dialect) {
       // the type, so `x as a.b.C` casts to `a.b.C`, as in tsc, not
       // `(x as a.b).C` (#102). This replaces a declared conflict between the
       // two, which forked here and let the wrong reading win.
+      // A predefined type's name followed by `.` is a namespace, as in tsc's
+      // parseKeywordAndNoDot: `string.X` is a qualified name (#125).
       nested_type_identifier: $ => prec('nested_type', seq(
-        field('module', choice($.identifier, $.nested_identifier)),
+        field('module', choice(
+          $.identifier,
+          alias($._type_keyword_name, $.identifier),
+          $.nested_identifier,
+          alias($._type_keyword_nested_identifier, $.nested_identifier),
+        )),
         '.',
         field('name', $._type_identifier),
+      )),
+
+      _type_keyword_name: _ => prec('nested_type', choice('any', 'number', 'boolean', 'string', 'symbol', 'object', 'unknown', 'never')),
+
+      // `string.a` in `string.a.X`: the first part of a longer qualified type name.
+      _type_keyword_nested_identifier: $ => prec('member', seq(
+        field('object', choice(
+          alias($._type_keyword_name, $.identifier),
+          alias($._type_keyword_nested_identifier, $.member_expression),
+        )),
+        '.',
+        field('property', alias($.identifier, $.property_identifier)),
       )),
 
       interface_declaration: $ => seq(
@@ -1181,14 +1207,15 @@ module.exports = function defineGrammar(dialect) {
         '`',
       ),
 
-      infer_type: $ => prec.right(seq(
-        'infer',
-        $._type_identifier,
-        optional(seq(
-          'extends',
-          $.type,
-        )),
-      )),
+      // `infer U extends N` takes `extends N` as a constraint unless a `?` follows
+      // where a conditional type may stand: `(infer U extends N ? A : B)` is a
+      // conditional whose check type is `infer U`, as in tsc (#125). The two
+      // readings fork at `extends`; the next `?` (or its absence) decides.
+      infer_type: $ => choice(
+        seq('infer', $._type_identifier),
+        // Once taken, the constraint is as long as it can be (`infer U extends A | B`).
+        prec.right(seq('infer', $._type_identifier, 'extends', $.type)),
+      ),
 
       conditional_type: $ => prec.right(seq(
         field('left', $.type),

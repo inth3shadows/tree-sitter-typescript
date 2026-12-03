@@ -6,6 +6,22 @@ because editor queries match on node names.
 
 ## Unreleased
 
+### Fixes
+- A predefined type's name can be a function type's only parameter: `(number) => number` is a
+  `function_type` with a parameter named `number`, as in tsc (#125). It was a
+  `parenthesized_type` followed by an ERROR; `=>` now decides, so `(number)` alone stays a
+  parenthesized type. This also fixes a destructured parameter renamed to a type keyword,
+  `({a: string}: T) => R` (part of #47).
+- A qualified type name can start with a predefined type's name: `string.X`, `any.a.B`,
+  `x as string.X` (#125). `string` lexed as the keyword and the `.` was an ERROR; tsc reads a
+  type keyword followed by `.` as a namespace. `(x as string).length` is unchanged.
+- `infer U extends N ? A : B` is a conditional type whose check type is `infer U` wherever a
+  conditional type may stand: in parentheses, and in a mapped type's `in` or `as` clause
+  (#125). The `extends N` was always taken as the constraint, leaving the `?` an ERROR. Where
+  tsc does not allow a conditional type (`T extends infer U extends N ? A : B`, and with no `?`
+  after it) `extends N` stays the constraint, and a constraint still takes a whole union or
+  intersection (`infer U extends A | B`).
+
 ### Packaging
 - npm publishes only through trusted publishing (OIDC); the npm token is gone (#144).
 - A weekly workflow releases the next patch version every Monday when the grammar, scanner,
