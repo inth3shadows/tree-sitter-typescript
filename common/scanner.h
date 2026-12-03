@@ -240,11 +240,16 @@ static const char *const NON_FOLLOWING_MODIFIERS[] = {
 // An object type's last member needs no semicolon, so it is left out before a `}`
 // followed by `:`, `?` or `=` (comments may come between), which keeps the pattern
 // or the comparison alive. Before any other token it stays and decides for the
-// type. `,`, `)`, `}` and `]` are not in the list: there both readings stay alive
-// and the parser picks the wrong one for `g(e, f<{b}, c>(d))` and
-// `x = <T>f<[{b}]>(d)`, so `({a}, b) => R`, `({a}) => R` and `([{a}]: T) => R`
-// remain an ERROR. Without TYPE_MEMBER_END_MARKER the semicolon always stays:
+// type. Before `,`, `)`, `}` and `]` it is left out only when the `)` that closes
+// the enclosing parentheses is followed by `=>`, as tsc reads a parameter list
+// (isUnambiguouslyStartOfFunctionType): `({a}) => R`, `({a}, b) => R`,
+// `({a: {b}}: T) => R`, `([{a}]: T) => R` (#47). Leaving it out there keeps both
+// readings alive, and `=>` decides. Without the `=>` it stays: dropped everywhere,
+// the parser picks the wrong reading for `g(e, f<{b}, c>(d))` and
+// `x = <T>f<[{b}]>(d)`. Without TYPE_MEMBER_END_MARKER the semicolon always stays:
 // `c ? () => { let a\n} : b` and `c ? class { x\n} : e` need it.
+static bool closing_brace_ends_arrow_parameters(TSLexer *lexer);
+
 static bool scan_closing_brace(TSLexer *lexer, const bool *valid_symbols, bool *scanned_comment) {
     if (!valid_symbols[TYPE_MEMBER_END_MARKER]) {
         return true;
@@ -261,6 +266,11 @@ static bool scan_closing_brace(TSLexer *lexer, const bool *valid_symbols, bool *
         case '?':
         case '=':
             return false;
+        case ')':
+        case ',':
+        case '}':
+        case ']':
+            return !closing_brace_ends_arrow_parameters(lexer);
         default:
             return true;
     }
@@ -1024,6 +1034,47 @@ static bool advance_balanced(TSLexer *lexer, int32_t open, int32_t close, unsign
             depth++;
         } else if (c == close && --depth == 0) {
             return true;
+        }
+    }
+}
+
+// After an object type's or pattern's `}` (and the trivia after it): whether the
+// first `)` that closes past the current nesting is followed by `=>`. Brackets
+// opened after the `}` must close before it; `}` and `]` may close the patterns
+// around the `}` (`({a: {b}}) =>`, `([{a}]: T) =>`). The scan ends, keeping the
+// semicolon, at a `/` that starts no comment, at the end of input, or after
+// TYPE_ARGUMENTS_LOOKAHEAD characters.
+static bool closing_brace_ends_arrow_parameters(TSLexer *lexer) {
+    unsigned budget = TYPE_ARGUMENTS_LOOKAHEAD;
+    int depth = 0;
+    for (;;) {
+        int32_t c = lexer->lookahead;
+        if (c == '"' || c == '\'') {
+            if (!advance_string(lexer, &budget)) {
+                return false;
+            }
+            continue;
+        }
+        if (c == '`') {
+            if (!advance_template(lexer, &budget)) {
+                return false;
+            }
+            continue;
+        }
+        if (!lookahead_advance(lexer, &budget)) {
+            return false;
+        }
+        if (c == '/') {
+            if (!advance_comment_rest(lexer, &budget)) {
+                return false;
+            }
+        } else if (c == '(' || c == '[' || c == '{') {
+            depth++;
+        } else if (c == ']' || c == '}') {
+            depth--;
+        } else if (c == ')' && --depth < 0) {
+            return advance_trivia(lexer, &budget) && lexer->lookahead == '=' &&
+                   lookahead_advance(lexer, &budget) && lexer->lookahead == '>';
         }
     }
 }
