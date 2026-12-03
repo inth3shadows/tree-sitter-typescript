@@ -119,7 +119,7 @@ jobs:
           tested ci.yml $RELEASE_PATHS
           tested differential.yml common typescript/grammar.js tsx/grammar.js typescript/src tsx/src
 
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         if: steps.check.outputs.release == 'true'
         with:
           node-version: 22
