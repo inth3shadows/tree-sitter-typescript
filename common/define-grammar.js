@@ -1534,8 +1534,6 @@ module.exports = function defineGrammar(dialect) {
         'symbol',
         'export',
         'object',
-        'unknown',
-        'never',
         'new',
         'using',
         previous,

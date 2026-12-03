@@ -4775,8 +4775,6 @@ var f: (number) => number;
 var g: (number);
 type A = (string)[];
 type B = ({a: string}: T) => R;
-type N = (never) => void;
-type U = (unknown?) => void;
 
 ---
 
@@ -4812,21 +4810,7 @@ type U = (unknown?) => void;
               (identifier)))
           (type_annotation
             (type_identifier))))
-      (type_identifier)))
-  (type_alias_declaration
-    (type_identifier)
-    (function_type
-      (formal_parameters
-        (required_parameter
-          (identifier)))
-      (predefined_type)))
-  (type_alias_declaration
-    (type_identifier)
-    (function_type
-      (formal_parameters
-        (optional_parameter
-          (identifier)))
-      (predefined_type))))
+      (type_identifier))))
 
 ==================================================
 Qualified type names whose first part is a type keyword
@@ -5035,3 +5019,49 @@ const y = v satisfies number.Y;
         (nested_type_identifier
           (identifier)
           (type_identifier))))))
+
+==================================================
+never and unknown as names in mapped types, type queries and calls
+==================================================
+
+type A = { [never in K]: X };
+type B = { -readonly [unknown in keyof U]-?: U[unknown] };
+type C = (typeof never)[];
+f(unknown, never);
+
+---
+
+(program
+  (type_alias_declaration
+    (type_identifier)
+    (object_type
+      (index_signature
+        (mapped_type_clause
+          (type_identifier)
+          (type_identifier))
+        (type_annotation
+          (type_identifier)))))
+  (type_alias_declaration
+    (type_identifier)
+    (object_type
+      (index_signature
+        (mapped_type_clause
+          (type_identifier)
+          (index_type_query
+            (type_identifier)))
+        (omitting_type_annotation
+          (lookup_type
+            (type_identifier)
+            (predefined_type))))))
+  (type_alias_declaration
+    (type_identifier)
+    (array_type
+      (parenthesized_type
+        (type_query
+          (identifier)))))
+  (expression_statement
+    (call_expression
+      (identifier)
+      (arguments
+        (identifier)
+        (identifier)))))
