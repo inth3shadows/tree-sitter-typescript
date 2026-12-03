@@ -10,17 +10,17 @@ because editor queries match on node names.
 - A predefined type's name can be a function type's only parameter: `(number) => number` is a
   `function_type` with a parameter named `number`, as in tsc (#125). It was a
   `parenthesized_type` followed by an ERROR; `=>` now decides, so `(number)` alone stays a
-  parenthesized type. `unknown` and `never` still are not (`(never) => void` is an ERROR).
-  This also fixes a destructured parameter renamed to a type keyword,
-  `({a: string}: T) => R` (part of #47).
+  parenthesized type. This also fixes a function type's destructured parameter renamed to a type
+  keyword, `({a: string}: T) => R` (part of #47). `unknown` and `never` are still an ERROR as a function
+  type's first parameter or as a renamed binding (`(never) => void`, `({a: never}: T) => R`).
 - A qualified type name can start with a predefined type's name: `string.X`, `any.a.B`,
   `x as string.X` (#125). `string` lexed as the keyword and the `.` was an ERROR; tsc reads a
   type keyword followed by `.` as a namespace, so the first part is an `identifier`, as in
-  `a.X`. `(x as string).length` is unchanged. Trees that parsed before and change to match tsc:
-  after `as` or `satisfies`, a type keyword followed by `.` is now the start of a qualified name,
-  even across a line break (`x satisfies number.Y`; `q as string⏎.trim()` is a call on `q as string.trim`,
-  where it was a call on `(q as string).trim`), and `f<string.X>(y)` is a generic call, where it
-  was two comparisons.
+  `a.X`. `(x as string).length` is unchanged. Trees that parsed before and change to match
+  tsc: after `as` or `satisfies`, a type keyword followed by `.` now starts a qualified name,
+  even across a line break (`x satisfies number.Y`, and `q as string⏎.trim` casts to
+  `string.trim` where it was a member of `(q as string)`), and `f<string.X>(y)` is a generic
+  call where it was two comparisons.
 - `infer U extends N ? A : B` is a conditional type whose check type is `infer U` wherever a
   conditional type may stand: in parentheses, and in a mapped type's `in` or `as` clause
   (#125). The `extends N` was always taken as the constraint, leaving the `?` an ERROR. Where

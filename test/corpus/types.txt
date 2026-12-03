@@ -5021,13 +5021,14 @@ const y = v satisfies number.Y;
           (type_identifier))))))
 
 ==================================================
-never and unknown as names in mapped types, type queries and calls
+never and unknown in mapped-type keys, type queries and calls
 ==================================================
 
 type A = { [never in K]: X };
 type B = { -readonly [unknown in keyof U]-?: U[unknown] };
 type C = (typeof never)[];
 f(unknown, never);
+let a: (never);
 
 ---
 
@@ -5064,4 +5065,10 @@ f(unknown, never);
       (identifier)
       (arguments
         (identifier)
-        (identifier)))))
+        (identifier))))
+  (lexical_declaration
+    (variable_declarator
+      (identifier)
+      (type_annotation
+        (parenthesized_type
+          (predefined_type))))))
