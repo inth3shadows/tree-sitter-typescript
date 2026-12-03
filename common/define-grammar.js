@@ -11,6 +11,11 @@ const TUPLE_LABEL_KEYWORDS = [
   'readonly', 'new', 'keyof',
 ];
 
+// Predefined types that tsc's parseKeywordAndNoDot reads as a name when `.` follows
+// (`string.X`), and that stay names where only a type name may stand
+// (`interface I extends object {}`, `import('m').string`).
+const TYPE_KEYWORD_NAMES = ['any', 'number', 'boolean', 'string', 'symbol', 'object', 'unknown', 'never'];
+
 module.exports = function defineGrammar(dialect) {
   return grammar(JavaScript, {
     name: dialect,
@@ -149,8 +154,9 @@ module.exports = function defineGrammar(dialect) {
       // `(number)`: `=>` decides, as in tsc's lookahead (#125).
       [$.pattern, $.predefined_type],
       [$.infer_type],
-      [$.primary_expression, $._type_keyword_name],
       [$.primary_expression, $.pattern, $.predefined_type],
+      // `f<(string.X)>(y)` vs `f < (string.x)`: the comparison reading forks (#125).
+      [$.primary_expression, $.nested_type_identifier, $._type_keyword_nested_identifier],
       [$._call_signature, $.constructor_type],
 
       [$.primary_expression, $._parameter_name],
@@ -965,7 +971,7 @@ module.exports = function defineGrammar(dialect) {
       nested_type_identifier: $ => prec('nested_type', seq(
         field('module', choice(
           $.identifier,
-          alias($._type_keyword_name, $.identifier),
+          ...TYPE_KEYWORD_NAMES.map((k) => keywordName($, k)),
           $.nested_identifier,
           alias($._type_keyword_nested_identifier, $.nested_identifier),
         )),
@@ -973,12 +979,10 @@ module.exports = function defineGrammar(dialect) {
         field('name', $._type_identifier),
       )),
 
-      _type_keyword_name: _ => prec('nested_type', choice('any', 'number', 'boolean', 'string', 'symbol', 'object', 'unknown', 'never')),
-
       // `string.a` in `string.a.X`: the first part of a longer qualified type name.
       _type_keyword_nested_identifier: $ => prec('member', seq(
         field('object', choice(
-          alias($._type_keyword_name, $.identifier),
+          ...TYPE_KEYWORD_NAMES.map((k) => keywordName($, k)),
           alias($._type_keyword_nested_identifier, $.member_expression),
         )),
         '.',
@@ -997,10 +1001,18 @@ module.exports = function defineGrammar(dialect) {
         'extends',
         commaSep1(field('type', choice(
           $._type_identifier,
+          ...typeKeywordNames($),
           $.nested_type_identifier,
           $.generic_type,
+          alias($._type_keyword_generic_type, $.generic_type),
           $.import_type,
         ))),
+      ),
+
+      // `interface I extends object<T> {}`: tsc parses it (its checker rejects it).
+      _type_keyword_generic_type: $ => seq(
+        field('name', choice(...typeKeywordNames($))),
+        field('type_arguments', $.type_arguments),
       ),
 
       enum_declaration: $ => seq(
@@ -1094,7 +1106,7 @@ module.exports = function defineGrammar(dialect) {
         field('source', choice($.string, $.template_literal_type)),
         optional(seq(',', field('attributes', $.object))),
         ')',
-        optional(seq('.', field('qualifier', choice($._type_identifier, $.nested_type_identifier)))),
+        optional(seq('.', field('qualifier', choice($._type_identifier, ...typeKeywordNames($), $.nested_type_identifier)))),
         optional(field('type_arguments', $.type_arguments)),
       )),
 
@@ -1522,6 +1534,8 @@ module.exports = function defineGrammar(dialect) {
         'symbol',
         'export',
         'object',
+        'unknown',
+        'never',
         'new',
         'using',
         previous,
@@ -1571,6 +1585,16 @@ function specifier($, previous, aliasName) {
  */
 function keywordName($, word) {
   return alias(word, $.identifier);
+}
+
+/**
+ * TYPE_KEYWORD_NAMES as type_identifier leaves, for places that take only a type name.
+ *
+ * @param {GrammarSymbols<string>} $
+ * @returns {AliasRule[]}
+ */
+function typeKeywordNames($) {
+  return TYPE_KEYWORD_NAMES.map((k) => alias(k, $.type_identifier));
 }
 
 /**

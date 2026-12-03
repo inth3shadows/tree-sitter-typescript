@@ -4775,6 +4775,8 @@ var f: (number) => number;
 var g: (number);
 type A = (string)[];
 type B = ({a: string}: T) => R;
+type N = (never) => void;
+type U = (unknown?) => void;
 
 ---
 
@@ -4810,7 +4812,21 @@ type B = ({a: string}: T) => R;
               (identifier)))
           (type_annotation
             (type_identifier))))
-      (type_identifier))))
+      (type_identifier)))
+  (type_alias_declaration
+    (type_identifier)
+    (function_type
+      (formal_parameters
+        (required_parameter
+          (identifier)))
+      (predefined_type)))
+  (type_alias_declaration
+    (type_identifier)
+    (function_type
+      (formal_parameters
+        (optional_parameter
+          (identifier)))
+      (predefined_type))))
 
 ==================================================
 Qualified type names whose first part is a type keyword
@@ -4962,3 +4978,60 @@ type X20<T> = T extends [infer U extends string | number] ? U : never;
             (predefined_type))))
       (type_identifier)
       (predefined_type))))
+
+==================================================
+Type keywords where only a type name may stand
+==================================================
+
+interface I extends object {}
+interface J extends unknown, never {}
+interface K extends object<T> {}
+type M = import("m").string;
+type Q = typeof import("m").never;
+const y = v satisfies number.Y;
+
+---
+
+(program
+  (interface_declaration
+    (type_identifier)
+    (extends_type_clause
+      (type_identifier))
+    (interface_body))
+  (interface_declaration
+    (type_identifier)
+    (extends_type_clause
+      (type_identifier)
+      (type_identifier))
+    (interface_body))
+  (interface_declaration
+    (type_identifier)
+    (extends_type_clause
+      (generic_type
+        (type_identifier)
+        (type_arguments
+          (type_identifier))))
+    (interface_body))
+  (type_alias_declaration
+    (type_identifier)
+    (import_type
+      (import)
+      (string
+        (string_fragment))
+      (type_identifier)))
+  (type_alias_declaration
+    (type_identifier)
+    (type_query
+      (import_type
+        (import)
+        (string
+          (string_fragment))
+        (type_identifier))))
+  (lexical_declaration
+    (variable_declarator
+      (identifier)
+      (satisfies_expression
+        (identifier)
+        (nested_type_identifier
+          (identifier)
+          (type_identifier))))))
