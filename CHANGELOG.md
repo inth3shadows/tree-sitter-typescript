@@ -15,10 +15,12 @@ because editor queries match on node names.
   follows, so the pattern reading survives to the `=>`. Without `=>`, `({a})` and `({a}) | B`
   stay parenthesized types, and `g(e, f<{b}, c>(d))` and `<T>f<[{b}]>(d)` stay generic calls.
   The lookahead runs only where an object pattern can end (a new zero-width external token
-  marks it), so other object types pay nothing; it costs 12% more parse states (wasm +15%).
-  It stops at a `;`, at a `>` that closes no `<` opened after the `}`, and after 4,096
-  characters: a pattern followed by a longer parameter list, or by a default value that
-  compares with `>`, is still an ERROR.
+  marks it): object types elsewhere skip it, and in a call's type arguments it stops at the
+  `>`. The marker costs about 13% more parse states (wasm +16%). The lookahead stops at a `;`,
+  at a `>` that closes no `<` opened after the `}`, at a `/` that starts no comment, and after
+  4,096 characters: a pattern followed by a longer parameter list, or by a default value that
+  uses `>`, `>=`, `>>`, `/` or a regex, is still an ERROR (tsc rejects defaults in function
+  types, TS2371).
 - A predefined type's name can be a function type's only parameter: `(number) => number` is a
   `function_type` with a parameter named `number`, as in tsc (#125). It was a
   `parenthesized_type` followed by an ERROR; `=>` now decides, so `(number)` alone stays a

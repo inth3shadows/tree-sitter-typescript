@@ -1518,7 +1518,8 @@ module.exports = function defineGrammar(dialect) {
         field('return_type', choice($.type, $.asserts, $.type_predicate)),
       )),
 
-      // JavaScript's rule, with the marker the scanner reads before `}` (#47).
+      // tree-sitter-javascript 0.23.1's rule, with the marker the scanner reads before `}`
+      // (#47). Compare with upstream's object_pattern when bumping that dependency.
       object_pattern: $ => prec('object', seq(
         '{',
         commaSep(optional(choice(
