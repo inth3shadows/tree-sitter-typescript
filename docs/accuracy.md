@@ -137,7 +137,7 @@ tree walkers:
 
 ```sh
 npm run ts-suite
-node --stack-size=60000 scripts/tree-accuracy.mjs --spans \
+node --liftoff-only --stack-size=60000 scripts/tree-accuracy.mjs --spans \
   --files ~/.cache/tree-sitter-typescript-differential/typescript-suite-c63de15a992d-split/list-clean.txt
 ```
 

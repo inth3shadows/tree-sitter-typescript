@@ -73,15 +73,15 @@ function parseArgs(argv) {
 function fetchIssues(o) {
   const args = o.issue
     ? ['api', `repos/${o.repo}/issues/${o.issue}`]
-    : ['api', '--paginate', `repos/${o.repo}/issues?state=${o.state}&per_page=100`];
+    : ['api', '--paginate', '--slurp', `repos/${o.repo}/issues?state=${o.state}&per_page=100`];
   let out;
   try {
     out = execFileSync('gh', args, { encoding: 'utf8', maxBuffer: 64 << 20 });
   } catch (e) {
     die(`gh ${args.join(' ')}: ${e.message}`);
   }
-  // --paginate concatenates JSON arrays ("][") rather than merging them.
-  const items = o.issue ? [JSON.parse(out)] : JSON.parse(`[${out.trim().replace(/\]\s*\[/g, '],[')}]`).flat();
+  // --slurp wraps the pages in one array: [[page 1], [page 2], ...].
+  const items = o.issue ? [JSON.parse(out)] : JSON.parse(out).flat();
   return items.filter((it) => !it.pull_request);
 }
 

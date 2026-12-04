@@ -15,7 +15,7 @@
  * net and list-clean.txt the one whose error files are bugs to file.
  *
  * Usage: node scripts/ts-suite.mjs [--out DIR]
- *   then: node --stack-size=60000 scripts/tree-accuracy.mjs --files DIR/list.txt --spans
+ *   then: node --liftoff-only --stack-size=60000 scripts/tree-accuracy.mjs --files DIR/list.txt --spans
  *   (deep-nesting stress tests overflow the tree walkers at the default stack size)
  *
  * Env: TS_DIFF_CACHE  clone cache, shared with ts-differential.mjs

@@ -1,18 +1,13 @@
 const assert = require('node:assert/strict');
+const { spawnSync } = require('node:child_process');
 const { test } = require('node:test');
-const Parser = require('tree-sitter');
 
 // A raw NUL byte (U+0000) is template content, as tsc reads it (#61). The
 // corpus format cannot hold one without git treating the file as binary, so
-// these cases live here. The timeout turns a scanner loop at end of input into
-// a failure instead of a hung run.
-const opts = { timeout: 5000 };
-const parsers = {
-  typescript: new Parser(),
-  tsx: new Parser(),
-};
-parsers.typescript.setLanguage(require('./typescript'));
-parsers.tsx.setLanguage(require('./tsx'));
+// these cases live here. A scanner loop at end of input never returns to
+// JavaScript, so no test timeout can stop it: each dialect parses in a child
+// process that is killed after TIMEOUT_MS, which turns a hang into a failure.
+const TIMEOUT_MS = 10000;
 
 // [source, node kind that must appear, text one string_fragment must equal]
 const cases = [
@@ -24,23 +19,47 @@ const cases = [
   ['let f = `$\0`;', 'template_string', null],
   ['type T = `a\0${string}`;', 'template_literal_type', null],
 ];
+const unterminated = ['let a = `abc', 'let a = `abc\0', 'let a = `\0\0'];
 
-for (const [dialect, parser] of Object.entries(parsers)) {
-  for (const [source, kind, fragment] of cases) {
-    test(`${dialect}: ${JSON.stringify(source)}`, opts, () => {
-      const root = parser.parse(source).rootNode;
-      assert.equal(root.hasError, false, root.toString());
-      assert.ok(root.descendantsOfType(kind).length > 0, root.toString());
+// Runs in the child: parses each source and reports what the tests check.
+function child(dialect, sources) {
+  const Parser = require('tree-sitter');
+  const parser = new Parser();
+  parser.setLanguage(require('./')[dialect]);
+  return sources.map(([source, kind]) => {
+    const root = parser.parse(source).rootNode;
+    return {
+      hasError: root.hasError,
+      tree: root.toString(),
+      kindCount: kind ? root.descendantsOfType(kind).length : 0,
+      fragments: root.descendantsOfType('string_fragment').map((n) => n.text),
+    };
+  });
+}
+
+function parseInChild(dialect, sources) {
+  const script = `process.stdout.write(JSON.stringify((${child})(${JSON.stringify(dialect)}, ${JSON.stringify(sources)})))`;
+  const run = spawnSync(process.execPath, ['-e', script], { cwd: __dirname, timeout: TIMEOUT_MS, encoding: 'utf8' });
+  assert.equal(run.error?.code, undefined, `${dialect}: the parse did not finish in ${TIMEOUT_MS} ms (scanner hang?)`);
+  assert.equal(run.status, 0, run.stderr);
+  return JSON.parse(run.stdout);
+}
+
+for (const dialect of ['typescript', 'tsx']) {
+  test(`${dialect}: NUL bytes in templates`, () => {
+    const results = parseInChild(dialect, cases);
+    cases.forEach(([source, , fragment], i) => {
+      const r = results[i];
+      assert.equal(r.hasError, false, `${JSON.stringify(source)}: ${r.tree}`);
+      assert.ok(r.kindCount > 0, `${JSON.stringify(source)}: ${r.tree}`);
       if (fragment !== null) {
-        const texts = root.descendantsOfType('string_fragment').map((n) => n.text);
-        assert.ok(texts.includes(fragment), JSON.stringify(texts));
+        assert.ok(r.fragments.includes(fragment), `${JSON.stringify(source)}: ${JSON.stringify(r.fragments)}`);
       }
     });
-  }
+  });
 
-  for (const source of ['let a = `abc', 'let a = `abc\0', 'let a = `\0\0']) {
-    test(`${dialect}: unterminated ${JSON.stringify(source)} ends at the end of input`, opts, () => {
-      assert.equal(parser.parse(source).rootNode.hasError, true);
-    });
-  }
+  test(`${dialect}: an unterminated template ends at the end of input`, () => {
+    const results = parseInChild(dialect, unterminated.map((s) => [s, null]));
+    unterminated.forEach((source, i) => assert.equal(results[i].hasError, true, JSON.stringify(source)));
+  });
 }

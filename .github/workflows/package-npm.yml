@@ -39,7 +39,6 @@ jobs:
   build_wasm:
     name: Build Wasm binaries
     runs-on: ubuntu-24.04
-    continue-on-error: true
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -51,7 +50,7 @@ jobs:
           cache: npm
           node-version: ${{inputs.node-version}}
       - name: Install dependencies
-        run: npm i --omit peer --omit optional
+        run: npm ci --omit peer --omit optional
       - name: Regenerate parser
         if: ${{inputs.generate}}
         run: |
@@ -98,7 +97,7 @@ jobs:
           cache: npm
           node-version: ${{inputs.node-version}}
       - name: Install dependencies
-        run: npm i --omit peer --omit optional
+        run: npm ci --omit peer --omit optional
       - name: Regenerate parser
         if: ${{inputs.generate}}
         shell: bash
@@ -150,7 +149,6 @@ jobs:
       - name: Check binaries
         run: tree prebuilds
       - name: Move Wasm binaries to root
-        continue-on-error: true
         run: mv -v prebuilds/*.wasm .
       - name: Publish to npm
         run: npm publish

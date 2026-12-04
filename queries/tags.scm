@@ -13,6 +13,15 @@
 (module
   name: (identifier) @name) @definition.module
 
+(internal_module
+  name: (identifier) @name) @definition.module
+
+(enum_declaration
+  name: (identifier) @name) @definition.enum
+
+(type_alias_declaration
+  name: (type_identifier) @name) @definition.type
+
 (interface_declaration
   name: (type_identifier) @name) @definition.interface
 

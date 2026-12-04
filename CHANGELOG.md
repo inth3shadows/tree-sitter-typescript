@@ -7,6 +7,13 @@ because editor queries match on node names.
 ## Unreleased
 
 ### Fixes
+- Go binding: `SetLanguage` failed with "Incompatible language version 15" because
+  `go.mod` pinned go-tree-sitter v0.24.0, which reads ABI 14 at most. It now requires
+  v0.25.0 (and Go 1.23). The Go test now sets the language and parses, so a mismatch fails CI.
+- Node binding: `index.d.ts` type-checks without `skipLibCheck` (it failed with TS2714).
+- `queries/tags.scm` tags `namespace` blocks (`@definition.module`), enums
+  (`@definition.enum`) and type aliases (`@definition.type`).
+- CMake builds default to ABI 15, as the Makefile and the generated parser do.
 - `await` and `yield` can name a parameter (`function f(await) {}`, `(await) => 1`,
   `await => 1`, `function g(...yield) {}`, `(yield: string) => void`) and `await` a base class
   (`declare class C extends await {}`), as in tsc outside async functions and generators

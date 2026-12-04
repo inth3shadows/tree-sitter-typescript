@@ -199,7 +199,6 @@ module.exports = function defineGrammar(dialect) {
       [$.object, $.object_pattern, $.object_type],
       [$.object, $.object_pattern, $._property_name],
       [$.object_pattern, $.object_type],
-      [$.object_pattern, $.object_type],
 
       [$.array, $.tuple_type],
       [$.array, $.array_pattern, $.tuple_type],
@@ -1404,7 +1403,6 @@ module.exports = function defineGrammar(dialect) {
         alias(token(seq('unique', /([\s\p{Zs}\uFEFF\u2028\u2029\u2060\u200B]|\/\/[^\r\n\u2028\u2029]*(\r\n|\r|\n|\u2028|\u2029)|\/\*[^*]*\*+([^/*][^*]*\*+)*\/)+/, 'symbol')), 'unique symbol'),
         'void',
         'unknown',
-        'string',
         'never',
         'object',
       ),
