@@ -7,6 +7,12 @@ because editor queries match on node names.
 ## Unreleased
 
 ### Fixes
+- Class members read their modifiers as one list, in any order, as tsc's parser does (#162).
+  Members with modifiers out of order now parse instead of being ERRORs: `readonly static a = 1;`,
+  `override public b: T;`, `protected static [k: string]: unknown;` (tsc's checker reports the
+  order). The parse table shrinks by about a quarter and the wasm by about 7%. A repeated
+  modifier (`static static x = 1;`) now parses without an ERROR; tsc reports it. A file made only
+  of stacked modifiers parses about 20-25% slower; real code is within noise.
 - A tuple label can be `infer`, `abstract` or `typeof` (`[infer: X]`, `[abstract?: Y]`,
   `[...typeof: Z[]]`), and a rest label `keyof`, `never` or `unknown` (`[...keyof: X[]]`), as
   in tsc (#76). Each was an ERROR. Tuple elements that start with these keywords stay types:
@@ -88,6 +94,9 @@ because editor queries match on node names.
   intersection (`infer U extends A | B`).
 
 ### Node types
+- `index_signature` can have `accessibility_modifier` and `override_modifier` children (a class's
+  `protected static [k: string]: T`, #162), so its unnamed children are `multiple: true`. No node
+  type is added or removed.
 - `extends_clause`'s `value` field lists `identifier` (a base class named `await`, #126); it
   was reachable before as an `expression`, so no new node can appear there.
 
