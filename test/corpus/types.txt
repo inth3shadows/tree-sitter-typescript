@@ -3545,6 +3545,108 @@ type D = [any?];
         (predefined_type)))))
 
 ==================================================
+Tuple labels infer, abstract, typeof and keyof
+==================================================
+
+type A = [infer: X, abstract: Y, typeof: Z];
+type B = [infer?: X, ...typeof: Y[]];
+type C = [...infer: X[]];
+type D = [...keyof: X[]];
+
+---
+
+(program
+  (type_alias_declaration
+    (type_identifier)
+    (tuple_type
+      (required_parameter
+        (identifier)
+        (type_annotation
+          (type_identifier)))
+      (required_parameter
+        (identifier)
+        (type_annotation
+          (type_identifier)))
+      (required_parameter
+        (identifier)
+        (type_annotation
+          (type_identifier)))))
+  (type_alias_declaration
+    (type_identifier)
+    (tuple_type
+      (optional_parameter
+        (identifier)
+        (type_annotation
+          (type_identifier)))
+      (required_parameter
+        (rest_pattern
+          (identifier))
+        (type_annotation
+          (array_type
+            (type_identifier))))))
+  (type_alias_declaration
+    (type_identifier)
+    (tuple_type
+      (required_parameter
+        (rest_pattern
+          (identifier))
+        (type_annotation
+          (array_type
+            (type_identifier))))))
+  (type_alias_declaration
+    (type_identifier)
+    (tuple_type
+      (required_parameter
+        (rest_pattern
+          (identifier))
+        (type_annotation
+          (array_type
+            (type_identifier)))))))
+
+==================================================
+Tuple elements starting with infer, abstract, typeof and keyof stay types
+==================================================
+
+type A = [typeof x, keyof T, abstract new () => T];
+type B = T extends [infer U, ...infer R] ? U : never;
+type C = [...typeof x, ...keyof T];
+
+---
+
+(program
+  (type_alias_declaration
+    (type_identifier)
+    (tuple_type
+      (type_query
+        (identifier))
+      (index_type_query
+        (type_identifier))
+      (constructor_type
+        (formal_parameters)
+        (type_identifier))))
+  (type_alias_declaration
+    (type_identifier)
+    (conditional_type
+      (type_identifier)
+      (tuple_type
+        (infer_type
+          (type_identifier))
+        (rest_type
+          (infer_type
+            (type_identifier))))
+      (type_identifier)
+      (predefined_type)))
+  (type_alias_declaration
+    (type_identifier)
+    (tuple_type
+      (rest_type
+        (type_query
+          (identifier)))
+      (rest_type
+        (index_type_query
+          (type_identifier))))))
+
+==================================================
 Tuple elements that are types named like keywords
 ==================================================
 
@@ -4757,6 +4859,8 @@ let b: import('m', { with: {} },).A;
 
 ---
 
+
+
 ==================================================
 typeof import without parentheses is an error
 :language(typescript)
@@ -4766,6 +4870,8 @@ typeof import without parentheses is an error
 type Q = typeof import<T>;
 
 ---
+
+
 
 ==================================================
 Type keywords as a function type's parameter name

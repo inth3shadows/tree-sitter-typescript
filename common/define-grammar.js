@@ -8,8 +8,11 @@ const JavaScript = require('tree-sitter-javascript/grammar');
 // listed: that would make `[type]` (a type named type) fail.
 const TUPLE_LABEL_KEYWORDS = [
   'any', 'number', 'boolean', 'string', 'symbol', 'object', 'never', 'unknown',
-  'readonly', 'new', 'keyof',
+  'readonly', 'new', 'keyof', 'infer', 'abstract', 'typeof',
 ];
+
+// The tuple label keywords that a rest_pattern does not already take after `...`.
+const REST_LABEL_KEYWORDS = ['never', 'unknown', 'keyof', 'infer', 'typeof'];
 
 // Predefined types that tsc's parseKeywordAndNoDot reads as a name when `.` follows
 // (`string.X`), and that stay names where only a type name may stand
@@ -1164,9 +1167,18 @@ module.exports = function defineGrammar(dialect) {
       // A tuple label may be a contextual keyword that also names a type:
       // [symbol: string], [string: number, number?: string].
       tuple_parameter: $ => seq(
-        field('name', choice($.identifier, ...TUPLE_LABEL_KEYWORDS.map((k) => keywordName($, k)), $.rest_pattern)),
+        field('name', choice(
+          $.identifier,
+          ...TUPLE_LABEL_KEYWORDS.map((k) => keywordName($, k)),
+          $.rest_pattern,
+          alias($._keyword_rest_label, $.rest_pattern),
+        )),
         field('type', $.type_annotation),
       ),
+
+      // [...infer: T[]]: a keyword label after `...` that rest_pattern does not take (it
+      // takes the words in _reserved_identifier).
+      _keyword_rest_label: $ => seq('...', choice(...REST_LABEL_KEYWORDS.map((k) => keywordName($, k)))),
 
       optional_tuple_parameter: $ => seq(
         field('name', choice($.identifier, ...TUPLE_LABEL_KEYWORDS.map((k) => keywordName($, k)))),
