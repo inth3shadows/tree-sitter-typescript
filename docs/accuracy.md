@@ -208,7 +208,7 @@ node scripts/tree-accuracy.mjs \
   --json out.json             # several builds in one pass; tsc parses each file once
 ```
 
-`--corpus NAME` (repeatable) limits the run to the named corpora, from either set, and
+`--corpus NAME` (repeatable) limits the run to the named corpora, from any set, and
 `--set extra` measures the [extra corpora](#extra-corpora) instead of the default ones (and
 `--set expansion` the 37-repository expansion set described in [differential.md](differential.md)); `--set`
 does not combine with `--corpus` or `--files`. `--show N --show-category CAT` prints mismatched

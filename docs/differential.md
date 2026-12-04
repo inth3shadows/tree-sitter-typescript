@@ -68,7 +68,8 @@ Twenty, MobX, Next.js, React Router, Angular Components, fp-ts, tldraw, TypeBox,
 Ant Design). It runs only when named: `--set expansion`. Pull requests run the default
 corpora (no set, and `extra`) as before. At 292a8a5 the expansion set had 2 divergent files:
 Prisma's `readonly (readonly [type: string, …])[]` (#154) and Next.js's `as (typeof type)[]`
-(#146).
+(#146). #160 and #161 fixed both: at 140824e, `--set expansion` exits 0. The set has no
+baseline, so any divergent file there is reported as new and the run exits 1.
 
 ## Run it
 
