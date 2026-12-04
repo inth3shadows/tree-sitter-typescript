@@ -60,13 +60,26 @@ checks both sets; tree accuracy measures the extra set only with `--set extra`, 
 numbers stay comparable with the measured history. The extra set has no baselined
 file.
 
+A third set, `"set": "expansion"`, pins 37 more repositories (about 133,000 files: TypeScript
+5.9's `src/`, DefinitelyTyped's `types/node`, Playwright, Prisma, TypeORM, RxJS, tRPC, Hono,
+Drizzle, Grafana, Deno std, Vitest, Nx, Storybook, Mattermost, Apollo Client, Payload, n8n,
+Backstage, MUI, Redux Toolkit, Zustand, type-challenges, type-fest, date-fns, Ionic, Cal.com,
+Twenty, MobX, Next.js, React Router, Angular Components, fp-ts, tldraw, TypeBox, MikroORM and
+Ant Design). It runs only when named: `--set expansion`. Pull requests run the default
+corpora (no set, and `extra`) as before. At 292a8a5 the expansion set had 2 divergent files:
+Prisma's `readonly (readonly [type: string, …])[]` (#154) and Next.js's `as (typeof type)[]`
+(#146).
+
 ## Run it
 
 ```bash
 npm ci --ignore-scripts && npm rebuild tree-sitter-cli   # pinned tsc, web-tree-sitter, CLI
 npm run build:wasm                               # tree-sitter-{typescript,tsx}.wasm at the repo root
-node scripts/ts-differential.mjs                 # all corpora
+node scripts/ts-differential.mjs                 # the default corpora (what CI runs)
 node scripts/ts-differential.mjs --only local    # just the fixtures (fast)
+node scripts/ts-differential.mjs --set expansion # another set; --only narrows it to one corpus
+node scripts/ts-differential.mjs --corpora f.json # corpora from another file, no baseline:
+                                                 # every divergence is reported as new
 node scripts/ts-differential.mjs --json out.json # full per-file results (first error row each)
 ```
 
@@ -78,7 +91,7 @@ from `process.execArgv`, the run exits 2 rather than running unflagged.
 Corpora are cloned (depth 1; VS Code and Angular blobless + sparse, `src/` and `packages/`) into
 `$TS_DIFF_CACHE`, default `~/.cache/tree-sitter-typescript-differential/<name>-<sha12>` (CI: `$RUNNER_TEMP/ts-diff-cache`) (plus `-<sha1(subdir)[0:8]>`
 for a sparse corpus), and re-used on later runs only if the completion marker (JSON `{sha, subdir}`)
-matches. The clones take about 700 MB on disk.
+matches. The default clones take about 700 MB on disk; the expansion set adds about 3 GB.
 
 Exit codes: `0` ok, `1` gate failure (above), `2` setup failure (above) or the installed
 `typescript` / `web-tree-sitter` version differs from the baseline's.

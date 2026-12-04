@@ -39,13 +39,21 @@
  * so the baseline can be re-generated; none but "vanished" fails the run.
  *
  * Usage:
- *   node scripts/ts-differential.mjs [--update] [--only <corpus>] [--json <path>]
+ *   node scripts/ts-differential.mjs [--update] [--only <corpus>] [--set <set>]
+ *                                    [--corpora <file>] [--json <path>]
  *
- *   --update       rewrite the baseline from this run (all corpora; not with --only).
- *                  Refuses (exit 1) if a local fixture is not valid TypeScript or a
- *                  non-gap fixture diverges.
- *   --only <name>  run one corpus (compared against its baseline entry only)
- *   --json <path>  write full per-file results
+ *   --update        rewrite the baseline from this run (the default corpora; not with
+ *                   --only, --set or --corpora). Refuses (exit 1) if a local fixture is
+ *                   not valid TypeScript or a non-gap fixture diverges.
+ *   --only <name>   run one corpus (compared against its baseline entry only)
+ *   --set <set>     run the corpora whose "set" is <set> instead of the default ones
+ *   --corpora <file> read the corpora from <file> (same format) instead of
+ *                   ts-differential.corpora.json; the baseline then has no entries for
+ *                   them, so every divergence is reported as new
+ *   --json <path>   write full per-file results
+ *
+ * Default corpora: the entries with no "set" or with "set": "extra" (what CI runs on
+ * every pull request). Other sets (such as "expansion") run only when named with --set.
  *
  * The script re-execs itself once under `node --liftoff-only` (V8's optimizing wasm
  * compiler can run out of Zone memory on a grammar this size); the env var
@@ -75,6 +83,8 @@ const ROOT = path.resolve(path.dirname(SELF), '..');
 const require = createRequire(import.meta.url);
 const CORPORA_PATH = path.join(ROOT, 'scripts', 'ts-differential.corpora.json');
 const BASELINE_PATH = path.join(ROOT, 'scripts', 'ts-differential.baseline.json');
+// The sets a run without --set takes from corpora.json (null: an entry with no "set").
+const DEFAULT_SETS = new Set([null, 'extra']);
 const WASM = {
   typescript: path.join(ROOT, 'tree-sitter-typescript.wasm'),
   tsx: path.join(ROOT, 'tree-sitter-tsx.wasm'),
@@ -131,18 +141,20 @@ function relaunchWithWasmFlags() {
 }
 
 function parseArgs(argv) {
-  const o = { update: false, only: null, json: null };
+  const o = { update: false, only: null, json: null, set: null, corpora: null };
+  const valued = { '--only': 'only', '--json': 'json', '--set': 'set', '--corpora': 'corpora' };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === '--update') o.update = true;
-    else if (a === '--only') o.only = argv[++i];
-    else if (a === '--json') o.json = argv[++i];
-    else throw new SetupError(`unknown argument: ${a}`);
+    else if (a in valued) {
+      const v = argv[++i];
+      if (!v || v.startsWith('--')) throw new SetupError(`${a} needs a value`);
+      o[valued[a]] = v;
+    } else throw new SetupError(`unknown argument: ${a}`);
   }
-  if ((argv.includes('--only') && !o.only) || (argv.includes('--json') && !o.json)) {
-    throw new SetupError('--only / --json need a value');
+  if (o.update && (o.only || o.set || o.corpora)) {
+    throw new SetupError('--update rewrites the baseline of the default corpora; do not combine it with --only, --set or --corpora');
   }
-  if (o.update && o.only) throw new SetupError('--update rewrites the whole baseline; do not combine with --only');
   return o;
 }
 
@@ -329,12 +341,25 @@ async function main() {
     throw new SetupError(`tsc oracle blind (TSX): "${CANARY_TSX_GOOD}" produced parse diagnostics`);
   }
 
-  const corpora = readJson(CORPORA_PATH, 'corpora file');
-  const selected = opts.only ? corpora.filter((c) => c.name === opts.only) : corpora;
-  if (!selected.length) throw new SetupError(`no corpus named "${opts.only}" (have: ${corpora.map((c) => c.name).join(', ')})`);
+  const corporaPath = opts.corpora ? path.resolve(opts.corpora) : CORPORA_PATH;
+  const corpora = readJson(corporaPath, 'corpora file');
+  if (!Array.isArray(corpora)) throw new SetupError(`${corporaPath} must hold a JSON array of corpora`);
+  const have = () => corpora.map((c) => c.name + (c.set ? ` [${c.set}]` : '')).join(', ');
+  // A file given with --corpora is run whole; corpora.json runs its default sets.
+  let selected = opts.set ? corpora.filter((c) => c.set === opts.set)
+    : opts.corpora ? corpora
+      : corpora.filter((c) => DEFAULT_SETS.has(c.set ?? null));
+  if (opts.set && !selected.length) throw new SetupError(`no corpus in set "${opts.set}" (have: ${have()})`);
+  if (opts.only) {
+    selected = (opts.set || opts.corpora ? selected : corpora).filter((c) => c.name === opts.only);
+    if (!selected.length) throw new SetupError(`no corpus named "${opts.only}" (have: ${have()})`);
+  }
+  if (!selected.length) throw new SetupError(`no corpus to run in ${corporaPath}`);
+  // The baseline records the default corpora of corpora.json; a --corpora file has none.
+  const gated = !opts.corpora;
 
   let baseline = null;
-  if (fs.existsSync(BASELINE_PATH)) {
+  if (gated && fs.existsSync(BASELINE_PATH)) {
     // --update rewrites the baseline, so a malformed one must not block it.
     try {
       baseline = readJson(BASELINE_PATH, 'baseline');
@@ -343,7 +368,7 @@ async function main() {
       process.stderr.write(`warning: ignoring the unreadable baseline (--update rewrites it): ${e.message}\n`);
     }
   }
-  if (!opts.update) {
+  if (!opts.update && gated) {
     if (!baseline) throw new SetupError('no baseline; run with --update to create one');
     const bad = [];
     if (baseline.tsc !== tsVersion) bad.push(`tsc ${tsVersion} vs baseline ${baseline.tsc}`);
@@ -357,10 +382,11 @@ async function main() {
       ]);
       return { exit: 2 };
     }
-    // A full run covers every corpus, so a baselined corpus that is no longer in corpora.json
-    // (renamed/removed) would otherwise be silently dropped. (--only compares one entry.)
-    if (!opts.only) {
-      const names = new Set(corpora.map((c) => c.name));
+    // A default run covers every default corpus, so a baselined corpus that is no longer one
+    // (renamed/removed/moved to another set) would otherwise be silently dropped. (--only
+    // compares one entry; --set runs other corpora.)
+    if (!opts.only && !opts.set) {
+      const names = new Set(selected.map((c) => c.name));
       const gone = Object.keys(baseline.divergent ?? {}).filter((k) => !names.has(k));
       if (gone.length) {
         throw new SetupError(`baseline corpus/corpora VANISHED from ${path.relative(ROOT, CORPORA_PATH)}: ${gone.join(', ')}. If the removal or rename is intended, re-baseline with "node scripts/ts-differential.mjs --update" and commit the result`);
