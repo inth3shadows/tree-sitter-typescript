@@ -7,6 +7,22 @@ because editor queries match on node names.
 ## Unreleased
 
 ### Fixes
+- A tuple label can be `infer`, `abstract` or `typeof` (`[infer: X]`, `[abstract?: Y]`,
+  `[...typeof: Z[]]`), and a rest label `keyof`, `never` or `unknown` (`[...keyof: X[]]`), as
+  in tsc (#76). Each was an ERROR. Tuple elements that start with these keywords stay types:
+  `[typeof x]`, `[keyof T]`, `[infer U, ...infer R]`. `extends` as a label stays an ERROR, as in
+  tsc.
+- Right after a `(` in a type, a contextual keyword (`type`, `get`, `set`, `static`, `let`,
+  `declare`, `module`, `namespace`, `override`, `public`, `private`, `protected`, `using`) can be
+  a tuple label, a type name or a type query's name, as in tsc (#154, part of #146):
+  `([type: string])`, `(get)`, `(static)[]`, `(type.X)`, `(typeof type)[]`. Each was an ERROR.
+  The `(` makes these words lex as keywords, so every type-name position now takes them: a
+  qualified name's first part (`module.a.B`), a generic type, a type predicate (`type is X`),
+  `asserts type`, an interface's `extends` list, a type parameter (`<type>(x: type) => x` in
+  .ts) and an import type's qualifier (`import('x').type`). In TSX, `<set>` stays a JSX element.
+  `async`, `await` and `yield` are left out and stay ERRORs there (`(typeof await)`). This makes
+  a Prisma file (`readonly (readonly [type: string, …])[]`) and a next.js file
+  (`as (typeof type)[]`) parse.
 - A method named `in` after a field initializer (`a = 1\n in(s = \`${\`)\`}\`): void {}`) is a
   method when a default holds a template inside a template's `${…}`; the lookahead
   that tells the method from the `in` operator stopped at the inner backtick (an ERROR).
