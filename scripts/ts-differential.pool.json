@@ -1,0 +1,1743 @@
+{
+ "version": 1,
+ "built": "2026-12-04",
+ "seed": "2026-12-04",
+ "entries": [
+  {
+   "name": "typescript",
+   "repo": "microsoft/TypeScript",
+   "sha": "7e133bea121ac13e6f11ddc69a4fd25c6797ffbf",
+   "subdir": "src",
+   "stratum": "curated",
+   "license": null
+  },
+  {
+   "name": "dt-node",
+   "repo": "DefinitelyTyped/DefinitelyTyped",
+   "sha": "5c325b4ed658f1d2d563eb8d73847c6bf220cbbc",
+   "subdir": "types/node",
+   "stratum": "curated",
+   "license": null
+  },
+  {
+   "name": "playwright",
+   "repo": "microsoft/playwright",
+   "sha": "be9f495d75e8a4f5400e11bcb1d0e2d671837725",
+   "subdir": "packages",
+   "stratum": "curated",
+   "license": null
+  },
+  {
+   "name": "prisma",
+   "repo": "prisma/prisma",
+   "sha": "8e90ba30636745c2b7521c8cf1b7ef8395ab1b60",
+   "subdir": "packages",
+   "stratum": "curated",
+   "license": null
+  },
+  {
+   "name": "typeorm",
+   "repo": "typeorm/typeorm",
+   "sha": "a68efbacdfceca3f2b76ffcbdf7de7c1ab8b09a5",
+   "subdir": "packages",
+   "stratum": "curated",
+   "license": null
+  },
+  {
+   "name": "rxjs",
+   "repo": "ReactiveX/rxjs",
+   "sha": "60d632c3878d7237f2d405d9517091899d553f6d",
+   "subdir": "packages",
+   "stratum": "curated",
+   "license": null
+  },
+  {
+   "name": "trpc",
+   "repo": "trpc/trpc",
+   "sha": "08b8596e38b0ca50b40d366d997a3f6ba442232b",
+   "subdir": "packages",
+   "stratum": "curated",
+   "license": null
+  },
+  {
+   "name": "hono",
+   "repo": "honojs/hono",
+   "sha": "717dc17cb80bff270ddc557614fe3c3e1b916a1f",
+   "subdir": "src",
+   "stratum": "curated",
+   "license": null
+  },
+  {
+   "name": "drizzle",
+   "repo": "drizzle-team/drizzle-orm",
+   "sha": "3bcb6a27ec1f4f1602aeeb0af2f5aec61010d72d",
+   "subdir": "drizzle-orm",
+   "stratum": "curated",
+   "license": null
+  },
+  {
+   "name": "grafana",
+   "repo": "grafana/grafana",
+   "sha": "011b5885d0d9281006a7edfec06da28bec905f82",
+   "subdir": "public/app",
+   "stratum": "curated",
+   "license": null
+  },
+  {
+   "name": "deno-std",
+   "repo": "denoland/std",
+   "sha": "f834d0223364361169314833e3c7a8f62ce11d58",
+   "subdir": "",
+   "stratum": "curated",
+   "license": null
+  },
+  {
+   "name": "vitest",
+   "repo": "vitest-dev/vitest",
+   "sha": "fa8530230d0b7845c71b148954c171e1fd03cc85",
+   "subdir": "packages",
+   "stratum": "curated",
+   "license": null
+  },
+  {
+   "name": "nx",
+   "repo": "nrwl/nx",
+   "sha": "f58445d7fd8e78ba12452d0cbc1a752fde202dfe",
+   "subdir": "packages",
+   "stratum": "curated",
+   "license": null
+  },
+  {
+   "name": "storybook",
+   "repo": "storybookjs/storybook",
+   "sha": "925c7d74b76dc291e1922eceafefe54af7dc2cde",
+   "subdir": "code",
+   "stratum": "curated",
+   "license": null
+  },
+  {
+   "name": "mattermost",
+   "repo": "mattermost/mattermost",
+   "sha": "14ded6b28cf9a800fc72f37ab95295ae954a2095",
+   "subdir": "webapp",
+   "stratum": "curated",
+   "license": null
+  },
+  {
+   "name": "apollo",
+   "repo": "apollographql/apollo-client",
+   "sha": "1771406080c9cc976039d8d3b29cd8f940a5acc5",
+   "subdir": "src",
+   "stratum": "curated",
+   "license": null
+  },
+  {
+   "name": "payload",
+   "repo": "payloadcms/payload",
+   "sha": "facb5ef09e5c5c8b34c577a8b45e493d645576d6",
+   "subdir": "packages",
+   "stratum": "curated",
+   "license": null
+  },
+  {
+   "name": "n8n",
+   "repo": "n8n-io/n8n",
+   "sha": "ec13c2139c73856c8b60bfe68559e4605e107a3e",
+   "subdir": "packages",
+   "stratum": "curated",
+   "license": null
+  },
+  {
+   "name": "backstage",
+   "repo": "backstage/backstage",
+   "sha": "445dc74be5145a0342d51561138080920d600e06",
+   "subdir": "packages",
+   "stratum": "curated",
+   "license": null
+  },
+  {
+   "name": "mui",
+   "repo": "mui/material-ui",
+   "sha": "cc60b55a53cb0093b1e32fb6d9b133360414c7e7",
+   "subdir": "packages",
+   "stratum": "curated",
+   "license": null
+  },
+  {
+   "name": "rtk",
+   "repo": "reduxjs/redux-toolkit",
+   "sha": "78e9a12f1176e2eace65731f76f9ef7168e881cb",
+   "subdir": "packages",
+   "stratum": "curated",
+   "license": null
+  },
+  {
+   "name": "zustand",
+   "repo": "pmndrs/zustand",
+   "sha": "e76346b36c1e29e4de747996748fda3b22cda6d9",
+   "subdir": "src",
+   "stratum": "curated",
+   "license": null
+  },
+  {
+   "name": "type-challenges",
+   "repo": "type-challenges/type-challenges",
+   "sha": "91220864b0cbb84106c3b97e8d116316db2856e7",
+   "subdir": "questions",
+   "stratum": "curated",
+   "license": null
+  },
+  {
+   "name": "type-fest",
+   "repo": "sindresorhus/type-fest",
+   "sha": "50dae0b4fd17fadf8ce5fbd5a2cea5d1f09deef6",
+   "subdir": "source",
+   "stratum": "curated",
+   "license": null
+  },
+  {
+   "name": "date-fns",
+   "repo": "date-fns/date-fns",
+   "sha": "a9739fb3e5384a810e90d7376446f6d84ecc5029",
+   "subdir": "",
+   "stratum": "curated",
+   "license": null
+  },
+  {
+   "name": "ionic",
+   "repo": "ionic-team/ionic-framework",
+   "sha": "e4078c2a51eb39007da8f6bb95ebb5f5ff3a911b",
+   "subdir": "core/src",
+   "stratum": "curated",
+   "license": null
+  },
+  {
+   "name": "calcom",
+   "repo": "calcom/cal.com",
+   "sha": "ae027bb70e694e2d2c44569f398d6cbcee0389b1",
+   "subdir": "packages",
+   "stratum": "curated",
+   "license": null
+  },
+  {
+   "name": "twenty",
+   "repo": "twentyhq/twenty",
+   "sha": "8c1464d9bcbdb18da85f5685e1e8d09ee45014da",
+   "subdir": "packages",
+   "stratum": "curated",
+   "license": null
+  },
+  {
+   "name": "mobx",
+   "repo": "mobxjs/mobx",
+   "sha": "8e70a7c8688dd2bda286833b2a1ed64bd3562a72",
+   "subdir": "packages",
+   "stratum": "curated",
+   "license": null
+  },
+  {
+   "name": "nextjs",
+   "repo": "vercel/next.js",
+   "sha": "1aa680d3107f1615a6ca704589b2ae2e38b66cf4",
+   "subdir": "packages/next/src",
+   "stratum": "curated",
+   "license": null
+  },
+  {
+   "name": "react-router",
+   "repo": "remix-run/react-router",
+   "sha": "a40ec2358b254c6c2741a68fc66b2d9e23c27a56",
+   "subdir": "packages",
+   "stratum": "curated",
+   "license": null
+  },
+  {
+   "name": "ng-components",
+   "repo": "angular/components",
+   "sha": "5f192ecd077e5b595d2e3e48ef654e6aa0e274d6",
+   "subdir": "src",
+   "stratum": "curated",
+   "license": null
+  },
+  {
+   "name": "fp-ts",
+   "repo": "gcanti/fp-ts",
+   "sha": "c0a6472121c67a2b083e62fcff13e7d022e39d8f",
+   "subdir": "src",
+   "stratum": "curated",
+   "license": null
+  },
+  {
+   "name": "tldraw",
+   "repo": "tldraw/tldraw",
+   "sha": "6197ebbdf5422e8e046d7a74600f85da2bdd485b",
+   "subdir": "packages",
+   "stratum": "curated",
+   "license": null
+  },
+  {
+   "name": "typebox",
+   "repo": "sinclairzx81/typebox",
+   "sha": "8f120aaacbda5c99123c388639962ad21d12fd91",
+   "subdir": "src",
+   "stratum": "curated",
+   "license": null
+  },
+  {
+   "name": "mikro-orm",
+   "repo": "mikro-orm/mikro-orm",
+   "sha": "4034db9ead15c01f0504b28957505b6e22013e14",
+   "subdir": "packages",
+   "stratum": "curated",
+   "license": null
+  },
+  {
+   "name": "antd",
+   "repo": "ant-design/ant-design",
+   "sha": "93ece8a6317f9fa6c417e8a32230d824be848524",
+   "subdir": "components",
+   "stratum": "curated",
+   "license": null
+  },
+  {
+   "name": "electron-notarize",
+   "repo": "electron/notarize",
+   "sha": "ed331ba75713d7945e301454c7b00489944ec34c",
+   "subdir": "",
+   "stratum": "stars-20-200",
+   "license": "MIT"
+  },
+  {
+   "name": "ddiu8081-blive-message-listener",
+   "repo": "ddiu8081/blive-message-listener",
+   "sha": "a2c196c7e31b0dff697c808101d5c042ae22f60b",
+   "subdir": "",
+   "stratum": "stars-20-200",
+   "license": "MIT"
+  },
+  {
+   "name": "toss-apps-in-toss-harness",
+   "repo": "toss/apps-in-toss-harness",
+   "sha": "61a434f641cd5ff1f66bfcd5acb2aadbbaf3d3d3",
+   "subdir": "",
+   "stratum": "stars-20-200",
+   "license": "BSD-3-Clause"
+  },
+  {
+   "name": "gtm-skills-gtm",
+   "repo": "gtm-skills/gtm",
+   "sha": "dba0f5124ef7013ee24b81a468cb0a108f5f7d6f",
+   "subdir": "",
+   "stratum": "stars-20-200",
+   "license": "MIT"
+  },
+  {
+   "name": "matiasbattocchia-open-bsp-ui",
+   "repo": "matiasbattocchia/open-bsp-ui",
+   "sha": "ed691485c3e8bbfc3382d6e0aa963da0b5c76c24",
+   "subdir": "",
+   "stratum": "stars-20-200",
+   "license": "Unlicense"
+  },
+  {
+   "name": "joecarl-mularr",
+   "repo": "joecarl/mularr",
+   "sha": "0898440a4a891a776da191abbc360c88dca32ca7",
+   "subdir": "",
+   "stratum": "stars-20-200",
+   "license": "MIT"
+  },
+  {
+   "name": "lockgraph-yarn-audit-fix",
+   "repo": "lockgraph/yarn-audit-fix",
+   "sha": "256170c35faa68e461bd4e95b275655b49776bba",
+   "subdir": "",
+   "stratum": "stars-20-200",
+   "license": "MIT"
+  },
+  {
+   "name": "jahands-workers-monorepo-template",
+   "repo": "jahands/workers-monorepo-template",
+   "sha": "a54ac286ab691c0ef2b4ce628e2752754ce4d966",
+   "subdir": "",
+   "stratum": "stars-20-200",
+   "license": "MIT"
+  },
+  {
+   "name": "aws-samples-aws-reinvent-trivia-game",
+   "repo": "aws-samples/aws-reinvent-trivia-game",
+   "sha": "991b98e534cca1e7ac1f2bf0ab93dcd953382e8a",
+   "subdir": "",
+   "stratum": "stars-20-200",
+   "license": "MIT"
+  },
+  {
+   "name": "shinpr-mcp-image",
+   "repo": "shinpr/mcp-image",
+   "sha": "564289c6d2b6250109abccab13c0e084649ef95e",
+   "subdir": "",
+   "stratum": "stars-20-200",
+   "license": "MIT"
+  },
+  {
+   "name": "jaredpalmer-react-email-workflow",
+   "repo": "jaredpalmer/react-email-workflow",
+   "sha": "51204f98e99a676816d0b1a03a5483e9254a143c",
+   "subdir": "",
+   "stratum": "stars-20-200",
+   "license": null
+  },
+  {
+   "name": "lbragile-tabmerger",
+   "repo": "lbragile/TabMerger",
+   "sha": "bccfb534ad0a16ed7022a39dbd6ff2d866730e3b",
+   "subdir": "",
+   "stratum": "stars-20-200",
+   "license": "NOASSERTION"
+  },
+  {
+   "name": "tetsuo-ai-agenc",
+   "repo": "tetsuo-ai/AgenC",
+   "sha": "a8bf9d3535d1267c70cd379b60caf79eae525a28",
+   "subdir": "",
+   "stratum": "stars-20-200",
+   "license": "GPL-3.0"
+  },
+  {
+   "name": "nomadamas-bananatape",
+   "repo": "NomaDamas/bananatape",
+   "sha": "a6e52b95a01963e5b1b4e9f172cf12dde43e2062",
+   "subdir": "",
+   "stratum": "stars-20-200",
+   "license": null
+  },
+  {
+   "name": "feathersjs-ecosystem-feathers-hooks-common",
+   "repo": "feathersjs-ecosystem/feathers-hooks-common",
+   "sha": "d1126f1a7222ada66892cbde6e4e7a0c10b2f148",
+   "subdir": "",
+   "stratum": "stars-20-200",
+   "license": "MIT"
+  },
+  {
+   "name": "cipchk-ngx-countdown",
+   "repo": "cipchk/ngx-countdown",
+   "sha": "a47a5f992da3ddf6adabd94bbc073fde12e8068c",
+   "subdir": "",
+   "stratum": "stars-20-200",
+   "license": "MIT"
+  },
+  {
+   "name": "qiuner-qiuner.github.io",
+   "repo": "Qiuner/Qiuner.github.io",
+   "sha": "19b6e510832ebf2c09ff15e7636f6fa72176ec72",
+   "subdir": "",
+   "stratum": "stars-20-200",
+   "license": null
+  },
+  {
+   "name": "jakeginnivan-react-popout",
+   "repo": "JakeGinnivan/react-popout",
+   "sha": "ebb32b20d501d23058adfc29a52987a40aefa2f5",
+   "subdir": "",
+   "stratum": "stars-20-200",
+   "license": "MIT"
+  },
+  {
+   "name": "joohw-boss-cli",
+   "repo": "joohw/boss-cli",
+   "sha": "e0dcaba2f2b401b841953b106a9367dcc78b222b",
+   "subdir": "",
+   "stratum": "stars-20-200",
+   "license": "GPL-3.0"
+  },
+  {
+   "name": "aipmandy-mdskill-web",
+   "repo": "AIPMAndy/MDskill-Web",
+   "sha": "7609112be4cc1277dfd3b0c4354515e5a5a9330b",
+   "subdir": "",
+   "stratum": "stars-20-200",
+   "license": "Apache-2.0"
+  },
+  {
+   "name": "zhihui-hu-one-ip",
+   "repo": "zhihui-hu/one-ip",
+   "sha": "de3e11fca62e5d7edb09695ee0eaebc0f1a0258d",
+   "subdir": "",
+   "stratum": "stars-200-2k",
+   "license": "AGPL-3.0"
+  },
+  {
+   "name": "nodecg-nodecg",
+   "repo": "nodecg/nodecg",
+   "sha": "10494caade68d8d12868c876d1d56f8649e1b5f8",
+   "subdir": "",
+   "stratum": "stars-200-2k",
+   "license": "MIT"
+  },
+  {
+   "name": "artsy-fresnel",
+   "repo": "artsy/fresnel",
+   "sha": "f64a4ca58e6e510922922bfcdf02e49ef3dfe17d",
+   "subdir": "",
+   "stratum": "stars-200-2k",
+   "license": "NOASSERTION"
+  },
+  {
+   "name": "emonney-quickapp",
+   "repo": "emonney/QuickApp",
+   "sha": "98a85afd4bde479d8baedc1f850939022fc00ac2",
+   "subdir": "",
+   "stratum": "stars-200-2k",
+   "license": "MIT"
+  },
+  {
+   "name": "drjonac-pensieve",
+   "repo": "DrJonaC/Pensieve",
+   "sha": "fe388223eee0dd973d84bf88eab574da4c1d2a62",
+   "subdir": "",
+   "stratum": "stars-200-2k",
+   "license": "MIT"
+  },
+  {
+   "name": "saladday-pi-from-scratch",
+   "repo": "SaladDay/pi-from-scratch",
+   "sha": "4ac184d47645896d461a5c523ba8e16ed1352bf6",
+   "subdir": "",
+   "stratum": "stars-200-2k",
+   "license": "MIT"
+  },
+  {
+   "name": "bug0inc-qa-agent",
+   "repo": "bug0inc/qa-agent",
+   "sha": "891f5df1ea1845fe1fdefbeee641c1ca4a994e76",
+   "subdir": "",
+   "stratum": "stars-200-2k",
+   "license": "NOASSERTION"
+  },
+  {
+   "name": "mkerix-room-assistant",
+   "repo": "mKeRix/room-assistant",
+   "sha": "ed9a860e8ca2f481c76f11b66f632a30551d4416",
+   "subdir": "",
+   "stratum": "stars-200-2k",
+   "license": "MIT"
+  },
+  {
+   "name": "every-app-every-app",
+   "repo": "every-app/every-app",
+   "sha": "726a0d6728669768d6af8d135e34c78d9825c883",
+   "subdir": "",
+   "stratum": "stars-200-2k",
+   "license": "MIT"
+  },
+  {
+   "name": "j3k0-cordova-plugin-purchase",
+   "repo": "j3k0/cordova-plugin-purchase",
+   "sha": "7ce12ddd2344a6bd2af5b56f09b38ff6ecddfbd0",
+   "subdir": "",
+   "stratum": "stars-200-2k",
+   "license": null
+  },
+  {
+   "name": "opendatalab-labelllm",
+   "repo": "opendatalab/LabelLLM",
+   "sha": "411efb16a4fee6e684c6fd2f2d22fb5d6188b750",
+   "subdir": "",
+   "stratum": "stars-200-2k",
+   "license": "Apache-2.0"
+  },
+  {
+   "name": "solidjs-solid-router",
+   "repo": "solidjs/solid-router",
+   "sha": "7347290a64408d8abe1c4c12d35c74ce0625dd7a",
+   "subdir": "",
+   "stratum": "stars-200-2k",
+   "license": "MIT"
+  },
+  {
+   "name": "igordanchenko-yet-another-react-lightbox",
+   "repo": "igordanchenko/yet-another-react-lightbox",
+   "sha": "be0067b72458e880c517aa498416771f4edcfd57",
+   "subdir": "",
+   "stratum": "stars-200-2k",
+   "license": "MIT"
+  },
+  {
+   "name": "firecrawl-fire-enrich",
+   "repo": "firecrawl/fire-enrich",
+   "sha": "4ce8ba2fcf8a65578208e2caa729b47bca0ab5ac",
+   "subdir": "",
+   "stratum": "stars-200-2k",
+   "license": "MIT"
+  },
+  {
+   "name": "plantain-00-type-coverage",
+   "repo": "plantain-00/type-coverage",
+   "sha": "9e9c2f28d7c11807629a45946fd4e9fce2d8af70",
+   "subdir": "",
+   "stratum": "stars-200-2k",
+   "license": "MIT"
+  },
+  {
+   "name": "ashutoshx7-vengeanceui",
+   "repo": "Ashutoshx7/VengeanceUI",
+   "sha": "ca561b522e990c29521c243b77dc6649e8666e8d",
+   "subdir": "",
+   "stratum": "stars-200-2k",
+   "license": "MIT"
+  },
+  {
+   "name": "tanstack-cli",
+   "repo": "TanStack/cli",
+   "sha": "40e0043707b23b498c6a32950404893817a6f2c3",
+   "subdir": "",
+   "stratum": "stars-200-2k",
+   "license": "MIT"
+  },
+  {
+   "name": "reg-viz-reg-suit",
+   "repo": "reg-viz/reg-suit",
+   "sha": "5c09c8eb1e356d7e8145e5850e6de17b2b25a5a0",
+   "subdir": "",
+   "stratum": "stars-200-2k",
+   "license": "MIT"
+  },
+  {
+   "name": "useanimations-react-useanimations",
+   "repo": "useAnimations/react-useanimations",
+   "sha": "f7af6f53f6f1a97486ad95756b281a34e9f7c670",
+   "subdir": "",
+   "stratum": "stars-200-2k",
+   "license": "MIT"
+  },
+  {
+   "name": "nic13gamer-better-upload",
+   "repo": "Nic13Gamer/better-upload",
+   "sha": "3eb14d45c1481aedca0525e80ac8c48f6a249f12",
+   "subdir": "",
+   "stratum": "stars-200-2k",
+   "license": "MIT"
+  },
+  {
+   "name": "paulmillr-encrypted-dns",
+   "repo": "paulmillr/encrypted-dns",
+   "sha": "d604aa71f21e69f12163b8f7ce40ff4338121f85",
+   "subdir": "",
+   "stratum": "stars-2k-20k",
+   "license": "Unlicense"
+  },
+  {
+   "name": "ecomfe-vue-echarts",
+   "repo": "ecomfe/vue-echarts",
+   "sha": "88ef6717e19e7931c05ea894657317a404fd8653",
+   "subdir": "",
+   "stratum": "stars-2k-20k",
+   "license": "MIT"
+  },
+  {
+   "name": "cyclejs-cyclejs",
+   "repo": "cyclejs/cyclejs",
+   "sha": "5ece2a48c3659538208da3dc8d43a142bc0d91a7",
+   "subdir": "",
+   "stratum": "stars-2k-20k",
+   "license": "MIT"
+  },
+  {
+   "name": "vuejs-router",
+   "repo": "vuejs/router",
+   "sha": "2abbb9c9d9022c88d28d7d7298755cc25bebd60b",
+   "subdir": "",
+   "stratum": "stars-2k-20k",
+   "license": "MIT"
+  },
+  {
+   "name": "alibaba-chatui",
+   "repo": "alibaba/ChatUI",
+   "sha": "06c3126ad25a0735c9b48f40582075371ad04cf3",
+   "subdir": "",
+   "stratum": "stars-2k-20k",
+   "license": "MIT"
+  },
+  {
+   "name": "runtipi-runtipi",
+   "repo": "runtipi/runtipi",
+   "sha": "e1ca0d72c14b61261104ae5c937cd443eb27c909",
+   "subdir": "",
+   "stratum": "stars-2k-20k",
+   "license": "GPL-3.0"
+  },
+  {
+   "name": "a-ghorbani-pocketpal-ai",
+   "repo": "a-ghorbani/pocketpal-ai",
+   "sha": "f83a9095fc24439153e404aecff66a3828b1d0d2",
+   "subdir": "",
+   "stratum": "stars-2k-20k",
+   "license": "MIT"
+  },
+  {
+   "name": "mbnuqw-sidebery",
+   "repo": "mbnuqw/sidebery",
+   "sha": "042f38b7753992114c3c692d5b9f43e7353879fc",
+   "subdir": "",
+   "stratum": "stars-2k-20k",
+   "license": "MIT"
+  },
+  {
+   "name": "kanaries-rath",
+   "repo": "Kanaries/Rath",
+   "sha": "dc54fd90fd77cd1819a088a2a1823f98b3384994",
+   "subdir": "",
+   "stratum": "stars-2k-20k",
+   "license": "AGPL-3.0"
+  },
+  {
+   "name": "nexmoe-vidbee",
+   "repo": "nexmoe/VidBee",
+   "sha": "587f0d0f8f1865dbf08a23afa3e8a013f4ed99e8",
+   "subdir": "",
+   "stratum": "stars-2k-20k",
+   "license": "MIT"
+  },
+  {
+   "name": "katspaugh-wavesurfer.js",
+   "repo": "katspaugh/wavesurfer.js",
+   "sha": "f358115fc9489e32a3b4634e191501233ef045ea",
+   "subdir": "",
+   "stratum": "stars-2k-20k",
+   "license": "BSD-3-Clause"
+  },
+  {
+   "name": "swimlane-ngx-datatable",
+   "repo": "swimlane/ngx-datatable",
+   "sha": "2d4f8f2b383d875d3e3dec45969f0e42a117fb3f",
+   "subdir": "",
+   "stratum": "stars-2k-20k",
+   "license": "MIT"
+  },
+  {
+   "name": "instantdb-instant",
+   "repo": "instantdb/instant",
+   "sha": "15358ad712df6879b8953ee8289af0e891d4dde8",
+   "subdir": "",
+   "stratum": "stars-2k-20k",
+   "license": "Apache-2.0"
+  },
+  {
+   "name": "turfjs-turf",
+   "repo": "Turfjs/turf",
+   "sha": "a7d3727b49d8cdb9d0ad87fb66dcab6f66abfa12",
+   "subdir": "",
+   "stratum": "stars-2k-20k",
+   "license": "MIT"
+  },
+  {
+   "name": "samuelmtimbo-unit",
+   "repo": "samuelmtimbo/unit",
+   "sha": "a6a63a87983b8b6530266bced884e92fbf1f51f9",
+   "subdir": "",
+   "stratum": "stars-2k-20k",
+   "license": "MIT"
+  },
+  {
+   "name": "vercel-serve",
+   "repo": "vercel/serve",
+   "sha": "fdb65e3ab49518711d5f6019e30c0e2f0bb7aebe",
+   "subdir": "",
+   "stratum": "stars-2k-20k",
+   "license": "MIT"
+  },
+  {
+   "name": "open-pencil-open-pencil",
+   "repo": "open-pencil/open-pencil",
+   "sha": "ebb88ff1444f839afbdc640d2de2500c26ead291",
+   "subdir": "",
+   "stratum": "stars-2k-20k",
+   "license": "MIT"
+  },
+  {
+   "name": "diet103-claude-code-infrastructure-showcase",
+   "repo": "diet103/claude-code-infrastructure-showcase",
+   "sha": "07f75ce3c301259e857343596e7883b8ce5a9f50",
+   "subdir": "",
+   "stratum": "stars-2k-20k",
+   "license": "MIT"
+  },
+  {
+   "name": "usesend-usesend",
+   "repo": "usesend/useSend",
+   "sha": "adc05bfca2b8ce46f5d2c472642bd1e893e03550",
+   "subdir": "",
+   "stratum": "stars-2k-20k",
+   "license": "AGPL-3.0"
+  },
+  {
+   "name": "martian-engineering-lossless-claw",
+   "repo": "Martian-Engineering/lossless-claw",
+   "sha": "4a116f4d98a10066de0efd590a687d29450fba41",
+   "subdir": "",
+   "stratum": "stars-2k-20k",
+   "license": "MIT"
+  },
+  {
+   "name": "vercel-labs-skills",
+   "repo": "vercel-labs/skills",
+   "sha": "71e158fd4abf3aa2f1c9d51d06e83d74a1cfa862",
+   "subdir": "",
+   "stratum": "stars-20k+",
+   "license": "MIT"
+  },
+  {
+   "name": "pavlobu-deskreen",
+   "repo": "pavlobu/deskreen",
+   "sha": "b5dc3d4d1a74ec38091d36578fd84174db3792bc",
+   "subdir": "",
+   "stratum": "stars-20k+",
+   "license": "AGPL-3.0"
+  },
+  {
+   "name": "pear-devs-pear-desktop",
+   "repo": "pear-devs/pear-desktop",
+   "sha": "e41fbd346d90e6331e26dff1e5c6c3740a97fab6",
+   "subdir": "",
+   "stratum": "stars-20k+",
+   "license": "MIT"
+  },
+  {
+   "name": "tauricresearch-tradingagents",
+   "repo": "TauricResearch/TradingAgents",
+   "sha": "121265d18d467ac717f7af99cb0d669c15d2e73c",
+   "subdir": "",
+   "stratum": "stars-20k+",
+   "license": "Apache-2.0"
+  },
+  {
+   "name": "rrweb-io-rrweb",
+   "repo": "rrweb-io/rrweb",
+   "sha": "b03cd728d6cd7b46a28ad7ab2ddaf9812598dbab",
+   "subdir": "",
+   "stratum": "stars-20k+",
+   "license": "MIT"
+  },
+  {
+   "name": "necolas-react-native-web",
+   "repo": "necolas/react-native-web",
+   "sha": "ce2fd73e5c39afda9a375ebd62e0bfa9bf5a4caa",
+   "subdir": "",
+   "stratum": "stars-20k+",
+   "license": "MIT"
+  },
+  {
+   "name": "vadimdemedes-ink",
+   "repo": "vadimdemedes/ink",
+   "sha": "011b1d1eea07ef16cfd0c2c8e1e8ef45ef03f098",
+   "subdir": "",
+   "stratum": "stars-20k+",
+   "license": "MIT"
+  },
+  {
+   "name": "molunerfinn-picgo",
+   "repo": "Molunerfinn/PicGo",
+   "sha": "29caaab0ceab5b76686754e1eb670af1c1c46152",
+   "subdir": "",
+   "stratum": "stars-20k+",
+   "license": "MIT"
+  },
+  {
+   "name": "chatgptnextweb-nextchat",
+   "repo": "ChatGPTNextWeb/NextChat",
+   "sha": "1d3dc331512929a4b1d3e82354e72acce33b5c7a",
+   "subdir": "",
+   "stratum": "stars-20k+",
+   "license": "MIT"
+  },
+  {
+   "name": "chartdb-chartdb",
+   "repo": "chartdb/chartdb",
+   "sha": "ee95448d154cfdcf65264c45745f440c0480ef84",
+   "subdir": "",
+   "stratum": "stars-20k+",
+   "license": "AGPL-3.0"
+  },
+  {
+   "name": "open-dev-society-openstock",
+   "repo": "Open-Dev-Society/OpenStock",
+   "sha": "bb7dd20950f81db3777f009e003012abce21ab44",
+   "subdir": "",
+   "stratum": "stars-20k+",
+   "license": "AGPL-3.0"
+  },
+  {
+   "name": "responsively-org-responsively-app",
+   "repo": "responsively-org/responsively-app",
+   "sha": "048d018de294791dab42e628269844dfb6471a0a",
+   "subdir": "",
+   "stratum": "stars-20k+",
+   "license": "AGPL-3.0"
+  },
+  {
+   "name": "pmndrs-react-three-fiber",
+   "repo": "pmndrs/react-three-fiber",
+   "sha": "d23a8b4b6415ba8df3516a37d379c076c5343e28",
+   "subdir": "",
+   "stratum": "stars-20k+",
+   "license": "MIT"
+  },
+  {
+   "name": "lissy93-personal-security-checklist",
+   "repo": "lissy93/personal-security-checklist",
+   "sha": "cf8cc8979c93c28b3c6b6950072b154dde78bcc9",
+   "subdir": "",
+   "stratum": "stars-20k+",
+   "license": "NOASSERTION"
+  },
+  {
+   "name": "vercel-chatbot",
+   "repo": "vercel/chatbot",
+   "sha": "a8989b522fa3672a2ae52f053105e40993b36ca1",
+   "subdir": "",
+   "stratum": "stars-20k+",
+   "license": "NOASSERTION"
+  },
+  {
+   "name": "vercel-swr",
+   "repo": "vercel/swr",
+   "sha": "8148ef012fd5b317d1e8ec2da4b2ca0673f63c0f",
+   "subdir": "",
+   "stratum": "stars-20k+",
+   "license": "MIT"
+  },
+  {
+   "name": "shadcn-ui-ui",
+   "repo": "shadcn-ui/ui",
+   "sha": "f171c8ffcd10316e1133fc176d5c67cbe862c03c",
+   "subdir": "",
+   "stratum": "stars-20k+",
+   "license": "MIT"
+  },
+  {
+   "name": "markedjs-marked",
+   "repo": "markedjs/marked",
+   "sha": "471f274b62b76f00a2860931ddcf3b4b7ea814f3",
+   "subdir": "",
+   "stratum": "stars-20k+",
+   "license": "NOASSERTION"
+  },
+  {
+   "name": "fingerprintjs-fingerprintjs",
+   "repo": "fingerprintjs/fingerprintjs",
+   "sha": "7a738d0e9920c7431b34aff24b345a21f9054855",
+   "subdir": "",
+   "stratum": "stars-20k+",
+   "license": "MIT"
+  },
+  {
+   "name": "aidenybai-react-scan",
+   "repo": "aidenybai/react-scan",
+   "sha": "0fb31862b697ef3ed2d8ed6990878a35a4ca8a75",
+   "subdir": "",
+   "stratum": "stars-20k+",
+   "license": "MIT"
+  },
+  {
+   "name": "nomcopter-react-mosaic",
+   "repo": "nomcopter/react-mosaic",
+   "sha": "a189cd943d6d602672bc111163157697b8befd41",
+   "subdir": "",
+   "stratum": "react",
+   "license": "NOASSERTION"
+  },
+  {
+   "name": "juliencrn-usehooks-ts",
+   "repo": "juliencrn/usehooks-ts",
+   "sha": "61949134144d3690fe9f521260a16c779a6d3797",
+   "subdir": "",
+   "stratum": "react",
+   "license": "MIT"
+  },
+  {
+   "name": "bernaferrari-figmatocode",
+   "repo": "bernaferrari/FigmaToCode",
+   "sha": "f5c4831d5de6cffc19a73fe2823c56b4bb551281",
+   "subdir": "",
+   "stratum": "react",
+   "license": "GPL-3.0"
+  },
+  {
+   "name": "mosch-react-avatar-editor",
+   "repo": "mosch/react-avatar-editor",
+   "sha": "ead690a942035faf99d01cf8e8bd8b62ba3d59ff",
+   "subdir": "",
+   "stratum": "react",
+   "license": "MIT"
+  },
+  {
+   "name": "caho1-open-claude-ui",
+   "repo": "Caho1/open-claude-ui",
+   "sha": "be395eb4b783cad3148fd9a4ef7641a3d198dd52",
+   "subdir": "",
+   "stratum": "react",
+   "license": "MIT"
+  },
+  {
+   "name": "bklit-bklit-ui",
+   "repo": "bklit/bklit-ui",
+   "sha": "aac464a58fae49d4b767ad79eda46cbf3384ad75",
+   "subdir": "",
+   "stratum": "react",
+   "license": "MIT"
+  },
+  {
+   "name": "petyosi-react-virtuoso",
+   "repo": "petyosi/react-virtuoso",
+   "sha": "1d7767248093345150a3c010e57c7f5fe2ff7923",
+   "subdir": "",
+   "stratum": "react",
+   "license": null
+  },
+  {
+   "name": "franciscobsalgueiro-en-croissant",
+   "repo": "franciscoBSalgueiro/en-croissant",
+   "sha": "b2d38a3bf466ab0ba2d7ce341276270a3d01e36f",
+   "subdir": "",
+   "stratum": "react",
+   "license": "GPL-3.0"
+  },
+  {
+   "name": "kentcdodds-kentcdodds.com",
+   "repo": "kentcdodds/kentcdodds.com",
+   "sha": "f5a3463134fe450617b6bdb8734e05e73ad1b738",
+   "subdir": "",
+   "stratum": "react",
+   "license": "NOASSERTION"
+  },
+  {
+   "name": "evoluhq-evolu",
+   "repo": "evoluhq/evolu",
+   "sha": "4eedb2272841bdeb2d7c3387784ba157d2f33f1c",
+   "subdir": "",
+   "stratum": "react",
+   "license": "MIT"
+  },
+  {
+   "name": "glideapps-glide-data-grid",
+   "repo": "glideapps/glide-data-grid",
+   "sha": "0875d78cc41535a39f8b417ff88ce1ebe129c363",
+   "subdir": "",
+   "stratum": "react",
+   "license": "MIT"
+  },
+  {
+   "name": "skeletonlabs-skeleton",
+   "repo": "skeletonlabs/skeleton",
+   "sha": "d1739ef283f6c37182f340f3ffa86b898c1e3f58",
+   "subdir": "",
+   "stratum": "react",
+   "license": "MIT"
+  },
+  {
+   "name": "searchkit-searchkit",
+   "repo": "searchkit/searchkit",
+   "sha": "8e1eceb2330af977bba26fd5e9628f056b530b68",
+   "subdir": "",
+   "stratum": "react",
+   "license": "Apache-2.0"
+  },
+  {
+   "name": "ixartz-saas-boilerplate",
+   "repo": "ixartz/SaaS-Boilerplate",
+   "sha": "e3952a7ed5b0ef172ac4363c4644b8c334d1094b",
+   "subdir": "",
+   "stratum": "react",
+   "license": "MIT"
+  },
+  {
+   "name": "margelo-react-native-graph",
+   "repo": "margelo/react-native-graph",
+   "sha": "dc060b7394ac36274cbda7d61e57a1e79e1f27d5",
+   "subdir": "",
+   "stratum": "react",
+   "license": "MIT"
+  },
+  {
+   "name": "remocn-remocn",
+   "repo": "Remocn/remocn",
+   "sha": "a19879d3f9726b53142f88990ef44af7cdd0945e",
+   "subdir": "",
+   "stratum": "react",
+   "license": "MIT"
+  },
+  {
+   "name": "jd-opensource-taro-ui",
+   "repo": "jd-opensource/taro-ui",
+   "sha": "d0653307e44015ebf6de382f0a31dab4c9756e15",
+   "subdir": "",
+   "stratum": "react",
+   "license": "MIT"
+  },
+  {
+   "name": "zhihu-griffith",
+   "repo": "zhihu/griffith",
+   "sha": "c36b8680aea0633017c56569375126339010cd4f",
+   "subdir": "",
+   "stratum": "react",
+   "license": "MIT"
+  },
+  {
+   "name": "sqlectron-sqlectron",
+   "repo": "sqlectron/sqlectron",
+   "sha": "b0f5e24015bca7974fbce6ab5e4ada69d51b48b3",
+   "subdir": "",
+   "stratum": "react",
+   "license": "MIT"
+  },
+  {
+   "name": "i18next-next-i18next",
+   "repo": "i18next/next-i18next",
+   "sha": "c76ed62de045b47133ef8c9dbba9db359111e908",
+   "subdir": "",
+   "stratum": "react",
+   "license": "MIT"
+  },
+  {
+   "name": "dogokit-dogokit-akita",
+   "repo": "dogokit/dogokit-akita",
+   "sha": "01fe41c3ae285b4b4110deb553954542cb3cb935",
+   "subdir": "",
+   "stratum": "decorators",
+   "license": "MIT"
+  },
+  {
+   "name": "hodfords-solutions-nestjs-mailer",
+   "repo": "hodfords-solutions/nestjs-mailer",
+   "sha": "3bb7b46a81a6dc4ad8aa902b401de4f73bf78a3e",
+   "subdir": "",
+   "stratum": "decorators",
+   "license": null
+  },
+  {
+   "name": "micalevisk-nestjs-conditional-exception-filter",
+   "repo": "micalevisk/nestjs-conditional-exception-filter",
+   "sha": "fe575e0acbdc53c28ccb5c33b74a4f05ae0c9b58",
+   "subdir": "",
+   "stratum": "decorators",
+   "license": null
+  },
+  {
+   "name": "7185-lemuria",
+   "repo": "7185/lemuria",
+   "sha": "03622923db9ea9b637581b13ec8cbc48854766ad",
+   "subdir": "",
+   "stratum": "decorators",
+   "license": "MIT"
+  },
+  {
+   "name": "alpha018-nestjs-firebase-auth",
+   "repo": "Alpha018/nestjs-firebase-auth",
+   "sha": "97c343c3bd1cdad2b60c9ec80613713784f61ca8",
+   "subdir": "",
+   "stratum": "decorators",
+   "license": "MIT"
+  },
+  {
+   "name": "boostcampwm-2024-web05-denamu",
+   "repo": "boostcampwm-2024/web05-Denamu",
+   "sha": "a7f77329e7faa35916ebe865bd7c577a04b3275c",
+   "subdir": "",
+   "stratum": "decorators",
+   "license": null
+  },
+  {
+   "name": "leosuncin-nest-typeorm-custom-repository",
+   "repo": "leosuncin/nest-typeorm-custom-repository",
+   "sha": "63c788da6821365b0ef098d4a1edeb0380ef7829",
+   "subdir": "",
+   "stratum": "decorators",
+   "license": "MIT"
+  },
+  {
+   "name": "nestjslatam-ddd",
+   "repo": "nestjslatam/ddd",
+   "sha": "51bb2f1128515cc228478e9a1555f385b3a3ecfe",
+   "subdir": "",
+   "stratum": "decorators",
+   "license": "MIT"
+  },
+  {
+   "name": "logdash-io-logdash.io",
+   "repo": "logdash-io/logdash.io",
+   "sha": "3ee191aeff72889cacbc0b2eaa081f58be028351",
+   "subdir": "",
+   "stratum": "decorators",
+   "license": "AGPL-3.0"
+  },
+  {
+   "name": "yaojingang-boss-ai",
+   "repo": "yaojingang/boss-ai",
+   "sha": "f6b5bfb6b0d2a0357b09df12cf5d4522cdb521a0",
+   "subdir": "",
+   "stratum": "decorators",
+   "license": "Apache-2.0"
+  },
+  {
+   "name": "nestjstools-messaging",
+   "repo": "nestjstools/messaging",
+   "sha": "6613c20f1760e30134a6dd82b06fa0807c4c57eb",
+   "subdir": "",
+   "stratum": "decorators",
+   "license": null
+  },
+  {
+   "name": "hodfords-solutions-nestjs-command",
+   "repo": "hodfords-solutions/nestjs-command",
+   "sha": "e3efbab433470a7f74acaa3054e93361ae5dc6e7",
+   "subdir": "",
+   "stratum": "decorators",
+   "license": null
+  },
+  {
+   "name": "wgd3-full-stack-todo",
+   "repo": "wgd3/full-stack-todo",
+   "sha": "7e1c228c8a979402445301a44f85739dcf6233cd",
+   "subdir": "",
+   "stratum": "decorators",
+   "license": "GPL-3.0"
+  },
+  {
+   "name": "wasphere-wasphere",
+   "repo": "wasphere/wasphere",
+   "sha": "cf39abdfd1018c5d5fccf8893b8c2477f4ceae51",
+   "subdir": "",
+   "stratum": "decorators",
+   "license": "MIT"
+  },
+  {
+   "name": "redningsselskapet-nestjs-plugins",
+   "repo": "Redningsselskapet/nestjs-plugins",
+   "sha": "8eb3fa00fe8db6855d9dac7d5bb79a2007e7db4e",
+   "subdir": "",
+   "stratum": "decorators",
+   "license": "ISC"
+  },
+  {
+   "name": "hodfords-solutions-nestjs-transaction",
+   "repo": "hodfords-solutions/nestjs-transaction",
+   "sha": "5fb274261b3cc59720ea164dc7d89579a33ebc6d",
+   "subdir": "",
+   "stratum": "decorators",
+   "license": null
+  },
+  {
+   "name": "narando-nest-xray",
+   "repo": "narando/nest-xray",
+   "sha": "2f10d0857b1a024c39326fa85119d90e28a6073e",
+   "subdir": "",
+   "stratum": "decorators",
+   "license": "MIT"
+  },
+  {
+   "name": "jpb06-nest-prisma-monorepo",
+   "repo": "jpb06/nest-prisma-monorepo",
+   "sha": "b17b7b4e9d120fa2a7068146f6b898fd0b324dae",
+   "subdir": "",
+   "stratum": "decorators",
+   "license": null
+  },
+  {
+   "name": "nestjs-ai",
+   "repo": "nestjs/ai",
+   "sha": "1d51835087e1d43a8001f0b26a6b1406d1568419",
+   "subdir": "",
+   "stratum": "decorators",
+   "license": "MIT"
+  },
+  {
+   "name": "hodfords-solutions-nestjs-api-gateway",
+   "repo": "hodfords-solutions/nestjs-api-gateway",
+   "sha": "07d56aabb91bb84c340c604fbd4efef1127fca72",
+   "subdir": "",
+   "stratum": "decorators",
+   "license": null
+  },
+  {
+   "name": "damiansire-web-worker-patterns",
+   "repo": "damiansire/web-worker-patterns",
+   "sha": "c886c6708b867af08e1973032f56a80d5f454c6a",
+   "subdir": "",
+   "stratum": "angular",
+   "license": "MIT"
+  },
+  {
+   "name": "ffalt-mah",
+   "repo": "ffalt/mah",
+   "sha": "367dbc9211aa4af3c6c706dca5fb0a44c8c0eb71",
+   "subdir": "",
+   "stratum": "angular",
+   "license": "MIT"
+  },
+  {
+   "name": "dotansimha-graphql-code-generator",
+   "repo": "dotansimha/graphql-code-generator",
+   "sha": "d4d7b3b50f60f917f9789298da9765c55189de31",
+   "subdir": "",
+   "stratum": "angular",
+   "license": "MIT"
+  },
+  {
+   "name": "aashu-dubey-ionic-ui-templates",
+   "repo": "Aashu-Dubey/Ionic-UI-Templates",
+   "sha": "b2efd6f2e95d8e21da7d9af4a79e44aa57602e83",
+   "subdir": "",
+   "stratum": "angular",
+   "license": "Apache-2.0"
+  },
+  {
+   "name": "giopat-gp-grid",
+   "repo": "GioPat/gp-grid",
+   "sha": "080d907f04ce29a0c2559d38316797ccb2c32a9d",
+   "subdir": "",
+   "stratum": "angular",
+   "license": "Apache-2.0"
+  },
+  {
+   "name": "loiane-modern-angular",
+   "repo": "loiane/modern-angular",
+   "sha": "8a9d42b8202c81b5bb17d2cb169d3c7d92e67897",
+   "subdir": "",
+   "stratum": "angular",
+   "license": "MIT"
+  },
+  {
+   "name": "bahmutov-cypress-angular-unit-test",
+   "repo": "bahmutov/cypress-angular-unit-test",
+   "sha": "4fd8405e870b5b512bed5e32b2e31fe05952a416",
+   "subdir": "",
+   "stratum": "angular",
+   "license": null
+  },
+  {
+   "name": "ng-matero-ng-matero",
+   "repo": "ng-matero/ng-matero",
+   "sha": "d351bf5957d8c6dc9eca79d0c9b260c5b8d07822",
+   "subdir": "",
+   "stratum": "angular",
+   "license": "MIT"
+  },
+  {
+   "name": "darula-hpp-shimmer-from-structure",
+   "repo": "darula-hpp/shimmer-from-structure",
+   "sha": "29e2374b538c84c7c174b6ebd4625b86a1a3ea89",
+   "subdir": "",
+   "stratum": "angular",
+   "license": "MIT"
+  },
+  {
+   "name": "orizens-ngx-infinite-scroll",
+   "repo": "orizens/ngx-infinite-scroll",
+   "sha": "d196e8e4ae855a8365ebfc603b7a9f40a5f76ebc",
+   "subdir": "",
+   "stratum": "angular",
+   "license": "MIT"
+  },
+  {
+   "name": "formio-angular",
+   "repo": "formio/angular",
+   "sha": "390bcbd244109c08705e0305bb638c7ddd1dd3c3",
+   "subdir": "",
+   "stratum": "angular",
+   "license": "MIT"
+  },
+  {
+   "name": "stefanoslig-angular-ngrx-nx-realworld-example-app",
+   "repo": "stefanoslig/angular-ngrx-nx-realworld-example-app",
+   "sha": "bc7158d61319b6748b94cef301dc347efcc23f00",
+   "subdir": "",
+   "stratum": "angular",
+   "license": "MIT"
+  },
+  {
+   "name": "hjalmers-angular-generic-table",
+   "repo": "hjalmers/angular-generic-table",
+   "sha": "f1513de33179ec9977756bbe9893706545f2ccac",
+   "subdir": "",
+   "stratum": "angular",
+   "license": null
+  },
+  {
+   "name": "liuzi6612-nav",
+   "repo": "liuzi6612/nav",
+   "sha": "2c1e2dda24ba25ae8c7214abf109dd4b3de6d208",
+   "subdir": "",
+   "stratum": "angular",
+   "license": "GPL-3.0"
+  },
+  {
+   "name": "worktile-slate-angular",
+   "repo": "worktile/slate-angular",
+   "sha": "dcff1de7550bbb71f1c7575da1bffbc71e55c8bd",
+   "subdir": "",
+   "stratum": "angular",
+   "license": "MIT"
+  },
+  {
+   "name": "tanstack-form",
+   "repo": "TanStack/form",
+   "sha": "68b8fad75033b2468d645387fb6b9888c6b81ba2",
+   "subdir": "",
+   "stratum": "angular",
+   "license": "MIT"
+  },
+  {
+   "name": "igrlk-storybook-addon-test-codegen",
+   "repo": "igrlk/storybook-addon-test-codegen",
+   "sha": "dc469c2ebf7747ea6e6075fae162d7abd937c90d",
+   "subdir": "",
+   "stratum": "angular",
+   "license": "MIT"
+  },
+  {
+   "name": "jhipster-jhipster-sample-app",
+   "repo": "jhipster/jhipster-sample-app",
+   "sha": "00a57ee97e6989fa6eac28a3a7ccce6272e1344a",
+   "subdir": "",
+   "stratum": "angular",
+   "license": "Apache-2.0"
+  },
+  {
+   "name": "webosbrew-dev-manager-desktop",
+   "repo": "webosbrew/dev-manager-desktop",
+   "sha": "36afc465e1c9052e968cf179ca2c08511af65dce",
+   "subdir": "",
+   "stratum": "angular",
+   "license": "Apache-2.0"
+  },
+  {
+   "name": "taiga-family-ng-event-plugins",
+   "repo": "taiga-family/ng-event-plugins",
+   "sha": "8a9e328f86af4b9b9251c9d00de3ad9fbdf27651",
+   "subdir": "",
+   "stratum": "angular",
+   "license": "Apache-2.0"
+  },
+  {
+   "name": "escape-technologies-graphman",
+   "repo": "Escape-Technologies/graphman",
+   "sha": "b2ebd0f5d6559525224dbc57aa893d05ebb52a6e",
+   "subdir": "",
+   "stratum": "deno",
+   "license": "MIT"
+  },
+  {
+   "name": "kysely-org-kysely",
+   "repo": "kysely-org/kysely",
+   "sha": "7370eb592432f021fe34ece1990a3933c88d82e2",
+   "subdir": "",
+   "stratum": "deno",
+   "license": "MIT"
+  },
+  {
+   "name": "denodrivers-redis",
+   "repo": "denodrivers/redis",
+   "sha": "92d9557b77401e28b7325eb344b9272f5b8b7616",
+   "subdir": "",
+   "stratum": "deno",
+   "license": "MIT"
+  },
+  {
+   "name": "stream-utils-raw-body",
+   "repo": "stream-utils/raw-body",
+   "sha": "001c5f794d609a0920e6ec7548c65e4571e7d1f8",
+   "subdir": "",
+   "stratum": "deno",
+   "license": "MIT"
+  },
+  {
+   "name": "oliver-oloughlin-kvdex",
+   "repo": "oliver-oloughlin/kvdex",
+   "sha": "242e9311fa8169d799216be077a34be3e7c88307",
+   "subdir": "",
+   "stratum": "deno",
+   "license": "MIT"
+  },
+  {
+   "name": "denoland-deno-gfm",
+   "repo": "denoland/deno-gfm",
+   "sha": "386799616bdffcba106de806fb47984a0ffc6cfe",
+   "subdir": "",
+   "stratum": "deno",
+   "license": "MIT"
+  },
+  {
+   "name": "kawarimidoll-deno-github-contributions-api",
+   "repo": "kawarimidoll/deno-github-contributions-api",
+   "sha": "d5dd0f464d1f7d389da39dfa7903617d4abc4c4e",
+   "subdir": "",
+   "stratum": "deno",
+   "license": "MIT"
+  },
+  {
+   "name": "wellwelwel-poku",
+   "repo": "wellwelwel/poku",
+   "sha": "187ca1f32fbbe872594f40cf1333aae7528c24c3",
+   "subdir": "",
+   "stratum": "deno",
+   "license": "MIT"
+  },
+  {
+   "name": "vikiboss-60s",
+   "repo": "vikiboss/60s",
+   "sha": "0b3e95e8fd8c8d961b446bbc2054c0f12c507feb",
+   "subdir": "",
+   "stratum": "deno",
+   "license": "MIT"
+  },
+  {
+   "name": "lowlighter-mizu",
+   "repo": "lowlighter/mizu",
+   "sha": "98a7ee205721a766762d4075fe1698344d65f61a",
+   "subdir": "",
+   "stratum": "deno",
+   "license": "MIT"
+  },
+  {
+   "name": "hsjoberg-fork-explorer",
+   "repo": "hsjoberg/fork-explorer",
+   "sha": "2efcf0f939f3ef056c31e239ad6c4324976169e3",
+   "subdir": "",
+   "stratum": "deno",
+   "license": "MIT"
+  },
+  {
+   "name": "freshframework-fresh",
+   "repo": "freshframework/fresh",
+   "sha": "86d6cdeb331a719cf8b1c85bf5e43c8ffa889b3b",
+   "subdir": "",
+   "stratum": "deno",
+   "license": "MIT"
+  },
+  {
+   "name": "c4spar-cliffy",
+   "repo": "c4spar/cliffy",
+   "sha": "43722ad65b928ee49f1f714de96f8fe87a6355e4",
+   "subdir": "",
+   "stratum": "deno",
+   "license": "MIT"
+  },
+  {
+   "name": "jersou-studio-pack-generator",
+   "repo": "jersou/studio-pack-generator",
+   "sha": "35b1c6cd3b09c1c2f06666d8ce439d1517f50522",
+   "subdir": "",
+   "stratum": "deno",
+   "license": "MIT"
+  },
+  {
+   "name": "grammyjs-grammy",
+   "repo": "grammyjs/grammY",
+   "sha": "6388c2ad2a8e28b6cec54d586f74301a68ff4782",
+   "subdir": "",
+   "stratum": "deno",
+   "license": "MIT"
+  },
+  {
+   "name": "dahlia-upyo",
+   "repo": "dahlia/upyo",
+   "sha": "ca4e998dcbfed634aef125ab5d3f8a9635634774",
+   "subdir": "",
+   "stratum": "deno",
+   "license": "MIT"
+  },
+  {
+   "name": "wsporto-typesql",
+   "repo": "wsporto/typesql",
+   "sha": "23f79ced0ec0c6ddb720197cb9c3ff2d4438ae72",
+   "subdir": "",
+   "stratum": "deno",
+   "license": "MIT"
+  },
+  {
+   "name": "panva-oauth4webapi",
+   "repo": "panva/oauth4webapi",
+   "sha": "71dcfe26a3d361bb958fd5909dbf88747b605f38",
+   "subdir": "",
+   "stratum": "deno",
+   "license": "MIT"
+  },
+  {
+   "name": "denosaurs-deno_python",
+   "repo": "denosaurs/deno_python",
+   "sha": "b7a51a3a2a3ca9d5d8ac7cda4b50e585c5ded5e0",
+   "subdir": "",
+   "stratum": "deno",
+   "license": "MIT"
+  },
+  {
+   "name": "feeddeck-feeddeck",
+   "repo": "feeddeck/feeddeck",
+   "sha": "906c2a175448ac2f8752703d11b9c199666ae16a",
+   "subdir": "",
+   "stratum": "deno",
+   "license": "MIT"
+  },
+  {
+   "name": "dopecodez-pingman",
+   "repo": "dopecodez/pingman",
+   "sha": "4a6e582e565ba90aa732f96c6d1266c8d15c0c6f",
+   "subdir": "",
+   "stratum": "types",
+   "license": "MIT"
+  },
+  {
+   "name": "miguelcovarrubiasdaiz-devbymike-react-ts-interview-lab",
+   "repo": "MiguelCovarrubiasdaiz/devbymike-react-ts-interview-lab",
+   "sha": "23cc77427c98f7c826282b1b45d1cbb48200989f",
+   "subdir": "",
+   "stratum": "types",
+   "license": "MIT"
+  },
+  {
+   "name": "bevry-discourser",
+   "repo": "bevry/discourser",
+   "sha": "804223b58cc31a7cb76743ab6e7cd1337e2c1fa2",
+   "subdir": "",
+   "stratum": "types",
+   "license": "NOASSERTION"
+  },
+  {
+   "name": "stevenlafl-tts-typescript",
+   "repo": "stevenlafl/tts-typescript",
+   "sha": "d0637ab552863533b085667427a4a8c11222cd89",
+   "subdir": "",
+   "stratum": "types",
+   "license": "MIT"
+  },
+  {
+   "name": "scriptex-typed-usa-states",
+   "repo": "scriptex/typed-usa-states",
+   "sha": "27bfd2cdc508c35781c27a5a6c5b58d1a6b37232",
+   "subdir": "",
+   "stratum": "types",
+   "license": "MIT"
+  },
+  {
+   "name": "ffflorian-schemastore-updater",
+   "repo": "ffflorian/schemastore-updater",
+   "sha": "9adc00b2c48e699f07ad3fd1da513ae66004f367",
+   "subdir": "",
+   "stratum": "types",
+   "license": "GPL-3.0"
+  },
+  {
+   "name": "paypal-paypal-js",
+   "repo": "paypal/paypal-js",
+   "sha": "03cb21a40d22c7685690a1fdc28015c505700a1b",
+   "subdir": "",
+   "stratum": "types",
+   "license": "Apache-2.0"
+  },
+  {
+   "name": "lottie-lottie-types",
+   "repo": "lottie/lottie-types",
+   "sha": "3edc90861ab68e078db23c026bae479739643fcf",
+   "subdir": "",
+   "stratum": "types",
+   "license": "MIT"
+  },
+  {
+   "name": "metonym-svelte-intersection-observer",
+   "repo": "metonym/svelte-intersection-observer",
+   "sha": "3c5ceb54451d3e3ca7a97a58b58d92e504d5cca8",
+   "subdir": "",
+   "stratum": "types",
+   "license": "MIT"
+  },
+  {
+   "name": "cloudflare-workers-types",
+   "repo": "cloudflare/workers-types",
+   "sha": "c8d9533caa4415c2156d2cf1daca75289d01ae70",
+   "subdir": "",
+   "stratum": "types",
+   "license": "BSD-3-Clause"
+  },
+  {
+   "name": "un-ts-types",
+   "repo": "un-ts/types",
+   "sha": "b10ef7a84e8dd3562aeb691b0e5a550f19afc3bf",
+   "subdir": "",
+   "stratum": "types",
+   "license": "MIT"
+  },
+  {
+   "name": "true-myth-true-myth",
+   "repo": "true-myth/true-myth",
+   "sha": "653275d3694339c5d960fb687d42a57dc528bdcc",
+   "subdir": "",
+   "stratum": "types",
+   "license": "MIT"
+  },
+  {
+   "name": "google-schema-dts",
+   "repo": "google/schema-dts",
+   "sha": "0dc1d1f518af5a727ada9d162c714ddf74710686",
+   "subdir": "",
+   "stratum": "types",
+   "license": "Apache-2.0"
+  },
+  {
+   "name": "metonym-svelte-typeahead",
+   "repo": "metonym/svelte-typeahead",
+   "sha": "9c3159a587c1067a7ce8edfbca5ea588274cb36f",
+   "subdir": "",
+   "stratum": "types",
+   "license": "MIT"
+  },
+  {
+   "name": "carbon-design-system-carbon-pictograms-svelte",
+   "repo": "carbon-design-system/carbon-pictograms-svelte",
+   "sha": "9993968db33f5c64804170e2f1c69c1d315fbd1b",
+   "subdir": "",
+   "stratum": "types",
+   "license": "Apache-2.0"
+  },
+  {
+   "name": "carbon-design-system-carbon-icons-svelte",
+   "repo": "carbon-design-system/carbon-icons-svelte",
+   "sha": "36dc24e738b47df13a6b618df99224c9cf4cbc43",
+   "subdir": "",
+   "stratum": "types",
+   "license": "Apache-2.0"
+  },
+  {
+   "name": "p-j-eapi",
+   "repo": "p-j/eapi",
+   "sha": "e43f1f19eab45627d9d8735ae44a4a33fad9910d",
+   "subdir": "",
+   "stratum": "types",
+   "license": "MIT"
+  },
+  {
+   "name": "cy-gh-dopus_scriptinghelper",
+   "repo": "cy-gh/DOpus_ScriptingHelper",
+   "sha": "419fd5bc177ac10d6b96ab12eed4438ce08d0554",
+   "subdir": "",
+   "stratum": "types",
+   "license": null
+  },
+  {
+   "name": "cyberuni-type-plus",
+   "repo": "cyberuni/type-plus",
+   "sha": "be2b76734b6a0b3ba0a08466e920beb2fe818139",
+   "subdir": "",
+   "stratum": "types",
+   "license": "MIT"
+  },
+  {
+   "name": "johnbillion-wp-json-schemas",
+   "repo": "johnbillion/wp-json-schemas",
+   "sha": "33e6eb4f6d94036bf683340b5ab5aa234a5f1ca8",
+   "subdir": "",
+   "stratum": "types",
+   "license": "MIT"
+  }
+ ]
+}

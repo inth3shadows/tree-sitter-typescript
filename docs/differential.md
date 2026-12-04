@@ -70,6 +70,26 @@ corpora (no set, and `extra`) as before. At 292a8a5 the expansion set had 2 dive
 Prisma's `readonly (readonly [type: string, …])[]` (#154) and Next.js's `as (typeof type)[]`
 (#146).
 
+## Sampled runs
+
+`scripts/ts-differential.pool.json` is a pool of 217 pinned repositories: the expansion set
+(stratum `curated`) and 20 picks from each of nine GitHub searches (TypeScript, not a fork, not
+archived, pushed in the last 180 days, under 150 MB): stars 20-200, 200-2k, 2k-20k and over
+20k, and the topics react, nestjs, angular, deno and typescript-definitions. Each pick is
+pinned to its default branch's HEAD when the pool is built.
+
+```bash
+node scripts/corpus-pool.mjs draw --week 2026-W50 --out sample.json   # 20 repos for that week
+node scripts/ts-differential.mjs --corpora sample.json --json out.json
+node scripts/corpus-pool.mjs refresh                                   # re-pin every entry
+node scripts/corpus-pool.mjs build --seed 2026-12-04                   # a new pool (needs gh)
+```
+
+A draw takes the next 20 entries of the pool's seeded shuffle, so one ISO week always gets the
+same repositories, consecutive weeks do not overlap, and the whole pool is covered every 11
+weeks. A sampled run has no baseline: every divergence is new, and each one is a candidate to
+minimize, check with tsc and file. Refresh the pins about every quarter, in a pull request.
+
 ## Run it
 
 ```bash
