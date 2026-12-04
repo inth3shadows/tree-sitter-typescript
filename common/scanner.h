@@ -1039,16 +1039,51 @@ static bool advance_balanced(TSLexer *lexer, int32_t open, int32_t close, unsign
 }
 
 // After an object type's or pattern's `}` (and the trivia after it): whether the
-// first `)` that closes past the current nesting is followed by `=>`. Brackets
-// opened after the `}` must close before it; `}` and `]` may close the patterns
-// around the `}` (`({a: {b}}) =>`, `([{a}]: T) =>`). The scan ends, keeping the
-// semicolon, at a `/` that starts no comment, at the end of input, or after
-// TYPE_ARGUMENTS_LOOKAHEAD characters.
+// `)` that closes the enclosing parentheses is followed by `=>`. Only brackets
+// opened after the `}` count: a `}` or `]` with none open closes a pattern around
+// the `}` (`({a: {b}}) =>`, `([{a}]: (U)) =>`). The scan ends, keeping the
+// semicolon, at a `;` with no bracket open (no parameter list holds one there),
+// at a line break with no bracket open followed by a word that starts a statement
+// and then a name, `{`, `(` or `[` (`type T`, `const x`, `export {`; code without
+// semicolons), at a `/` that starts no comment, at the end of input, or after
+// TYPE_ARGUMENTS_LOOKAHEAD characters, so a parameter list longer than that
+// after the `}` stays an ERROR.
 static bool closing_brace_ends_arrow_parameters(TSLexer *lexer) {
+    static const char *const statement_words[] = {
+        "const", "let", "var", "type", "interface", "function", "class", "enum", "export", "import",
+        "declare", "namespace", "module", "return", "if", "for", "while", "switch", "throw", "try", NULL,
+    };
     unsigned budget = TYPE_ARGUMENTS_LOOKAHEAD;
     int depth = 0;
     for (;;) {
         int32_t c = lexer->lookahead;
+        if (depth == 0 && is_line_terminator(c)) {
+            if (!advance_trivia(lexer, &budget)) {
+                return false;
+            }
+            char word[16];
+            unsigned length = 0;
+            while (lexer->lookahead >= 'a' && lexer->lookahead <= 'z' && length + 1 < sizeof word) {
+                word[length++] = (char)lexer->lookahead;
+                if (!lookahead_advance(lexer, &budget)) {
+                    return false;
+                }
+            }
+            word[length] = '\0';
+            if (length == 0 || is_identifier_part(lexer->lookahead) || !word_in(word, statement_words)) {
+                continue;
+            }
+            while (lexer->lookahead == ' ' || lexer->lookahead == '\t') {
+                if (!lookahead_advance(lexer, &budget)) {
+                    return false;
+                }
+            }
+            c = lexer->lookahead;
+            if (is_identifier_start(c) || c == '{' || c == '(' || c == '[') {
+                return false;
+            }
+            continue;
+        }
         if (c == '"' || c == '\'') {
             if (!advance_string(lexer, &budget)) {
                 return false;
@@ -1071,10 +1106,17 @@ static bool closing_brace_ends_arrow_parameters(TSLexer *lexer) {
         } else if (c == '(' || c == '[' || c == '{') {
             depth++;
         } else if (c == ']' || c == '}') {
+            if (depth > 0) {
+                depth--;
+            }
+        } else if (c == ')') {
+            if (depth == 0) {
+                return advance_trivia(lexer, &budget) && lexer->lookahead == '=' &&
+                       lookahead_advance(lexer, &budget) && lexer->lookahead == '>';
+            }
             depth--;
-        } else if (c == ')' && --depth < 0) {
-            return advance_trivia(lexer, &budget) && lexer->lookahead == '=' &&
-                   lookahead_advance(lexer, &budget) && lexer->lookahead == '>';
+        } else if (c == ';' && depth == 0) {
+            return false;
         }
     }
 }

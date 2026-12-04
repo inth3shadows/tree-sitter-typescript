@@ -5075,7 +5075,6 @@ let a: (never);
 
 ==================================================
 Object and array patterns as a function type's parameters
-:language(typescript)
 ==================================================
 
 type A = ({a}) => R;
@@ -5083,6 +5082,20 @@ type B = ({a}, b: number) => R;
 type D = ({a: {b}}: T) => R;
 type F = ([{a}]: T) => R;
 type G = ({ a: string }) => typeof string;
+type X1 = ([{a}]: (U)) => R;
+type X2 = ({a: {b}}: (U)) => R;
+type X4 = ([{a}]: (U)[]) => R;
+type X5 = ({a: {b}}, c = f(x)) => R;
+type X6 = ([{a}], c: (D | E)[]) => R;
+type M1 = ({a},
+  type: string,
+  b: number) => R;
+type M2 = ({a}
+) => R;
+type M3 = (
+  {a},
+  b: keyof T
+) => R;
 
 ---
 
@@ -5141,7 +5154,117 @@ type G = ({ a: string }) => typeof string;
               (property_identifier)
               (identifier)))))
       (type_query
-        (identifier)))))
+        (identifier))))
+  (type_alias_declaration
+    (type_identifier)
+    (function_type
+      (formal_parameters
+        (required_parameter
+          (array_pattern
+            (object_pattern
+              (shorthand_property_identifier_pattern)))
+          (type_annotation
+            (parenthesized_type
+              (type_identifier)))))
+      (type_identifier)))
+  (type_alias_declaration
+    (type_identifier)
+    (function_type
+      (formal_parameters
+        (required_parameter
+          (object_pattern
+            (pair_pattern
+              (property_identifier)
+              (object_pattern
+                (shorthand_property_identifier_pattern))))
+          (type_annotation
+            (parenthesized_type
+              (type_identifier)))))
+      (type_identifier)))
+  (type_alias_declaration
+    (type_identifier)
+    (function_type
+      (formal_parameters
+        (required_parameter
+          (array_pattern
+            (object_pattern
+              (shorthand_property_identifier_pattern)))
+          (type_annotation
+            (array_type
+              (parenthesized_type
+                (type_identifier))))))
+      (type_identifier)))
+  (type_alias_declaration
+    (type_identifier)
+    (function_type
+      (formal_parameters
+        (required_parameter
+          (object_pattern
+            (pair_pattern
+              (property_identifier)
+              (object_pattern
+                (shorthand_property_identifier_pattern)))))
+        (required_parameter
+          (identifier)
+          (call_expression
+            (identifier)
+            (arguments
+              (identifier)))))
+      (type_identifier)))
+  (type_alias_declaration
+    (type_identifier)
+    (function_type
+      (formal_parameters
+        (required_parameter
+          (array_pattern
+            (object_pattern
+              (shorthand_property_identifier_pattern))))
+        (required_parameter
+          (identifier)
+          (type_annotation
+            (array_type
+              (parenthesized_type
+                (union_type
+                  (type_identifier)
+                  (type_identifier)))))))
+      (type_identifier)))
+  (type_alias_declaration
+    (type_identifier)
+    (function_type
+      (formal_parameters
+        (required_parameter
+          (object_pattern
+            (shorthand_property_identifier_pattern)))
+        (required_parameter
+          (identifier)
+          (type_annotation
+            (predefined_type)))
+        (required_parameter
+          (identifier)
+          (type_annotation
+            (predefined_type))))
+      (type_identifier)))
+  (type_alias_declaration
+    (type_identifier)
+    (function_type
+      (formal_parameters
+        (required_parameter
+          (object_pattern
+            (shorthand_property_identifier_pattern))))
+      (type_identifier)))
+  (type_alias_declaration
+    (type_identifier)
+    (function_type
+      (formal_parameters
+        (required_parameter
+          (object_pattern
+            (shorthand_property_identifier_pattern)))
+        (required_parameter
+          (identifier)
+          (type_annotation
+            (index_type_query
+              (type_identifier)))))
+      (type_identifier))))
 
 ==================================================
 Object types in parentheses and type arguments stay types
