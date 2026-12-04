@@ -69,7 +69,10 @@ jobs:
       matrix:
         # windows-2022: node-gyp 11 does not detect the Visual Studio on windows-latest
         # (Server 2025). macos-14 is no longer a supported runner label.
-        os: [ubuntu-latest, windows-2022, macos-latest]
+        # macOS runs on pushes to main only: on pull requests its runner often never
+        # starts, and the job is cancelled after 15 minutes with no step run. The npm
+        # release still builds macOS prebuilds (package-npm.yml).
+        os: ${{ github.event_name == 'pull_request' && fromJSON('["ubuntu-latest", "windows-2022"]') || fromJSON('["ubuntu-latest", "windows-2022", "macos-latest"]') }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
