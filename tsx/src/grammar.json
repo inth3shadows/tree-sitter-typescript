@@ -13141,10 +13141,6 @@
         },
         {
           "type": "STRING",
-          "value": "string"
-        },
-        {
-          "type": "STRING",
           "value": "never"
         },
         {
@@ -14437,10 +14433,6 @@
       "object",
       "object_pattern",
       "_property_name"
-    ],
-    [
-      "object_pattern",
-      "object_type"
     ],
     [
       "object_pattern",

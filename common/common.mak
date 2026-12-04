@@ -2,7 +2,7 @@ ifeq ($(OS),Windows_NT)
 $(error "Windows is not supported")
 endif
 
-HOMEPAGE_URL := https://github.com/tree-sitter/tree-sitter-typescript
+HOMEPAGE_URL := https://github.com/inth3shadows/tree-sitter-typescript
 VERSION := 0.25.4
 
 # repository

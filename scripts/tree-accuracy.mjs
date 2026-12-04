@@ -50,6 +50,16 @@ const ts = require('typescript');
 const {Parser, Language} = await import(require.resolve('web-tree-sitter'));
 
 const EXTS = new Set(['.ts', '.tsx', '.mts', '.cts']);
+
+// A parse that runs past this is a parser hang: fail the run, naming the file,
+// instead of stalling it (ts-differential.mjs has the same guard).
+const PARSE_DEADLINE_MS = 30000;
+function parseWithin(parser, text, name) {
+  const deadline = Date.now() + PARSE_DEADLINE_MS;
+  const tree = parser.parse(text, null, {progressCallback: () => Date.now() > deadline});
+  if (!tree) throw new Error(`${name}: the parse did not finish in ${PARSE_DEADLINE_MS} ms (parser hang?)`);
+  return tree;
+}
 const K = ts.SyntaxKind;
 
 // tsc kind -> category
@@ -505,7 +515,7 @@ async function main() {
         b.spanSamples.push(`${sign} ${c.name}/${label}:${st} ${kind} ${JSON.stringify(text.slice(st, Math.min(en, st + 90)))}`);
       };
       for (const b of builds) {
-        const tree = b.p[isTsx ? 'tsx' : 'ts'].parse(text);
+        const tree = parseWithin(b.p[isTsx ? 'tsx' : 'ts'], text, `${c.name}/${label}`);
         const {out: got, errors} = tsNodes(tree);
         if (args.spans) {
           const ws = (want.spans ??= tscSpans(want.sf));

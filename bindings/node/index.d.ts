@@ -24,6 +24,8 @@ type Language = {
   nodeTypeInfo: NodeInfo[];
 };
 
-declare const typescript: Language;
-declare const tsx: Language;
-export = {typescript, tsx}
+declare const binding: {
+  typescript: Language;
+  tsx: Language;
+};
+export = binding;
