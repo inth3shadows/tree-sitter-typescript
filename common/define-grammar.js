@@ -11,6 +11,21 @@ const TUPLE_LABEL_KEYWORDS = [
   'readonly', 'new', 'keyof', 'infer', 'abstract', 'typeof',
 ];
 
+// Words a function type's parameter may be named (`(get) => T`), so after `(` in a type
+// they lex as keywords.
+const PAREN_KEYWORD_NAMES = [
+  'type', 'get', 'set', 'async', 'static', 'let', 'await', 'yield', 'declare', 'module',
+  'namespace', 'override', 'public', 'private', 'protected', 'using',
+];
+
+// The PAREN_KEYWORD_NAMES a type name and a tuple label take: `(get)`, `([type: string])`.
+// Once a type may start with one of them, it lexes as a keyword wherever a type starts,
+// so every type-name position takes them (and a tuple label takes only these, or `[await]`
+// would stop being a type). Left out: await and yield (they conflict with await and yield
+// expressions in `<(`) and async (in TSX, `a < async <T,` is also an async arrow's type
+// parameters, so `async<T>` could not stay a generic type).
+const PAREN_TYPE_NAMES = PAREN_KEYWORD_NAMES.filter((k) => !['await', 'yield', 'async'].includes(k));
+
 // The tuple label keywords that a rest_pattern does not already take after `...`.
 const REST_LABEL_KEYWORDS = ['never', 'unknown', 'keyof', 'infer', 'typeof'];
 
@@ -137,6 +152,12 @@ module.exports = function defineGrammar(dialect) {
     ]),
 
     conflicts: ($, previous) => previous.concat([
+      // `<(public<`, `<(override<`: a keyword type name (PAREN_TYPE_NAMES) in type
+      // arguments, a parameter modifier, or an expression in a comparison.
+      [$.primary_expression, $.override_modifier, $.primary_type],
+      [$.primary_expression, $.accessibility_modifier, $.primary_type],
+      [$.primary_expression, $.override_modifier, $.generic_type],
+      [$.primary_expression, $.accessibility_modifier, $.generic_type],
       // `(yield,`: a parameter named `yield` or a yield expression with no operand,
       // decided by `=>` or the parameter's type (#126). `(await)` needs no entry: an
       // await expression can't end before `)`.
@@ -994,6 +1015,7 @@ module.exports = function defineGrammar(dialect) {
         field('module', choice(
           $.identifier,
           ...TYPE_KEYWORD_NAMES.map((k) => keywordName($, k)),
+          ...PAREN_TYPE_NAMES.map((k) => keywordName($, k)),
           $.nested_identifier,
           alias($._type_keyword_nested_identifier, $.nested_identifier),
         )),
@@ -1005,6 +1027,8 @@ module.exports = function defineGrammar(dialect) {
       _type_keyword_nested_identifier: $ => prec('member', seq(
         field('object', choice(
           ...TYPE_KEYWORD_NAMES.map((k) => keywordName($, k)),
+          // These lex as keywords wherever a type may start: `module.a.B`.
+          ...PAREN_TYPE_NAMES.map((k) => keywordName($, k)),
           alias($._type_keyword_nested_identifier, $.member_expression),
         )),
         '.',
@@ -1024,6 +1048,7 @@ module.exports = function defineGrammar(dialect) {
         commaSep1(field('type', choice(
           $._type_identifier,
           ...typeKeywordNames($),
+          ...PAREN_TYPE_NAMES.map((k) => alias(k, $.type_identifier)),
           $.nested_type_identifier,
           $.generic_type,
           alias($._type_keyword_generic_type, $.generic_type),
@@ -1143,13 +1168,20 @@ module.exports = function defineGrammar(dialect) {
         field('source', choice($.string, $.template_literal_type)),
         optional(seq(',', field('attributes', $.object))),
         ')',
-        optional(seq('.', field('qualifier', choice($._type_identifier, ...typeKeywordNames($), $.nested_type_identifier)))),
+        // After `.` a PAREN_TYPE_NAMES word may start `module.X`, so it lexes as a
+        // keyword: `import('x').type` takes it as the whole qualifier too.
+        optional(seq('.', field('qualifier', choice(
+          $._type_identifier,
+          ...typeKeywordNames($),
+          ...PAREN_TYPE_NAMES.map((k) => alias(k, $.type_identifier)),
+          $.nested_type_identifier,
+        )))),
         optional(field('type_arguments', $.type_arguments)),
       )),
 
       asserts: $ => seq(
         alias($._asserts_keyword, 'asserts'),
-        choice($.type_predicate, $.identifier, $.this),
+        choice($.type_predicate, $.identifier, ...PAREN_TYPE_NAMES.map((k) => keywordName($, k)), $.this),
       ),
 
       asserts_annotation: $ => seq(
@@ -1170,6 +1202,7 @@ module.exports = function defineGrammar(dialect) {
         field('name', choice(
           $.identifier,
           ...TUPLE_LABEL_KEYWORDS.map((k) => keywordName($, k)),
+          ...PAREN_TYPE_NAMES.map((k) => keywordName($, k)),
           $.rest_pattern,
           alias($._keyword_rest_label, $.rest_pattern),
         )),
@@ -1181,7 +1214,11 @@ module.exports = function defineGrammar(dialect) {
       _keyword_rest_label: $ => seq('...', choice(...REST_LABEL_KEYWORDS.map((k) => keywordName($, k)))),
 
       optional_tuple_parameter: $ => seq(
-        field('name', choice($.identifier, ...TUPLE_LABEL_KEYWORDS.map((k) => keywordName($, k)))),
+        field('name', choice(
+          $.identifier,
+          ...TUPLE_LABEL_KEYWORDS.map((k) => keywordName($, k)),
+          ...PAREN_TYPE_NAMES.map((k) => keywordName($, k)),
+        )),
         '?',
         field('type', $.type_annotation),
       ),
@@ -1210,6 +1247,7 @@ module.exports = function defineGrammar(dialect) {
         $.parenthesized_type,
         $.predefined_type,
         $._type_identifier,
+        ...PAREN_TYPE_NAMES.map((k) => alias(k, $.type_identifier)),
         $.nested_type_identifier,
         $.generic_type,
         $.object_type,
@@ -1288,6 +1326,7 @@ module.exports = function defineGrammar(dialect) {
       generic_type: $ => prec('call', seq(
         field('name', choice(
           $._type_identifier,
+          ...PAREN_TYPE_NAMES.map((k) => alias(k, $.type_identifier)),
           $.nested_type_identifier,
         )),
         field('type_arguments', $.type_arguments),
@@ -1303,6 +1342,7 @@ module.exports = function defineGrammar(dialect) {
           // TODO: should we use '_reserved_identifier'? Should all the element in
           // 'predefined_type' be added to '_reserved_identifier'?
           alias($.predefined_type, $.identifier),
+          ...PAREN_TYPE_NAMES.map((k) => keywordName($, k)),
         )),
         'is',
         field('type', $.type),
@@ -1481,7 +1521,15 @@ module.exports = function defineGrammar(dialect) {
         // as tsc accepts it (brajevicm@9fcaa13). tsc also takes `const` on
         // either side of the variance (`<in const T>`).
         optional('const'),
-        field('name', choice($._type_identifier, alias('out', $.type_identifier))),
+        // In .ts `<type>(x) => x` competes with a type assertion, whose type takes
+        // PAREN_TYPE_NAMES as keywords; the type parameter must take them too. Not
+        // in TSX, which has no type assertions: there the words would lex as keywords
+        // after `<` and break JSX elements named `set` or `module`.
+        field('name', choice(
+          $._type_identifier,
+          alias('out', $.type_identifier),
+          ...(dialect === 'typescript' ? PAREN_TYPE_NAMES.map((k) => alias(k, $.type_identifier)) : []),
+        )),
         field('constraint', optional($.constraint)),
         field('value', optional($.default_type)),
       ),
