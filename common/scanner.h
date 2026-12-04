@@ -26,6 +26,7 @@ enum TokenType {
     ASSERTS_KEYWORD,
     TYPE_ARGUMENTS_LT,
     PATTERN_END_MARKER,
+    AWAIT_NAME,
     // TSX-only, never produced: quoted JSX must not scan HTML comments.
     JSX_STRING_MARKER,
 };
@@ -1105,6 +1106,47 @@ static bool closing_brace_ends_arrow_parameters(TSLexer *lexer) {
     }
 }
 
+// `await` naming a parameter (#126). After the word must come what can follow a
+// parameter's name (`)`, `,`, `:`, `?`, or `=` that starts a default), and the `)`
+// that closes the list must be followed by `=>`, a body's `{` or a return type's
+// `:`. Otherwise the keyword stays, so an `await` with no operand in parentheses
+// (`let b = (await);`, `f((await, 1))`) keeps the await expression's error recovery.
+// The scan to the `)` ends at a `/` that starts no comment (a default holding a
+// regex or a division) and after TYPE_ARGUMENTS_LOOKAHEAD characters.
+static bool scan_await_name(TSLexer *lexer) {
+    for (const char *p = "await"; *p; p++) {
+        if (lexer->lookahead != *p) {
+            return false;
+        }
+        advance(lexer);
+    }
+    if (is_identifier_part(lexer->lookahead)) {
+        return false;
+    }
+    lexer->mark_end(lexer);
+    lexer->result_symbol = AWAIT_NAME;
+    unsigned budget = TYPE_ARGUMENTS_LOOKAHEAD;
+    if (!advance_trivia(lexer, &budget)) {
+        return false;
+    }
+    int32_t c = lexer->lookahead;
+    if (c == '=') {
+        if (!lookahead_advance(lexer, &budget) || lexer->lookahead == '=' || lexer->lookahead == '>') {
+            return false;
+        }
+    } else if (c != ')' && c != ',' && c != ':' && c != '?') {
+        return false;
+    }
+    if (!advance_balanced(lexer, '(', ')', 1, &budget) || !advance_trivia(lexer, &budget)) {
+        return false;
+    }
+    c = lexer->lookahead;
+    if (c == '{' || c == ':') {
+        return true;
+    }
+    return c == '=' && lookahead_advance(lexer, &budget) && lexer->lookahead == '>';
+}
+
 // At `<<` right after an expression: the first `<` opens type arguments when the
 // second starts a generic function type, `<…>(…) =>`, as tsc re-scans `<<` to try
 // type arguments (#62). No shift tsc accepts has that shape: an arrow function is
@@ -1174,6 +1216,16 @@ static inline bool external_scanner_scan(void *payload, TSLexer *lexer, const bo
         // As for `global`: once past an `a`, a failed scan must not fall through.
         if (lexer->lookahead == 'a') {
             return scan_asserts_keyword(lexer);
+        }
+    }
+
+    if (valid_symbols[AWAIT_NAME] && !valid_symbols[ERROR_RECOVERY]) {
+        while (iswspace(lexer->lookahead) || is_unicode_space(lexer->lookahead)) {
+            skip(lexer);
+        }
+        // As for `global`: once past an `a`, a failed scan must not fall through.
+        if (lexer->lookahead == 'a') {
+            return scan_await_name(lexer);
         }
     }
 

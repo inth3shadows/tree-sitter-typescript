@@ -64,6 +64,10 @@ module.exports = function defineGrammar(dialect) {
       // its `=>` lookahead for a function type's pattern parameter (#47) only
       // where a pattern can stand, not after every object type.
       $._pattern_end_marker,
+      // `await` naming a parameter (#126): produced only when the `)` that closes
+      // the list is followed by `=>`, `{` or `:`, so an `await` with no operand in
+      // parentheses (`(await)`, `f((await, 1))`) stays an await expression.
+      $._await_name,
     ], dialect === 'tsx' ? [$._jsx_string_marker] : []),
 
     supertypes: ($, previous) => previous.concat([
@@ -1106,10 +1110,15 @@ module.exports = function defineGrammar(dialect) {
           // generators (#126). Only a parameter's own name: inside a nested pattern
           // `[await` is also an array expression, and taking it there hurt error
           // recovery for an `await` with no operand.
-          keywordName($, 'await'),
+          alias($._await_name, $.identifier),
           keywordName($, 'yield'),
-          alias(seq('...', choice(keywordName($, 'await'), keywordName($, 'yield'))), $.rest_pattern),
+          alias($._keyword_rest_pattern, $.rest_pattern),
         )),
+      ),
+
+      _keyword_rest_pattern: $ => seq(
+        '...',
+        choice(alias($._await_name, $.identifier), keywordName($, 'yield')),
       ),
 
       // `-?:`, `+?:` and `?:` are separate tokens, as in tsc: bundled

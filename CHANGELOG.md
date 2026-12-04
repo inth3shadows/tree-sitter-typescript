@@ -10,14 +10,19 @@ because editor queries match on node names.
 - `await` and `yield` can name a parameter (`function f(await) {}`, `(await) => 1`,
   `await => 1`, `function g(...yield) {}`, `(yield: string) => void`) and `await` a base class
   (`declare class C extends await {}`), as in tsc outside async functions and generators
-  (#126). Each was an ERROR. `await x`, `await (x)`, `(yield)` and `f(yield, 1)` stay
-  expressions, and `extends await x` stays an await expression. Known limits: a grammar
-  can't tell a script from a module, so `await` and `yield` stay ERRORs as names elsewhere:
-  in an expression (`f(await)`, `var s = await;`), inside a destructuring pattern
+  (#126). Each was an ERROR. `await` is a parameter's name only when the `)` that closes the
+  list is followed by `=>`, a body's `{` or a return type's `:` (the external scanner looks
+  ahead), so an `await` with no operand in parentheses (`let b = (await);`,
+  `f((await, 1))`) keeps its missing operand, and `await x`, `await (x)`, `(yield)` and
+  `f(yield, 1)` stay expressions. Known limits: a grammar can't tell a script from a
+  module, so `await` and `yield` are not names elsewhere: in an expression (`f(await)` is an
+  ERROR, `var s = await;` a missing operand), inside a destructuring pattern
   (`function f([await]) {}`, `const {a: await} = o`), and as a base class with a member or
   type arguments (`extends await.x`, `extends await<T>`); `class C extends await {}` reads
-  `await` as a name even inside an async function. Incomplete code `(await)` with no operand
-  is an ERROR over its statement, where it was a missing operand.
+  `await` as a name even inside an async function. `await` is still an ERROR as a parameter
+  in a signature with no return type (`m(await);`) and in a list with a regex or division in
+  a default. Incomplete `c ? (await) : d` reads `(await)` as a parameter list (an ERROR over
+  that statement).
 - A function type's parameter can be an object or array pattern with nothing after it:
   `({a}) => R`, `({a}, b: number) => R`, `({a: {b}}: T) => R`, `([{a}]: T) => R`,
   `({ a: string }) => typeof string` (#47). Each was a parenthesized object type followed by an

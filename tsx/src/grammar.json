@@ -11462,8 +11462,8 @@
               {
                 "type": "ALIAS",
                 "content": {
-                  "type": "STRING",
-                  "value": "await"
+                  "type": "SYMBOL",
+                  "name": "_await_name"
                 },
                 "named": true,
                 "value": "identifier"
@@ -11480,42 +11480,46 @@
               {
                 "type": "ALIAS",
                 "content": {
-                  "type": "SEQ",
-                  "members": [
-                    {
-                      "type": "STRING",
-                      "value": "..."
-                    },
-                    {
-                      "type": "CHOICE",
-                      "members": [
-                        {
-                          "type": "ALIAS",
-                          "content": {
-                            "type": "STRING",
-                            "value": "await"
-                          },
-                          "named": true,
-                          "value": "identifier"
-                        },
-                        {
-                          "type": "ALIAS",
-                          "content": {
-                            "type": "STRING",
-                            "value": "yield"
-                          },
-                          "named": true,
-                          "value": "identifier"
-                        }
-                      ]
-                    }
-                  ]
+                  "type": "SYMBOL",
+                  "name": "_keyword_rest_pattern"
                 },
                 "named": true,
                 "value": "rest_pattern"
               }
             ]
           }
+        }
+      ]
+    },
+    "_keyword_rest_pattern": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "STRING",
+          "value": "..."
+        },
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_await_name"
+              },
+              "named": true,
+              "value": "identifier"
+            },
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "STRING",
+                "value": "yield"
+              },
+              "named": true,
+              "value": "identifier"
+            }
+          ]
         }
       ]
     },
@@ -15085,6 +15089,10 @@
     {
       "type": "SYMBOL",
       "name": "_pattern_end_marker"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_await_name"
     },
     {
       "type": "SYMBOL",

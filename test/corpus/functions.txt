@@ -350,7 +350,7 @@ function i(yield, await: number = 1, ...rest) {}
 function j(...await) {}
 var k = (...yield) => 1;
 type T = (yield: string) => void;
-class K { m(await, yield?) {} }
+class K { m(await, yield?): void {} }
 declare class C extends await {}
 class D extends await {}
 
@@ -395,8 +395,8 @@ class D extends await {}
     (identifier)
     (formal_parameters
       (required_parameter
-        (rest_pattern)
-        (identifier)))
+        (rest_pattern
+          (identifier))))
     (statement_block))
   (variable_declaration
     (variable_declarator
@@ -404,8 +404,8 @@ class D extends await {}
       (arrow_function
         (formal_parameters
           (required_parameter
-            (rest_pattern)
-            (identifier)))
+            (rest_pattern
+              (identifier))))
         (number))))
   (type_alias_declaration
     (type_identifier)
@@ -426,6 +426,8 @@ class D extends await {}
             (identifier))
           (optional_parameter
             (identifier)))
+        (type_annotation
+          (predefined_type))
         (statement_block))))
   (ambient_declaration
     (class_declaration
@@ -445,7 +447,7 @@ class D extends await {}
 `await` and `yield` expressions stay expressions
 ==================================================
 
-async function f() { await x; await (x); await [x]; class C extends await x {} }
+async function f() { await x; await (x); await [x]; class C extends await x {} class D extends await {} }
 function* g() { yield; yield x; const a = (yield); f(yield, 1); [yield, 1]; }
 
 ---
@@ -472,6 +474,12 @@ function* g() { yield; yield x; const a = (yield); f(yield, 1); [yield, 1]; }
           (extends_clause
             (await_expression
               (identifier))))
+        (class_body))
+      (class_declaration
+        (type_identifier)
+        (class_heritage
+          (extends_clause
+            (identifier)))
         (class_body))))
   (generator_function_declaration
     (identifier)
@@ -497,3 +505,49 @@ function* g() { yield; yield x; const a = (yield); f(yield, 1); [yield, 1]; }
         (array
           (yield_expression)
           (number))))))
+
+==================================================
+An `await` with no operand in parentheses stays an await expression
+==================================================
+
+let b = (await);
+if ((await)) {}
+f((await, 1));
+var t = (a, await);
+function q() {}
+
+---
+
+(program
+  (lexical_declaration
+    (variable_declarator
+      (identifier)
+      (parenthesized_expression
+        (await_expression
+          (MISSING identifier)))))
+  (if_statement
+    (parenthesized_expression
+      (parenthesized_expression
+        (await_expression
+          (MISSING identifier))))
+    (statement_block))
+  (expression_statement
+    (call_expression
+      (identifier)
+      (arguments
+        (parenthesized_expression
+          (await_expression
+            (ERROR)
+            (number))))))
+  (variable_declaration
+    (variable_declarator
+      (identifier)
+      (parenthesized_expression
+        (sequence_expression
+          (identifier)
+          (await_expression
+            (MISSING identifier))))))
+  (function_declaration
+    (identifier)
+    (formal_parameters)
+    (statement_block)))

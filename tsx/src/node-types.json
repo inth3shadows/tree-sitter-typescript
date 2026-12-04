@@ -4308,7 +4308,7 @@
         ]
       },
       "pattern": {
-        "multiple": true,
+        "multiple": false,
         "required": false,
         "types": [
           {
@@ -4737,7 +4737,7 @@
         ]
       },
       "pattern": {
-        "multiple": true,
+        "multiple": false,
         "required": false,
         "types": [
           {
@@ -4792,7 +4792,7 @@
     "fields": {},
     "children": {
       "multiple": false,
-      "required": false,
+      "required": true,
       "types": [
         {
           "type": "array_pattern",
