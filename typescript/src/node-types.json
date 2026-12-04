@@ -3087,11 +3087,19 @@
       }
     },
     "children": {
-      "multiple": false,
+      "multiple": true,
       "required": false,
       "types": [
         {
+          "type": "accessibility_modifier",
+          "named": true
+        },
+        {
           "type": "mapped_type_clause",
+          "named": true
+        },
+        {
+          "type": "override_modifier",
           "named": true
         }
       ]

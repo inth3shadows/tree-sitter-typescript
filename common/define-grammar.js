@@ -134,6 +134,9 @@ module.exports = function defineGrammar(dialect) {
     ]),
 
     conflicts: ($, previous) => previous.concat([
+      // Class members share one modifier list (_class_member_modifiers), so after
+      // `static readonly` the member kind is decided by what follows the name.
+      [$.public_field_definition, $._class_method_signature, $.abstract_method_signature, $._class_method_definition, $._class_index_signature],
       // `(yield,`: a parameter named `yield` or a yield expression with no operand,
       // decided by `=>` or the parameter's type (#126). `(await)` needs no entry: an
       // await expression can't end before `)`.
@@ -249,16 +252,7 @@ module.exports = function defineGrammar(dialect) {
 
       public_field_definition: $ => seq(
         repeat(field('decorator', $.decorator)),
-        optional(choice(
-          seq('declare', optional($.accessibility_modifier)),
-          seq($.accessibility_modifier, optional('declare')),
-        )),
-        choice(
-          seq(optional(seq('static', optional($._modifier_marker))), optional($.override_modifier), optional('readonly')),
-          seq(optional('abstract'), optional($.override_modifier), optional('readonly')),
-          seq(optional('readonly'), optional('abstract')),
-        ),
-        optional('accessor'),
+        optional($._class_member_modifiers),
         field('name', $._class_member_name),
         optional(choice('?', '!')),
         field('type', optional($.type_annotation)),
@@ -757,7 +751,7 @@ module.exports = function defineGrammar(dialect) {
           seq(
             choice(
               $.abstract_method_signature,
-              $.index_signature,
+              alias($._class_index_signature, $.index_signature),
               alias($._class_method_signature, $.method_signature),
               $.public_field_definition,
             ),
@@ -772,6 +766,16 @@ module.exports = function defineGrammar(dialect) {
       method_definition: $ => prec.left(seq(
         methodSignature($, $._property_name, false),
         field('body', alias($._method_body, $.statement_block)),
+      )),
+
+      // Every modifier a class member can carry, in any order and repeated, as tsc's
+      // parseModifiers reads them (its checker, not its parser, rejects a bad order).
+      // One list instead of one sequence per legal order: about a quarter fewer parse
+      // states. A class-only index signature uses it too, so `static readonly [`
+      // stays one member (see _class_index_signature).
+      _class_member_modifiers: $ => repeat1(choice(
+        'declare', $.accessibility_modifier, seq('static', optional($._modifier_marker)),
+        $.override_modifier, 'readonly', 'abstract', 'accessor',
       )),
 
       _class_method_definition: $ => prec.left(seq(
@@ -1522,6 +1526,36 @@ module.exports = function defineGrammar(dialect) {
         )),
       ),
 
+      _class_index_signature: $ => seq(
+        optional(choice(
+          // A class's static index signature (tsc 4.3+). `static` on a type member is a
+          // tsc error, accepted here (property_signature accepts it too). The marker
+          // keeps `static` on its own line part of the member, as in tsc. A sign is for
+          // mapped types only, so it never follows `static`.
+          $._class_member_modifiers,
+          seq(field('sign', choice('-', '+')), 'readonly'),
+        )),
+        '[',
+        choice(
+          seq(
+            field('name', choice(
+              $.identifier,
+              alias($._reserved_identifier, $.identifier),
+            )),
+            ':',
+            field('index_type', $.type),
+          ),
+          $.mapped_type_clause,
+        ),
+        ']',
+        field('type', choice(
+          $.type_annotation,
+          $.omitting_type_annotation,
+          $.adding_type_annotation,
+          $.opting_type_annotation,
+        )),
+      ),
+
       array_type: $ => seq($.primary_type, '[', ']'),
       tuple_type: $ => seq(
         '[', commaSep($._tuple_type_member), optional(','), ']',
@@ -1684,10 +1718,12 @@ function usingDeclarator($, patterns) {
 function methodSignature($, name, markers = true) {
   const modifier = (word, marker = $._modifier_marker) => markers ? seq(word, optional(marker)) : word;
   return seq(
-    optional($.accessibility_modifier),
-    optional(modifier('static')),
-    optional($.override_modifier),
-    optional('readonly'),
+    ...(name.name === '_class_member_name' ? [optional($._class_member_modifiers)] : [
+      optional($.accessibility_modifier),
+      optional(modifier('static')),
+      optional($.override_modifier),
+      optional('readonly'),
+    ]),
     optional('async'),
     optional(choice(modifier('get', $._accessor_marker), modifier('set', $._accessor_marker), '*')),
     field('name', name),

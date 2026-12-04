@@ -2785,3 +2785,40 @@ class D {
         (property_identifier)
         (formal_parameters)
         (statement_block)))))
+
+==================================================
+Class member modifiers in any order
+==================================================
+
+class C {
+  readonly static a = 1;
+  override public b: T;
+  protected static [k: string]: unknown;
+  declare readonly c: number;
+}
+
+---
+
+(program
+  (class_declaration
+    (type_identifier)
+    (class_body
+      (public_field_definition
+        (property_identifier)
+        (number))
+      (public_field_definition
+        (override_modifier)
+        (accessibility_modifier)
+        (property_identifier)
+        (type_annotation
+          (type_identifier)))
+      (index_signature
+        (accessibility_modifier)
+        (identifier)
+        (predefined_type)
+        (type_annotation
+          (predefined_type)))
+      (public_field_definition
+        (property_identifier)
+        (type_annotation
+          (predefined_type))))))
