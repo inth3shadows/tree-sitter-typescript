@@ -1522,11 +1522,13 @@ module.exports = function defineGrammar(dialect) {
         // either side of the variance (`<in const T>`).
         optional('const'),
         // In .ts `<type>(x) => x` competes with a type assertion, whose type takes
-        // PAREN_TYPE_NAMES as keywords; the type parameter must take them too.
+        // PAREN_TYPE_NAMES as keywords; the type parameter must take them too. Not
+        // in TSX, which has no type assertions: there the words would lex as keywords
+        // after `<` and break JSX elements named `set` or `module`.
         field('name', choice(
           $._type_identifier,
           alias('out', $.type_identifier),
-          ...PAREN_TYPE_NAMES.map((k) => alias(k, $.type_identifier)),
+          ...(dialect === 'typescript' ? PAREN_TYPE_NAMES.map((k) => alias(k, $.type_identifier)) : []),
         )),
         field('constraint', optional($.constraint)),
         field('value', optional($.default_type)),

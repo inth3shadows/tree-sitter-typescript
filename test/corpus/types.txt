@@ -5924,3 +5924,64 @@ const h = <module = unknown>(x) => x;
           (required_parameter
             (identifier)))
         (identifier)))))
+
+==================================================
+JSX elements named like keyword type names
+:language(tsx)
+==================================================
+
+x = <set attributeName="x" to="1" />;
+y = <get>hi</get>;
+z = <type.a.B x={1}></type.a.B>;
+w = <module />;
+
+---
+
+(program
+  (expression_statement
+    (assignment_expression
+      (identifier)
+      (jsx_self_closing_element
+        (identifier)
+        (jsx_attribute
+          (property_identifier)
+          (string
+            (string_fragment)))
+        (jsx_attribute
+          (property_identifier)
+          (string
+            (string_fragment))))))
+  (expression_statement
+    (assignment_expression
+      (identifier)
+      (jsx_element
+        (jsx_opening_element
+          (identifier))
+        (jsx_text)
+        (jsx_closing_element
+          (identifier)))))
+  (expression_statement
+    (assignment_expression
+      (identifier)
+      (jsx_element
+        (jsx_opening_element
+          (member_expression
+            (member_expression
+              (identifier)
+              (property_identifier))
+            (property_identifier))
+          (jsx_attribute
+            (property_identifier)
+            (jsx_expression
+              (number))))
+        (jsx_closing_element
+          (member_expression
+            (member_expression
+              (identifier)
+              (property_identifier))
+            (property_identifier))))))
+  (expression_statement
+    (assignment_expression
+      (identifier)
+      (jsx_self_closing_element
+        (identifier)))))
