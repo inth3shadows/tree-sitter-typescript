@@ -112,6 +112,10 @@ static bool scan_whitespace_and_comments(TSLexer *lexer, bool *scanned_comment) 
     }
 }
 
+#define TYPE_ARGUMENTS_LOOKAHEAD 4096
+
+static bool advance_template(TSLexer *lexer, unsigned *budget);
+
 /**
  * At `(`: skip a balanced parameter list and report whether `:` or `{` follows
  * (a method's return type or body), with whitespace and comments allowed between.
@@ -126,10 +130,18 @@ static bool scan_method_parameters(TSLexer *lexer) {
             return false;
         }
         int32_t c = lexer->lookahead;
-        if (c == '"' || c == '\'' || c == '`') {
+        // A template's `${…}` may hold a template of its own (`${`)`}`).
+        if (c == '`') {
+            unsigned budget = TYPE_ARGUMENTS_LOOKAHEAD;
+            if (!advance_template(lexer, &budget)) {
+                return false;
+            }
+            continue;
+        }
+        if (c == '"' || c == '\'') {
             skip(lexer);
             while (lexer->lookahead != c) {
-                if (lexer->eof(lexer) || (c != '`' && lexer->lookahead == '\n')) {
+                if (lexer->eof(lexer) || lexer->lookahead == '\n') {
                     return false;
                 }
                 if (lexer->lookahead == '\\') {
@@ -892,10 +904,9 @@ static bool scan_asserts_keyword(TSLexer *lexer) {
     return true;
 }
 
-// The `<<` lookahead below reads at most this many characters for each of its two
-// lists, strings and comments included, so a plain shift costs little however
-// long the file.
-#define TYPE_ARGUMENTS_LOOKAHEAD 4096
+// TYPE_ARGUMENTS_LOOKAHEAD (defined above): the `<<` lookahead below reads at most
+// this many characters for each of its two lists, strings and comments included,
+// so a plain shift costs little however long the file.
 
 // advance() within the lookahead budget. False at the end of input or budget.
 static bool lookahead_advance(TSLexer *lexer, unsigned *budget) {

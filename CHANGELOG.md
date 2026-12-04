@@ -7,6 +7,9 @@ because editor queries match on node names.
 ## Unreleased
 
 ### Fixes
+- A method named `in` after a field initializer (`a = 1\n in(s = \`${\`)\`}\`): void {}`) is a
+  method when a default holds a template inside a template's `${…}`; the lookahead
+  that tells the method from the `in` operator stopped at the inner backtick (an ERROR).
 - Go binding: `SetLanguage` failed with "Incompatible language version 15" because
   `go.mod` pinned go-tree-sitter v0.24.0, which reads ABI 14 at most. It now requires
   v0.25.0 (and Go 1.23). The Go test now sets the language and parses, so a mismatch fails CI.
