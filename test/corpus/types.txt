@@ -5072,3 +5072,330 @@ let a: (never);
       (type_annotation
         (parenthesized_type
           (predefined_type))))))
+
+==================================================
+Object and array patterns as a function type's parameters
+==================================================
+
+type A = ({a}) => R;
+type B = ({a}, b: number) => R;
+type D = ({a: {b}}: T) => R;
+type F = ([{a}]: T) => R;
+type G = ({ a: string }) => typeof string;
+type X1 = ([{a}]: (U)) => R;
+type X2 = ({a: {b}}: (U)) => R;
+type X4 = ([{a}]: (U)[]) => R;
+type X5 = ({a: {b}}, c = f(x)) => R;
+type X6 = ([{a}], c: (D | E)[]) => R;
+type M1 = ({a},
+  type: string,
+  b: number) => R;
+type M2 = ({a}
+) => R;
+type M3 = (
+  {a},
+  b: keyof T
+) => R;
+
+---
+
+(program
+  (type_alias_declaration
+    (type_identifier)
+    (function_type
+      (formal_parameters
+        (required_parameter
+          (object_pattern
+            (shorthand_property_identifier_pattern))))
+      (type_identifier)))
+  (type_alias_declaration
+    (type_identifier)
+    (function_type
+      (formal_parameters
+        (required_parameter
+          (object_pattern
+            (shorthand_property_identifier_pattern)))
+        (required_parameter
+          (identifier)
+          (type_annotation
+            (predefined_type))))
+      (type_identifier)))
+  (type_alias_declaration
+    (type_identifier)
+    (function_type
+      (formal_parameters
+        (required_parameter
+          (object_pattern
+            (pair_pattern
+              (property_identifier)
+              (object_pattern
+                (shorthand_property_identifier_pattern))))
+          (type_annotation
+            (type_identifier))))
+      (type_identifier)))
+  (type_alias_declaration
+    (type_identifier)
+    (function_type
+      (formal_parameters
+        (required_parameter
+          (array_pattern
+            (object_pattern
+              (shorthand_property_identifier_pattern)))
+          (type_annotation
+            (type_identifier))))
+      (type_identifier)))
+  (type_alias_declaration
+    (type_identifier)
+    (function_type
+      (formal_parameters
+        (required_parameter
+          (object_pattern
+            (pair_pattern
+              (property_identifier)
+              (identifier)))))
+      (type_query
+        (identifier))))
+  (type_alias_declaration
+    (type_identifier)
+    (function_type
+      (formal_parameters
+        (required_parameter
+          (array_pattern
+            (object_pattern
+              (shorthand_property_identifier_pattern)))
+          (type_annotation
+            (parenthesized_type
+              (type_identifier)))))
+      (type_identifier)))
+  (type_alias_declaration
+    (type_identifier)
+    (function_type
+      (formal_parameters
+        (required_parameter
+          (object_pattern
+            (pair_pattern
+              (property_identifier)
+              (object_pattern
+                (shorthand_property_identifier_pattern))))
+          (type_annotation
+            (parenthesized_type
+              (type_identifier)))))
+      (type_identifier)))
+  (type_alias_declaration
+    (type_identifier)
+    (function_type
+      (formal_parameters
+        (required_parameter
+          (array_pattern
+            (object_pattern
+              (shorthand_property_identifier_pattern)))
+          (type_annotation
+            (array_type
+              (parenthesized_type
+                (type_identifier))))))
+      (type_identifier)))
+  (type_alias_declaration
+    (type_identifier)
+    (function_type
+      (formal_parameters
+        (required_parameter
+          (object_pattern
+            (pair_pattern
+              (property_identifier)
+              (object_pattern
+                (shorthand_property_identifier_pattern)))))
+        (required_parameter
+          (identifier)
+          (call_expression
+            (identifier)
+            (arguments
+              (identifier)))))
+      (type_identifier)))
+  (type_alias_declaration
+    (type_identifier)
+    (function_type
+      (formal_parameters
+        (required_parameter
+          (array_pattern
+            (object_pattern
+              (shorthand_property_identifier_pattern))))
+        (required_parameter
+          (identifier)
+          (type_annotation
+            (array_type
+              (parenthesized_type
+                (union_type
+                  (type_identifier)
+                  (type_identifier)))))))
+      (type_identifier)))
+  (type_alias_declaration
+    (type_identifier)
+    (function_type
+      (formal_parameters
+        (required_parameter
+          (object_pattern
+            (shorthand_property_identifier_pattern)))
+        (required_parameter
+          (identifier)
+          (type_annotation
+            (predefined_type)))
+        (required_parameter
+          (identifier)
+          (type_annotation
+            (predefined_type))))
+      (type_identifier)))
+  (type_alias_declaration
+    (type_identifier)
+    (function_type
+      (formal_parameters
+        (required_parameter
+          (object_pattern
+            (shorthand_property_identifier_pattern))))
+      (type_identifier)))
+  (type_alias_declaration
+    (type_identifier)
+    (function_type
+      (formal_parameters
+        (required_parameter
+          (object_pattern
+            (shorthand_property_identifier_pattern)))
+        (required_parameter
+          (identifier)
+          (type_annotation
+            (index_type_query
+              (type_identifier)))))
+      (type_identifier))))
+
+==================================================
+Object patterns before a parameter list that spans lines
+==================================================
+
+type F5a = ({a},
+  b =
+    function f() {}) => R;
+type F5b = ({a},
+  b:
+    import("x").Foo) => R;
+type F5c = ({a: {b}}: Array<(U)>) => R;
+
+---
+
+(program
+  (type_alias_declaration
+    (type_identifier)
+    (function_type
+      (formal_parameters
+        (required_parameter
+          (object_pattern
+            (shorthand_property_identifier_pattern)))
+        (required_parameter
+          (identifier)
+          (function_expression
+            (identifier)
+            (formal_parameters)
+            (statement_block))))
+      (type_identifier)))
+  (type_alias_declaration
+    (type_identifier)
+    (function_type
+      (formal_parameters
+        (required_parameter
+          (object_pattern
+            (shorthand_property_identifier_pattern)))
+        (required_parameter
+          (identifier)
+          (type_annotation
+            (import_type
+              (import)
+              (string
+                (string_fragment))
+              (type_identifier)))))
+      (type_identifier)))
+  (type_alias_declaration
+    (type_identifier)
+    (function_type
+      (formal_parameters
+        (required_parameter
+          (object_pattern
+            (pair_pattern
+              (property_identifier)
+              (object_pattern
+                (shorthand_property_identifier_pattern))))
+          (type_annotation
+            (generic_type
+              (type_identifier)
+              (type_arguments
+                (parenthesized_type
+                  (type_identifier)))))))
+      (type_identifier))))
+
+==================================================
+Object types in parentheses and type arguments stay types
+:language(typescript)
+==================================================
+
+type K1 = ({a});
+type K2 = ({a}) | B;
+type K3 = (x: {a}) => R;
+let k4 = g(e, f<{b}, c>(d));
+let k5 = <T>f<[{b}]>(d);
+
+---
+
+(program
+  (type_alias_declaration
+    (type_identifier)
+    (parenthesized_type
+      (object_type
+        (property_signature
+          (property_identifier)))))
+  (type_alias_declaration
+    (type_identifier)
+    (union_type
+      (parenthesized_type
+        (object_type
+          (property_signature
+            (property_identifier))))
+      (type_identifier)))
+  (type_alias_declaration
+    (type_identifier)
+    (function_type
+      (formal_parameters
+        (required_parameter
+          (identifier)
+          (type_annotation
+            (object_type
+              (property_signature
+                (property_identifier))))))
+      (type_identifier)))
+  (lexical_declaration
+    (variable_declarator
+      (identifier)
+      (call_expression
+        (identifier)
+        (arguments
+          (identifier)
+          (call_expression
+            (identifier)
+            (type_arguments
+              (object_type
+                (property_signature
+                  (property_identifier)))
+              (type_identifier))
+            (arguments
+              (identifier)))))))
+  (lexical_declaration
+    (variable_declarator
+      (identifier)
+      (type_assertion
+        (type_arguments
+          (type_identifier))
+        (call_expression
+          (identifier)
+          (type_arguments
+            (tuple_type
+              (object_type
+                (property_signature
+                  (property_identifier)))))
+          (arguments
+            (identifier)))))))

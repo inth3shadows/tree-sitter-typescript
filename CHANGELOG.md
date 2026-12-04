@@ -7,6 +7,20 @@ because editor queries match on node names.
 ## Unreleased
 
 ### Fixes
+- A function type's parameter can be an object or array pattern with nothing after it:
+  `({a}) => R`, `({a}, b: number) => R`, `({a: {b}}: T) => R`, `([{a}]: T) => R`,
+  `({ a: string }) => typeof string` (#47). Each was a parenthesized object type followed by an
+  ERROR. The external scanner now looks past a pattern's `}` to the `)` that closes the
+  parameter list, as tsc does, and leaves the object type's closing semicolon out when `=>`
+  follows, so the pattern reading survives to the `=>`. Without `=>`, `({a})` and `({a}) | B`
+  stay parenthesized types, and `g(e, f<{b}, c>(d))` and `<T>f<[{b}]>(d)` stay generic calls.
+  The lookahead runs only where an object pattern can end (a new zero-width external token
+  marks it): object types elsewhere skip it, and in a call's type arguments it stops at the
+  `>`. The marker costs about 13% more parse states (wasm +16%). The lookahead stops at a `;`,
+  at a `>` that closes no `<` opened after the `}`, at a `/` that starts no comment, and after
+  4,096 characters: a pattern followed by a longer parameter list, or by a default value that
+  uses `>`, `>=`, `>>`, `/` or a regex, is still an ERROR (tsc rejects defaults in function
+  types, TS2371).
 - A predefined type's name can be a function type's only parameter: `(number) => number` is a
   `function_type` with a parameter named `number`, as in tsc (#125). It was a
   `parenthesized_type` followed by an ERROR; `=>` now decides, so `(number)` alone stays a
