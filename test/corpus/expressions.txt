@@ -4386,3 +4386,53 @@ new A!.b++;
           (non_null_expression
             (identifier))
           (property_identifier))))))
+
+================================================================================
+A method named in after a field initializer, with a template holding a template
+================================================================================
+
+class N {
+  a = 1
+  in(s = `${`)`}`): void {}
+  b = 1
+  in(t = `x${f(")")}y`) {}
+}
+--------------------------------------------------------------------------------
+
+(program
+  (class_declaration
+    (type_identifier)
+    (class_body
+      (public_field_definition
+        (property_identifier)
+        (number))
+      (method_definition
+        (property_identifier)
+        (formal_parameters
+          (required_parameter
+            (identifier)
+            (template_string
+              (template_substitution
+                (template_string
+                  (string_fragment))))))
+        (type_annotation
+          (predefined_type))
+        (statement_block))
+      (public_field_definition
+        (property_identifier)
+        (number))
+      (method_definition
+        (property_identifier)
+        (formal_parameters
+          (required_parameter
+            (identifier)
+            (template_string
+              (string_fragment)
+              (template_substitution
+                (call_expression
+                  (identifier)
+                  (arguments
+                    (string
+                      (string_fragment)))))
+              (string_fragment))))
+        (statement_block)))))
