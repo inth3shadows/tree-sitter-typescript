@@ -20,9 +20,12 @@ because editor queries match on node names.
   (`function f([await]) {}`, `const {a: await} = o`), and as a base class with a member or
   type arguments (`extends await.x`, `extends await<T>`); `class C extends await {}` reads
   `await` as a name even inside an async function. `await` is still an ERROR as a parameter
-  in a signature with no return type (`m(await);`) and in a list with a regex or division in
-  a default. Incomplete `c ? (await) : d` reads `(await)` as a parameter list (an ERROR over
-  that statement).
+  in a signature with no return type (`m(await);`), in a list with a `/` outside a comment
+  (a regex, a division or a JSX closing tag in a default), and when the list's `)` is more
+  than 4096 characters after it. An `await` with no operand in parentheses followed by `:`
+  or `{` reads as a parameter list, an ERROR over that statement where it was a missing
+  operand: `c ? (await) : d`, `case (await):`, `class C extends (await) {}`, and `(await)`
+  with a block on the next line.
 - A function type's parameter can be an object or array pattern with nothing after it:
   `({a}) => R`, `({a}, b: number) => R`, `({a: {b}}: T) => R`, `([{a}]: T) => R`,
   `({ a: string }) => typeof string` (#47). Each was a parenthesized object type followed by an

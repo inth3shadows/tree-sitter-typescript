@@ -1219,16 +1219,6 @@ static inline bool external_scanner_scan(void *payload, TSLexer *lexer, const bo
         }
     }
 
-    if (valid_symbols[AWAIT_NAME] && !valid_symbols[ERROR_RECOVERY]) {
-        while (iswspace(lexer->lookahead) || is_unicode_space(lexer->lookahead)) {
-            skip(lexer);
-        }
-        // As for `global`: once past an `a`, a failed scan must not fall through.
-        if (lexer->lookahead == 'a') {
-            return scan_await_name(lexer);
-        }
-    }
-
     if (valid_symbols[JSX_TEXT] && scan_jsx_text(lexer)) {
         return true;
     }
@@ -1240,6 +1230,17 @@ static inline bool external_scanner_scan(void *payload, TSLexer *lexer, const bo
     if (valid_symbols[TYPE_ARGUMENTS_LT] && valid_symbols[LOGICAL_OR] && !valid_symbols[ERROR_RECOVERY] &&
         lexer->lookahead == '<') {
         return scan_type_arguments_lt(lexer);
+    }
+
+    // After the `<<` scan, which needs any whitespace unread (`(public << T>(x) => T>(y))`).
+    if (valid_symbols[AWAIT_NAME] && !valid_symbols[ERROR_RECOVERY] && !valid_symbols[AUTOMATIC_SEMICOLON]) {
+        while (iswspace(lexer->lookahead) || is_unicode_space(lexer->lookahead)) {
+            skip(lexer);
+        }
+        // As for `global`: once past an `a`, a failed scan must not fall through.
+        if (lexer->lookahead == 'a') {
+            return scan_await_name(lexer);
+        }
     }
 
     if (valid_symbols[AUTOMATIC_SEMICOLON] || valid_symbols[FUNCTION_SIGNATURE_AUTOMATIC_SEMICOLON]) {
