@@ -148,6 +148,9 @@ Grammar at 9ebf7b4 (#135), measured with the destructuring-assignment mapping ab
 | `list.txt` | 12,700 | 99.839 | 99.880 | 246 | 184 | 297 |
 | `list-clean.txt` | 6,997 | 99.956 | 99.959 | 30 | 28 | 20 |
 
+Since then, `list-clean.txt` at 81dfd72 (#161): precision 99.980%, recall 99.981%, 14 wrong,
+13 missed, 7 error files. `list.txt` was not re-measured.
+
 Unlike the corpora, these files test edge cases on purpose, so the numbers are a list of
 constructs to check, not a measure of real-world accuracy. #122 to #128 came from the
 error files in `list-clean.txt`. In its 6,975 files whose tree has no ERROR or MISSING node
