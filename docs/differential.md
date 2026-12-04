@@ -90,6 +90,12 @@ same repositories, consecutive weeks do not overlap, and the whole pool is cover
 weeks. A sampled run has no baseline: every divergence is new, and each one is a candidate to
 minimize, check with tsc and file. Refresh the pins about every quarter, in a pull request.
 
+`.github/workflows/corpus-sample.yml` runs this every Tuesday (or by hand, for any week) and
+rewrites one open issue titled "Weekly corpus sample" with the newest week first, keeping eight
+weeks. It never gates a pull request; it fails only on a setup error (exit 2). The first draw,
+2026-W49, took 196 s locally for 20 repositories (57,587 files) and found one divergent file,
+Next.js's `(typeof type)[]` (#146).
+
 ## Run it
 
 ```bash
