@@ -130,6 +130,11 @@ module.exports = function defineGrammar(dialect) {
     ]),
 
     conflicts: ($, previous) => previous.concat([
+      // `(yield,`, `(await)`: a parameter named `yield`/`await` or an expression,
+      // decided by `=>` or the parameter's type (#126)
+      [$.yield_expression, $.pattern],
+      // `extends await {`: a base class named `await` or an await expression (#126)
+      [$.await_expression, $._extends_clause_single],
       // `import type from …`, `import defer from …`: a modifier or the default import's
       // name, decided by the next token, as in tsc (#122)
       [$.import_statement, $._import_identifier],
@@ -803,6 +808,8 @@ module.exports = function defineGrammar(dialect) {
           field('parameter', choice(
             alias($._reserved_identifier, $.identifier),
             $.identifier,
+            keywordName($, 'await'),
+            keywordName($, 'yield'),
           )),
           $._call_signature,
         ),
@@ -878,10 +885,14 @@ module.exports = function defineGrammar(dialect) {
         commaSep1($._extends_clause_single),
       ),
 
-      _extends_clause_single: $ => prec('extends', seq(
-        field('value', $.expression),
-        field('type_arguments', optional($.type_arguments)),
-      )),
+      _extends_clause_single: $ => choice(
+        prec('extends', seq(
+          field('value', $.expression),
+          field('type_arguments', optional($.type_arguments)),
+        )),
+        // a base class named `await` (#126); with type arguments it stays a type assertion
+        field('value', keywordName($, 'await')),
+      ),
 
       implements_clause: $ => seq(
         'implements',
@@ -1080,6 +1091,15 @@ module.exports = function defineGrammar(dialect) {
         '?',
         field('type', optional($.type_annotation)),
         optional($._initializer),
+      ),
+
+      // `await` and `yield` are names outside async functions and generators (#126).
+      // A pattern is never an await or yield expression, so the token after the word
+      // (`)`, `,`, `=`, `:`, `]`) decides.
+      pattern: ($, previous) => choice(
+        previous,
+        keywordName($, 'await'),
+        keywordName($, 'yield'),
       ),
 
       _parameter_name: $ => seq(

@@ -7,6 +7,14 @@ because editor queries match on node names.
 ## Unreleased
 
 ### Fixes
+- `await` and `yield` can name a parameter (`function f(await) {}`, `(await) => 1`,
+  `await => 1`, `function g([yield]) {}`, `(yield: string) => void`) and `await` a base class
+  (`declare class C extends await {}`), as in tsc outside async functions and generators
+  (#126). Each was an ERROR. A pattern is never an await or yield expression, so the token
+  after the word decides; `await x`, `await (x)`, `(yield)` and `f(yield, 1)` stay
+  expressions, and `extends await x` stays an await expression. Known limit: in an
+  expression (`f(await)`, `var s = await;`, a default value `= await`) `await` is still an
+  ERROR, since a grammar can't tell a script from a module.
 - A function type's parameter can be an object or array pattern with nothing after it:
   `({a}) => R`, `({a}, b: number) => R`, `({a: {b}}: T) => R`, `([{a}]: T) => R`,
   `({ a: string }) => typeof string` (#47). Each was a parenthesized object type followed by an
@@ -41,6 +49,9 @@ because editor queries match on node names.
   tsc does not allow a conditional type (`T extends infer U extends N ? A : B`, and with no `?`
   after it) `extends N` stays the constraint, and a constraint still takes a whole union or
   intersection (`infer U extends A | B`).
+
+### Node types
+- `extends_clause`'s `value` field can be an `identifier` named `await` (#126).
 
 ### Packaging
 - npm publishes only through trusted publishing (OIDC); the npm token is gone (#144).

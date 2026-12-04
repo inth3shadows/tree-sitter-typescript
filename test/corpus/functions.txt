@@ -338,3 +338,129 @@ function foo()
     (identifier)
     (formal_parameters)
     (type_annotation (predefined_type))))
+
+==================================================
+`await` and `yield` as parameter names and a base class name
+==================================================
+
+function f(await) {}
+var g = (await) => 1;
+var h = await => 1;
+function i(yield, [await], await: number = 1) {}
+type T = (yield: string) => void;
+class K { m(await, yield?) {} }
+declare class C extends await {}
+
+---
+
+(program
+  (function_declaration
+    (identifier)
+    (formal_parameters
+      (required_parameter
+        (identifier)))
+    (statement_block))
+  (variable_declaration
+    (variable_declarator
+      (identifier)
+      (arrow_function
+        (formal_parameters
+          (required_parameter
+            (identifier)))
+        (number))))
+  (variable_declaration
+    (variable_declarator
+      (identifier)
+      (arrow_function
+        (identifier)
+        (number))))
+  (function_declaration
+    (identifier)
+    (formal_parameters
+      (required_parameter
+        (identifier))
+      (required_parameter
+        (array_pattern
+          (identifier)))
+      (required_parameter
+        (identifier)
+        (type_annotation
+          (predefined_type))
+        (number)))
+    (statement_block))
+  (type_alias_declaration
+    (type_identifier)
+    (function_type
+      (formal_parameters
+        (required_parameter
+          (identifier)
+          (type_annotation
+            (predefined_type))))
+      (predefined_type)))
+  (class_declaration
+    (type_identifier)
+    (class_body
+      (method_definition
+        (property_identifier)
+        (formal_parameters
+          (required_parameter
+            (identifier))
+          (optional_parameter
+            (identifier)))
+        (statement_block))))
+  (ambient_declaration
+    (class_declaration
+      (type_identifier)
+      (class_heritage
+        (extends_clause
+          (identifier)))
+      (class_body))))
+
+==================================================
+`await` and `yield` expressions stay expressions
+==================================================
+
+async function f() { await x; await (x); class C extends await x {} }
+function* g() { yield; yield x; const a = (yield); f(yield, 1); }
+
+---
+
+(program
+  (function_declaration
+    (identifier)
+    (formal_parameters)
+    (statement_block
+      (expression_statement
+        (await_expression
+          (identifier)))
+      (expression_statement
+        (await_expression
+          (parenthesized_expression
+            (identifier))))
+      (class_declaration
+        (type_identifier)
+        (class_heritage
+          (extends_clause
+            (await_expression
+              (identifier))))
+        (class_body))))
+  (generator_function_declaration
+    (identifier)
+    (formal_parameters)
+    (statement_block
+      (expression_statement
+        (yield_expression))
+      (expression_statement
+        (yield_expression
+          (identifier)))
+      (lexical_declaration
+        (variable_declarator
+          (identifier)
+          (parenthesized_expression
+            (yield_expression))))
+      (expression_statement
+        (call_expression
+          (identifier)
+          (arguments
+            (yield_expression)
+            (number)))))))
