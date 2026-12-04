@@ -64,6 +64,10 @@ module.exports = function defineGrammar(dialect) {
       // its `=>` lookahead for a function type's pattern parameter (#47) only
       // where a pattern can stand, not after every object type.
       $._pattern_end_marker,
+      // `await` naming a parameter (#126): produced only when the `)` that closes
+      // the list is followed by `=>`, `{` or `:`, so an `await` with no operand in
+      // parentheses (`(await)`, `f((await, 1))`) stays an await expression.
+      $._await_name,
     ], dialect === 'tsx' ? [$._jsx_string_marker] : []),
 
     supertypes: ($, previous) => previous.concat([
@@ -130,6 +134,12 @@ module.exports = function defineGrammar(dialect) {
     ]),
 
     conflicts: ($, previous) => previous.concat([
+      // `(yield,`: a parameter named `yield` or a yield expression with no operand,
+      // decided by `=>` or the parameter's type (#126). `(await)` needs no entry: an
+      // await expression can't end before `)`.
+      [$.yield_expression, $._parameter_name],
+      // `extends await {`: a base class named `await` or an await expression (#126)
+      [$.await_expression, $._extends_clause_single],
       // `import type from …`, `import defer from …`: a modifier or the default import's
       // name, decided by the next token, as in tsc (#122)
       [$.import_statement, $._import_identifier],
@@ -803,6 +813,8 @@ module.exports = function defineGrammar(dialect) {
           field('parameter', choice(
             alias($._reserved_identifier, $.identifier),
             $.identifier,
+            keywordName($, 'await'),
+            keywordName($, 'yield'),
           )),
           $._call_signature,
         ),
@@ -878,10 +890,14 @@ module.exports = function defineGrammar(dialect) {
         commaSep1($._extends_clause_single),
       ),
 
-      _extends_clause_single: $ => prec('extends', seq(
-        field('value', $.expression),
-        field('type_arguments', optional($.type_arguments)),
-      )),
+      _extends_clause_single: $ => choice(
+        prec('extends', seq(
+          field('value', $.expression),
+          field('type_arguments', optional($.type_arguments)),
+        )),
+        // a base class named `await` (#126); with type arguments it stays a type assertion
+        field('value', keywordName($, 'await')),
+      ),
 
       implements_clause: $ => seq(
         'implements',
@@ -1087,7 +1103,22 @@ module.exports = function defineGrammar(dialect) {
         optional($.accessibility_modifier),
         optional($.override_modifier),
         optional('readonly'),
-        field('pattern', choice($.pattern, $.this)),
+        field('pattern', choice(
+          $.pattern,
+          $.this,
+          // `await` and `yield` name a parameter outside async functions and
+          // generators (#126). Only a parameter's own name: inside a nested pattern
+          // `[await` is also an array expression, and taking it there hurt error
+          // recovery for an `await` with no operand.
+          alias($._await_name, $.identifier),
+          keywordName($, 'yield'),
+          alias($._keyword_rest_pattern, $.rest_pattern),
+        )),
+      ),
+
+      _keyword_rest_pattern: $ => seq(
+        '...',
+        choice(alias($._await_name, $.identifier), keywordName($, 'yield')),
       ),
 
       // `-?:`, `+?:` and `?:` are separate tokens, as in tsc: bundled

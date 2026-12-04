@@ -27,53 +27,94 @@ function foo<const T, const U extends string>(x: T, y: U) {
 (program
   (function_declaration
     name: (identifier)
-    parameters: (formal_parameters (required_parameter pattern: (identifier) type: (type_annotation (predefined_type))))
-    body: (statement_block
-      (return_statement (binary_expression
-        left: (string (string_fragment))
-        right: (identifier)))))
-  (function_declaration
-    name: (identifier)
-    type_parameters: (type_parameters (type_parameter name: (type_identifier)))
-    parameters: (formal_parameters (required_parameter pattern: (identifier) type: (type_annotation (type_identifier))))
-    return_type: (type_annotation (type_identifier))
-    body: (statement_block))
-  (function_declaration
-    name: (identifier)
-    type_parameters: (type_parameters (type_parameter name: (type_identifier)) (type_parameter name: (type_identifier)))
     parameters: (formal_parameters
       (required_parameter
         pattern: (identifier)
-        type: (type_annotation (array_type (type_identifier))))
+        type: (type_annotation
+          (predefined_type))))
+    body: (statement_block
+      (return_statement
+        (binary_expression
+          left: (string
+            (string_fragment))
+          right: (identifier)))))
+  (function_declaration
+    name: (identifier)
+    type_parameters: (type_parameters
+      (type_parameter
+        name: (type_identifier)))
+    parameters: (formal_parameters
+      (required_parameter
+        pattern: (identifier)
+        type: (type_annotation
+          (type_identifier))))
+    return_type: (type_annotation
+      (type_identifier))
+    body: (statement_block))
+  (function_declaration
+    name: (identifier)
+    type_parameters: (type_parameters
+      (type_parameter
+        name: (type_identifier))
+      (type_parameter
+        name: (type_identifier)))
+    parameters: (formal_parameters
+      (required_parameter
+        pattern: (identifier)
+        type: (type_annotation
+          (array_type
+            (type_identifier))))
       (required_parameter
         pattern: (identifier)
         type: (type_annotation
           (function_type
-            parameters: (formal_parameters (required_parameter pattern: (identifier) type: (type_annotation (type_identifier))))
+            parameters: (formal_parameters
+              (required_parameter
+                pattern: (identifier)
+                type: (type_annotation
+                  (type_identifier))))
             return_type: (type_identifier)))))
-    return_type: (type_annotation (array_type (type_identifier)))
+    return_type: (type_annotation
+      (array_type
+        (type_identifier)))
     body: (statement_block))
   (function_declaration
     name: (identifier)
-    type_parameters: (type_parameters (type_parameter name: (type_identifier)) (type_parameter name: (type_identifier)))
+    type_parameters: (type_parameters
+      (type_parameter
+        name: (type_identifier))
+      (type_parameter
+        name: (type_identifier)))
     parameters: (formal_parameters
       (required_parameter
         pattern: (this)
-        type: (type_annotation (array_type (type_identifier)))))
-    return_type: (type_annotation (array_type (type_identifier)))
-    body: (statement_block (return_statement (array))))
+        type: (type_annotation
+          (array_type
+            (type_identifier)))))
+    return_type: (type_annotation
+      (array_type
+        (type_identifier)))
+    body: (statement_block
+      (return_statement
+        (array))))
   (function_declaration
     name: (identifier)
     type_parameters: (type_parameters
-      (type_parameter name: (type_identifier))
-      (type_parameter name: (type_identifier) constraint: (constraint (predefined_type))))
+      (type_parameter
+        name: (type_identifier))
+      (type_parameter
+        name: (type_identifier)
+        constraint: (constraint
+          (predefined_type))))
     parameters: (formal_parameters
       (required_parameter
         pattern: (identifier)
-        type: (type_annotation (type_identifier)))
+        type: (type_annotation
+          (type_identifier)))
       (required_parameter
         pattern: (identifier)
-        type: (type_annotation (type_identifier))))
+        type: (type_annotation
+          (type_identifier))))
     body: (statement_block)))
 
 ==================================
@@ -90,7 +131,8 @@ const lines = new Array<DiffLine>()
       (identifier)
       (new_expression
         (identifier)
-        (type_arguments (type_identifier))
+        (type_arguments
+          (type_identifier))
         (arguments)))))
 
 ===================================================
@@ -108,16 +150,19 @@ a<C.D[]>();
       function: (member_expression
         object: (identifier)
         property: (property_identifier))
-      type_arguments: (type_arguments (tuple_type (type_identifier)))
+      type_arguments: (type_arguments
+        (tuple_type
+          (type_identifier)))
       arguments: (arguments)))
   (expression_statement
     (call_expression
       function: (identifier)
       type_arguments: (type_arguments
-        (array_type (nested_type_identifier
-          module: (identifier)
-          name: (type_identifier))))
-    arguments: (arguments))))
+        (array_type
+          (nested_type_identifier
+            module: (identifier)
+            name: (type_identifier))))
+      arguments: (arguments))))
 
 =========================================================
 Function calls with optional chaining and type arguments
@@ -131,7 +176,8 @@ A?.<B>();
   (expression_statement
     (call_expression
       (identifier)
-      (type_arguments (type_identifier))
+      (type_arguments
+        (type_identifier))
       (arguments))))
 
 ==================================
@@ -151,29 +197,52 @@ function* foo<A>(amount, interestRate, duration): number {
 (program
   (expression_statement
     (arrow_function
-      type_parameters: (type_parameters (type_parameter name: (type_identifier)))
+      type_parameters: (type_parameters
+        (type_parameter
+          name: (type_identifier)))
       parameters: (formal_parameters
-        (required_parameter pattern: (identifier))
-        (required_parameter pattern: (identifier))
-        (required_parameter pattern: (identifier)))
-      return_type: (type_annotation (predefined_type))
+        (required_parameter
+          pattern: (identifier))
+        (required_parameter
+          pattern: (identifier))
+        (required_parameter
+          pattern: (identifier)))
+      return_type: (type_annotation
+        (predefined_type))
       body: (number)))
-    (generator_function_declaration
-      name: (identifier)
-      type_parameters: (type_parameters (type_parameter name: (type_identifier)))
-      parameters: (formal_parameters
-        (required_parameter pattern: (identifier))
-        (required_parameter pattern: (identifier))
-        (required_parameter pattern: (identifier)))
-      return_type: (type_annotation (predefined_type))
-      body: (statement_block
-        (expression_statement (yield_expression (binary_expression
-          left: (binary_expression left: (binary_expression left: (identifier) right: (identifier)) right: (identifier))
-          right: (number))))))
+  (generator_function_declaration
+    name: (identifier)
+    type_parameters: (type_parameters
+      (type_parameter
+        name: (type_identifier)))
+    parameters: (formal_parameters
+      (required_parameter
+        pattern: (identifier))
+      (required_parameter
+        pattern: (identifier))
+      (required_parameter
+        pattern: (identifier)))
+    return_type: (type_annotation
+      (predefined_type))
+    body: (statement_block
+      (expression_statement
+        (yield_expression
+          (binary_expression
+            left: (binary_expression
+              left: (binary_expression
+                left: (identifier)
+                right: (identifier))
+              right: (identifier))
+            right: (number))))))
   (expression_statement
     (arrow_function
-      parameters: (formal_parameters (required_parameter pattern: (identifier) type: (type_annotation (predefined_type))))
-      return_type: (type_annotation (predefined_type))
+      parameters: (formal_parameters
+        (required_parameter
+          pattern: (identifier)
+          type: (type_annotation
+            (predefined_type))))
+      return_type: (type_annotation
+        (predefined_type))
       body: (number))))
 
 ==================================
@@ -185,7 +254,12 @@ const x = async => async;
 ---
 
 (program
-  (lexical_declaration (variable_declarator (identifier) (arrow_function (identifier) (identifier)))))
+  (lexical_declaration
+    (variable_declarator
+      (identifier)
+      (arrow_function
+        (identifier)
+        (identifier)))))
 
 ==================================
 Super
@@ -205,17 +279,27 @@ class A extends B {
 (program
   (class_declaration
     name: (type_identifier)
-    (class_heritage (extends_clause value: (identifier)))
+    (class_heritage
+      (extends_clause
+        value: (identifier)))
     body: (class_body
       (method_definition
         name: (property_identifier)
         parameters: (formal_parameters
-          (required_parameter pattern: (identifier) type: (type_annotation (predefined_type)))
-          (required_parameter pattern: (identifier) type: (type_annotation (predefined_type))))
+          (required_parameter
+            pattern: (identifier)
+            type: (type_annotation
+              (predefined_type)))
+          (required_parameter
+            pattern: (identifier)
+            type: (type_annotation
+              (predefined_type))))
         body: (statement_block
-          (expression_statement (call_expression
-            function: (super)
-            arguments: (arguments (identifier))))))
+          (expression_statement
+            (call_expression
+              function: (super)
+              arguments: (arguments
+                (identifier))))))
       (method_definition
         (accessibility_modifier)
         name: (property_identifier)
@@ -229,11 +313,11 @@ class A extends B {
                     object: (super)
                     property: (property_identifier))
                   arguments: (arguments))
-                right: (string (string_fragment)))
+                right: (string
+                  (string_fragment)))
               right: (member_expression
                 object: (this)
                 property: (property_identifier)))))))))
-
 
 ==================
 Function signature
@@ -248,7 +332,8 @@ export default function foo(): bar
     (function_signature
       (identifier)
       (formal_parameters)
-      (type_annotation (type_identifier)))))
+      (type_annotation
+        (type_identifier)))))
 
 =============================================================
 Ambiguity between function signature and function declaration
@@ -273,15 +358,21 @@ function foo(): () => { [key: foo]: bar } {}
     body: (statement_block))
   (function_signature
     name: (identifier)
-    parameters: (formal_parameters (required_parameter pattern: (identifier))))
-  (function_signature
-    name: (identifier)
-    parameters: (formal_parameters (required_parameter pattern: (identifier)))
-    return_type: (type_annotation (type_identifier)))
+    parameters: (formal_parameters
+      (required_parameter
+        pattern: (identifier))))
   (function_signature
     name: (identifier)
     parameters: (formal_parameters
-      (required_parameter pattern: (identifier))))
+      (required_parameter
+        pattern: (identifier)))
+    return_type: (type_annotation
+      (type_identifier)))
+  (function_signature
+    name: (identifier)
+    parameters: (formal_parameters
+      (required_parameter
+        pattern: (identifier))))
   (function_signature
     name: (identifier)
     parameters: (formal_parameters)
@@ -292,7 +383,8 @@ function foo(): () => { [key: foo]: bar } {}
           (index_signature
             name: (identifier)
             index_type: (type_identifier)
-            type: (type_annotation (type_identifier)))))))
+            type: (type_annotation
+              (type_identifier)))))))
   (function_declaration
     name: (identifier)
     parameters: (formal_parameters)
@@ -303,7 +395,8 @@ function foo(): () => { [key: foo]: bar } {}
           (index_signature
             name: (identifier)
             index_type: (type_identifier)
-            type: (type_annotation (type_identifier))))))
+            type: (type_annotation
+              (type_identifier))))))
     body: (statement_block)))
 
 ====================================================================================
@@ -324,17 +417,292 @@ function foo()
 ---
 
 (program
-  (function_signature (identifier) (formal_parameters))
+  (function_signature
+    (identifier)
+    (formal_parameters))
   (comment)
-  (expression_statement (call_expression (identifier) (arguments)))
-
+  (expression_statement
+    (call_expression
+      (identifier)
+      (arguments)))
   (function_declaration
     (identifier)
     (formal_parameters)
     (comment)
     (statement_block))
-
   (function_signature
     (identifier)
     (formal_parameters)
-    (type_annotation (predefined_type))))
+    (type_annotation
+      (predefined_type))))
+
+==================================================
+`await` and `yield` as parameter names and a base class name
+==================================================
+
+function f(await) {}
+var g = (await) => 1;
+var h = await => 1;
+function i(yield, await: number = 1, ...rest) {}
+function j(...await) {}
+var k = (...yield) => 1;
+type T = (yield: string) => void;
+class K { m(await, yield?): void {} }
+declare class C extends await {}
+class D extends await {}
+
+---
+
+(program
+  (function_declaration
+    (identifier)
+    (formal_parameters
+      (required_parameter
+        (identifier)))
+    (statement_block))
+  (variable_declaration
+    (variable_declarator
+      (identifier)
+      (arrow_function
+        (formal_parameters
+          (required_parameter
+            (identifier)))
+        (number))))
+  (variable_declaration
+    (variable_declarator
+      (identifier)
+      (arrow_function
+        (identifier)
+        (number))))
+  (function_declaration
+    (identifier)
+    (formal_parameters
+      (required_parameter
+        (identifier))
+      (required_parameter
+        (identifier)
+        (type_annotation
+          (predefined_type))
+        (number))
+      (required_parameter
+        (rest_pattern
+          (identifier))))
+    (statement_block))
+  (function_declaration
+    (identifier)
+    (formal_parameters
+      (required_parameter
+        (rest_pattern
+          (identifier))))
+    (statement_block))
+  (variable_declaration
+    (variable_declarator
+      (identifier)
+      (arrow_function
+        (formal_parameters
+          (required_parameter
+            (rest_pattern
+              (identifier))))
+        (number))))
+  (type_alias_declaration
+    (type_identifier)
+    (function_type
+      (formal_parameters
+        (required_parameter
+          (identifier)
+          (type_annotation
+            (predefined_type))))
+      (predefined_type)))
+  (class_declaration
+    (type_identifier)
+    (class_body
+      (method_definition
+        (property_identifier)
+        (formal_parameters
+          (required_parameter
+            (identifier))
+          (optional_parameter
+            (identifier)))
+        (type_annotation
+          (predefined_type))
+        (statement_block))))
+  (ambient_declaration
+    (class_declaration
+      (type_identifier)
+      (class_heritage
+        (extends_clause
+          (identifier)))
+      (class_body)))
+  (class_declaration
+    (type_identifier)
+    (class_heritage
+      (extends_clause
+        (identifier)))
+    (class_body)))
+
+==================================================
+`await` and `yield` expressions stay expressions
+==================================================
+
+async function f() { await x; await (x); await [x]; class C extends await x {} class D extends await {} }
+function* g() { yield; yield x; const a = (yield); f(yield, 1); [yield, 1]; }
+
+---
+
+(program
+  (function_declaration
+    (identifier)
+    (formal_parameters)
+    (statement_block
+      (expression_statement
+        (await_expression
+          (identifier)))
+      (expression_statement
+        (await_expression
+          (parenthesized_expression
+            (identifier))))
+      (expression_statement
+        (await_expression
+          (array
+            (identifier))))
+      (class_declaration
+        (type_identifier)
+        (class_heritage
+          (extends_clause
+            (await_expression
+              (identifier))))
+        (class_body))
+      (class_declaration
+        (type_identifier)
+        (class_heritage
+          (extends_clause
+            (identifier)))
+        (class_body))))
+  (generator_function_declaration
+    (identifier)
+    (formal_parameters)
+    (statement_block
+      (expression_statement
+        (yield_expression))
+      (expression_statement
+        (yield_expression
+          (identifier)))
+      (lexical_declaration
+        (variable_declarator
+          (identifier)
+          (parenthesized_expression
+            (yield_expression))))
+      (expression_statement
+        (call_expression
+          (identifier)
+          (arguments
+            (yield_expression)
+            (number))))
+      (expression_statement
+        (array
+          (yield_expression)
+          (number))))))
+
+==================================================
+An `await` with no operand in parentheses stays an await expression
+==================================================
+
+let b = (await);
+if ((await)) {}
+f((await, 1));
+var t = (a, await);
+function q() {}
+
+---
+
+(program
+  (lexical_declaration
+    (variable_declarator
+      (identifier)
+      (parenthesized_expression
+        (await_expression
+          (MISSING identifier)))))
+  (if_statement
+    (parenthesized_expression
+      (parenthesized_expression
+        (await_expression
+          (MISSING identifier))))
+    (statement_block))
+  (expression_statement
+    (call_expression
+      (identifier)
+      (arguments
+        (parenthesized_expression
+          (await_expression
+            (ERROR)
+            (number))))))
+  (variable_declaration
+    (variable_declarator
+      (identifier)
+      (parenthesized_expression
+        (sequence_expression
+          (identifier)
+          (await_expression
+            (MISSING identifier))))))
+  (function_declaration
+    (identifier)
+    (formal_parameters)
+    (statement_block)))
+
+==================================================
+`await` parameter name gates and a shift after a contextual keyword
+==================================================
+
+var a = (await = 1) => 1;
+var b = (await?: number) => 1;
+function c(await /* c */,
+  d) {}
+(public << T>(x: T) => T>(y));
+
+---
+
+(program
+  (variable_declaration
+    (variable_declarator
+      (identifier)
+      (arrow_function
+        (formal_parameters
+          (required_parameter
+            (identifier)
+            (number)))
+        (number))))
+  (variable_declaration
+    (variable_declarator
+      (identifier)
+      (arrow_function
+        (formal_parameters
+          (optional_parameter
+            (identifier)
+            (type_annotation
+              (predefined_type))))
+        (number))))
+  (function_declaration
+    (identifier)
+    (formal_parameters
+      (required_parameter
+        (identifier))
+      (comment)
+      (required_parameter
+        (identifier)))
+    (statement_block))
+  (expression_statement
+    (parenthesized_expression
+      (binary_expression
+        (binary_expression
+          (identifier)
+          (identifier))
+        (arrow_function
+          (formal_parameters
+            (required_parameter
+              (identifier)
+              (type_annotation
+                (type_identifier))))
+          (binary_expression
+            (identifier)
+            (parenthesized_expression
+              (identifier))))))))

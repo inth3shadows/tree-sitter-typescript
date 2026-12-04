@@ -7,6 +7,25 @@ because editor queries match on node names.
 ## Unreleased
 
 ### Fixes
+- `await` and `yield` can name a parameter (`function f(await) {}`, `(await) => 1`,
+  `await => 1`, `function g(...yield) {}`, `(yield: string) => void`) and `await` a base class
+  (`declare class C extends await {}`), as in tsc outside async functions and generators
+  (#126). Each was an ERROR. `await` is a parameter's name only when the `)` that closes the
+  list is followed by `=>`, a body's `{` or a return type's `:` (the external scanner looks
+  ahead), so an `await` with no operand in parentheses (`let b = (await);`,
+  `f((await, 1))`) keeps its missing operand, and `await x`, `await (x)`, `(yield)` and
+  `f(yield, 1)` stay expressions. Known limits: a grammar can't tell a script from a
+  module, so `await` and `yield` are not names elsewhere: in an expression (`f(await)` is an
+  ERROR, `var s = await;` a missing operand), inside a destructuring pattern
+  (`function f([await]) {}`, `const {a: await} = o`), and as a base class with a member or
+  type arguments (`extends await.x`, `extends await<T>`); `class C extends await {}` reads
+  `await` as a name even inside an async function. `await` is still an ERROR as a parameter
+  in a signature with no return type (`m(await);`), in a list with a `/` outside a comment
+  (a regex, a division or a JSX closing tag in a default), and when the list's `)` is more
+  than 4096 characters after it. An `await` with no operand in parentheses followed by `:`
+  or `{` reads as a parameter list, an ERROR over that statement where it was a missing
+  operand: `c ? (await) : d`, `case (await):`, `class C extends (await) {}`, and `(await)`
+  with a block on the next line.
 - A function type's parameter can be an object or array pattern with nothing after it:
   `({a}) => R`, `({a}, b: number) => R`, `({a: {b}}: T) => R`, `([{a}]: T) => R`,
   `({ a: string }) => typeof string` (#47). Each was a parenthesized object type followed by an
@@ -41,6 +60,10 @@ because editor queries match on node names.
   tsc does not allow a conditional type (`T extends infer U extends N ? A : B`, and with no `?`
   after it) `extends N` stays the constraint, and a constraint still takes a whole union or
   intersection (`infer U extends A | B`).
+
+### Node types
+- `extends_clause`'s `value` field lists `identifier` (a base class named `await`, #126); it
+  was reachable before as an `expression`, so no new node can appear there.
 
 ### Packaging
 - npm publishes only through trusted publishing (OIDC); the npm token is gone (#144).
