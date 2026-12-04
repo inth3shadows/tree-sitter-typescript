@@ -25,6 +25,7 @@ enum TokenType {
     GLOBAL_KEYWORD,
     ASSERTS_KEYWORD,
     TYPE_ARGUMENTS_LT,
+    PATTERN_END_MARKER,
     // TSX-only, never produced: quoted JSX must not scan HTML comments.
     JSX_STRING_MARKER,
 };
@@ -244,7 +245,8 @@ static const char *const NON_FOLLOWING_MODIFIERS[] = {
 // the enclosing parentheses is followed by `=>`, as tsc reads a parameter list
 // (isUnambiguouslyStartOfFunctionType): `({a}) => R`, `({a}, b) => R`,
 // `({a: {b}}: T) => R`, `([{a}]: T) => R` (#47). Leaving it out there keeps both
-// readings alive, and `=>` decides. Without the `=>` it stays: dropped everywhere,
+// readings alive, and `=>` decides. The lookahead runs only where an object
+// pattern can stand (PATTERN_END_MARKER). Without the `=>` it stays: dropped everywhere,
 // the parser picks the wrong reading for `g(e, f<{b}, c>(d))` and
 // `x = <T>f<[{b}]>(d)`. Without TYPE_MEMBER_END_MARKER the semicolon always stays:
 // `c ? () => { let a\n} : b` and `c ? class { x\n} : e` need it.
@@ -270,7 +272,7 @@ static bool scan_closing_brace(TSLexer *lexer, const bool *valid_symbols, bool *
         case ',':
         case '}':
         case ']':
-            return !closing_brace_ends_arrow_parameters(lexer);
+            return !(valid_symbols[PATTERN_END_MARKER] && closing_brace_ends_arrow_parameters(lexer));
         default:
             return true;
     }
@@ -1038,52 +1040,22 @@ static bool advance_balanced(TSLexer *lexer, int32_t open, int32_t close, unsign
     }
 }
 
-// After an object type's or pattern's `}` (and the trivia after it): whether the
-// `)` that closes the enclosing parentheses is followed by `=>`. Only brackets
-// opened after the `}` count: a `}` or `]` with none open closes a pattern around
-// the `}` (`({a: {b}}) =>`, `([{a}]: (U)) =>`). The scan ends, keeping the
-// semicolon, at a `;` with no bracket open (no parameter list holds one there),
-// at a line break with no bracket open followed by a word that starts a statement
-// and then a name, `{`, `(` or `[` (`type T`, `const x`, `export {`; code without
-// semicolons), at a `/` that starts no comment, at the end of input, or after
-// TYPE_ARGUMENTS_LOOKAHEAD characters, so a parameter list longer than that
-// after the `}` stays an ERROR.
+// After an object pattern's `}` (and the trivia after it), where an object type
+// could also end: whether the `)` that closes the enclosing parentheses is followed
+// by `=>`. Only brackets opened after the `}` count: a `}` or `]` with none open
+// closes a pattern around the `}` (`({a: {b}}) =>`, `([{a}]: (U)) =>`). The scan
+// ends, keeping the semicolon, at a `;` with no bracket open (no parameter list
+// holds one there), at a `>` that closes no `<` opened after the `}` (outside `=>`),
+// at a `/` that starts no comment, at the end of input, or after
+// TYPE_ARGUMENTS_LOOKAHEAD characters, so a parameter list longer than that after
+// the `}` stays an ERROR, as does one whose default value compares with `>`.
 static bool closing_brace_ends_arrow_parameters(TSLexer *lexer) {
-    static const char *const statement_words[] = {
-        "const", "let", "var", "type", "interface", "function", "class", "enum", "export", "import",
-        "declare", "namespace", "module", "return", "if", "for", "while", "switch", "throw", "try", NULL,
-    };
     unsigned budget = TYPE_ARGUMENTS_LOOKAHEAD;
     int depth = 0;
+    int angles = 0;
+    int32_t previous = 0;
     for (;;) {
         int32_t c = lexer->lookahead;
-        if (depth == 0 && is_line_terminator(c)) {
-            if (!advance_trivia(lexer, &budget)) {
-                return false;
-            }
-            char word[16];
-            unsigned length = 0;
-            while (lexer->lookahead >= 'a' && lexer->lookahead <= 'z' && length + 1 < sizeof word) {
-                word[length++] = (char)lexer->lookahead;
-                if (!lookahead_advance(lexer, &budget)) {
-                    return false;
-                }
-            }
-            word[length] = '\0';
-            if (length == 0 || is_identifier_part(lexer->lookahead) || !word_in(word, statement_words)) {
-                continue;
-            }
-            while (lexer->lookahead == ' ' || lexer->lookahead == '\t') {
-                if (!lookahead_advance(lexer, &budget)) {
-                    return false;
-                }
-            }
-            c = lexer->lookahead;
-            if (is_identifier_start(c) || c == '{' || c == '(' || c == '[') {
-                return false;
-            }
-            continue;
-        }
         if (c == '"' || c == '\'') {
             if (!advance_string(lexer, &budget)) {
                 return false;
@@ -1099,6 +1071,8 @@ static bool closing_brace_ends_arrow_parameters(TSLexer *lexer) {
         if (!lookahead_advance(lexer, &budget)) {
             return false;
         }
+        int32_t before = previous;
+        previous = c;
         if (c == '/') {
             if (!advance_comment_rest(lexer, &budget)) {
                 return false;
@@ -1109,6 +1083,16 @@ static bool closing_brace_ends_arrow_parameters(TSLexer *lexer) {
             if (depth > 0) {
                 depth--;
             }
+        } else if (c == '<' && depth == 0) {
+            angles++;
+        } else if (c == '>' && depth == 0 && before != '=') {
+            // A `>` that closes no `<` opened after the `}`: the `}` is inside type
+            // arguments or parameters (`f<{a}, B>(y)`), whose `>` a parameter
+            // list's `)` would come before.
+            if (angles == 0) {
+                return false;
+            }
+            angles--;
         } else if (c == ')') {
             if (depth == 0) {
                 return advance_trivia(lexer, &budget) && lexer->lookahead == '=' &&

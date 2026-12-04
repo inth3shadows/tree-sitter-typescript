@@ -60,6 +60,10 @@ module.exports = function defineGrammar(dialect) {
       // `<` that opens type arguments where `<<` would lex as a shift: produced
       // only before a generic function type, as in `f<<T>(x: T) => T>()` (#62).
       $._type_arguments_lt,
+      // never produced. Valid before an object pattern's `}`, so the scanner runs
+      // its `=>` lookahead for a function type's pattern parameter (#47) only
+      // where a pattern can stand, not after every object type.
+      $._pattern_end_marker,
     ], dialect === 'tsx' ? [$._jsx_string_marker] : []),
 
     supertypes: ($, previous) => previous.concat([
@@ -1512,6 +1516,22 @@ module.exports = function defineGrammar(dialect) {
         field('parameters', $.formal_parameters),
         '=>',
         field('return_type', choice($.type, $.asserts, $.type_predicate)),
+      )),
+
+      // JavaScript's rule, with the marker the scanner reads before `}` (#47).
+      object_pattern: $ => prec('object', seq(
+        '{',
+        commaSep(optional(choice(
+          $.pair_pattern,
+          $.rest_pattern,
+          $.object_assignment_pattern,
+          alias(
+            choice($.identifier, $._reserved_identifier),
+            $.shorthand_property_identifier_pattern,
+          ),
+        ))),
+        optional($._pattern_end_marker),
+        '}',
       )),
 
       _type_identifier: $ => alias($.identifier, $.type_identifier),

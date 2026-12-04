@@ -3323,6 +3323,18 @@
             ]
           },
           {
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "SYMBOL",
+                "name": "_pattern_end_marker"
+              },
+              {
+                "type": "BLANK"
+              }
+            ]
+          },
+          {
             "type": "STRING",
             "value": "}"
           }
@@ -14970,6 +14982,10 @@
     {
       "type": "SYMBOL",
       "name": "_type_arguments_lt"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_pattern_end_marker"
     },
     {
       "type": "SYMBOL",

@@ -5267,6 +5267,69 @@ type M3 = (
       (type_identifier))))
 
 ==================================================
+Object patterns before a parameter list that spans lines
+==================================================
+
+type F5a = ({a},
+  b =
+    function f() {}) => R;
+type F5b = ({a},
+  b:
+    import("x").Foo) => R;
+type F5c = ({a: {b}}: Array<(U)>) => R;
+
+---
+
+(program
+  (type_alias_declaration
+    (type_identifier)
+    (function_type
+      (formal_parameters
+        (required_parameter
+          (object_pattern
+            (shorthand_property_identifier_pattern)))
+        (required_parameter
+          (identifier)
+          (function_expression
+            (identifier)
+            (formal_parameters)
+            (statement_block))))
+      (type_identifier)))
+  (type_alias_declaration
+    (type_identifier)
+    (function_type
+      (formal_parameters
+        (required_parameter
+          (object_pattern
+            (shorthand_property_identifier_pattern)))
+        (required_parameter
+          (identifier)
+          (type_annotation
+            (import_type
+              (import)
+              (string
+                (string_fragment))
+              (type_identifier)))))
+      (type_identifier)))
+  (type_alias_declaration
+    (type_identifier)
+    (function_type
+      (formal_parameters
+        (required_parameter
+          (object_pattern
+            (pair_pattern
+              (property_identifier)
+              (object_pattern
+                (shorthand_property_identifier_pattern))))
+          (type_annotation
+            (generic_type
+              (type_identifier)
+              (type_arguments
+                (parenthesized_type
+                  (type_identifier)))))))
+      (type_identifier))))
+
+==================================================
 Object types in parentheses and type arguments stay types
 :language(typescript)
 ==================================================

@@ -14,8 +14,11 @@ because editor queries match on node names.
   parameter list, as tsc does, and leaves the object type's closing semicolon out when `=>`
   follows, so the pattern reading survives to the `=>`. Without `=>`, `({a})` and `({a}) | B`
   stay parenthesized types, and `g(e, f<{b}, c>(d))` and `<T>f<[{b}]>(d)` stay generic calls.
-  The lookahead stops at a `;` or at a line that starts a statement outside any bracket, and
-  after 4,096 characters: a pattern followed by a longer parameter list is still an ERROR.
+  The lookahead runs only where an object pattern can end (a new zero-width external token
+  marks it), so other object types pay nothing; it costs 12% more parse states (wasm +15%).
+  It stops at a `;`, at a `>` that closes no `<` opened after the `}`, and after 4,096
+  characters: a pattern followed by a longer parameter list, or by a default value that
+  compares with `>`, is still an ERROR.
 - A predefined type's name can be a function type's only parameter: `(number) => number` is a
   `function_type` with a parameter named `number`, as in tsc (#125). It was a
   `parenthesized_type` followed by an ERROR; `=>` now decides, so `(number)` alone stays a
