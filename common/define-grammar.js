@@ -152,14 +152,12 @@ module.exports = function defineGrammar(dialect) {
     ]),
 
     conflicts: ($, previous) => previous.concat([
-      // `<(public [`, `<(override [`, `<(public<`, `<(module.`: a keyword type name
-      // (PAREN_TYPE_NAMES) in type arguments, a parameter modifier, or an expression in a
-      // comparison.
+      // `<(public<`, `<(override<`: a keyword type name (PAREN_TYPE_NAMES) in type
+      // arguments, a parameter modifier, or an expression in a comparison.
       [$.primary_expression, $.override_modifier, $.primary_type],
       [$.primary_expression, $.accessibility_modifier, $.primary_type],
       [$.primary_expression, $.override_modifier, $.generic_type],
       [$.primary_expression, $.accessibility_modifier, $.generic_type],
-      [$.primary_expression, $.nested_type_identifier],
       // `(yield,`: a parameter named `yield` or a yield expression with no operand,
       // decided by `=>` or the parameter's type (#126). `(await)` needs no entry: an
       // await expression can't end before `)`.
@@ -1029,6 +1027,8 @@ module.exports = function defineGrammar(dialect) {
       _type_keyword_nested_identifier: $ => prec('member', seq(
         field('object', choice(
           ...TYPE_KEYWORD_NAMES.map((k) => keywordName($, k)),
+          // These lex as keywords wherever a type may start: `module.a.B`.
+          ...PAREN_TYPE_NAMES.map((k) => keywordName($, k)),
           alias($._type_keyword_nested_identifier, $.member_expression),
         )),
         '.',
@@ -1168,7 +1168,14 @@ module.exports = function defineGrammar(dialect) {
         field('source', choice($.string, $.template_literal_type)),
         optional(seq(',', field('attributes', $.object))),
         ')',
-        optional(seq('.', field('qualifier', choice($._type_identifier, ...typeKeywordNames($), $.nested_type_identifier)))),
+        // After `.` a PAREN_TYPE_NAMES word may start `module.X`, so it lexes as a
+        // keyword: `import('x').type` takes it as the whole qualifier too.
+        optional(seq('.', field('qualifier', choice(
+          $._type_identifier,
+          ...typeKeywordNames($),
+          ...PAREN_TYPE_NAMES.map((k) => alias(k, $.type_identifier)),
+          $.nested_type_identifier,
+        )))),
         optional(field('type_arguments', $.type_arguments)),
       )),
 
@@ -1516,7 +1523,13 @@ module.exports = function defineGrammar(dialect) {
         // as tsc accepts it (brajevicm@9fcaa13). tsc also takes `const` on
         // either side of the variance (`<in const T>`).
         optional('const'),
-        field('name', choice($._type_identifier, alias('out', $.type_identifier))),
+        // In .ts `<type>(x) => x` competes with a type assertion, whose type takes
+        // PAREN_TYPE_NAMES as keywords; the type parameter must take them too.
+        field('name', choice(
+          $._type_identifier,
+          alias('out', $.type_identifier),
+          ...PAREN_TYPE_NAMES.map((k) => alias(k, $.type_identifier)),
+        )),
         field('constraint', optional($.constraint)),
         field('value', optional($.default_type)),
       ),
