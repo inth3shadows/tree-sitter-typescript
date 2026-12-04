@@ -3647,6 +3647,278 @@ type C = [...typeof x, ...keyof T];
           (type_identifier))))))
 
 ==================================================
+Keyword tuple labels right after a parenthesis
+==================================================
+
+type A = readonly (readonly [type: string, value: string])[];
+type B = ([get?: string, ...set: string[]]);
+type C = ([static: 1, let: 2, declare: 3, module: 4]);
+type D = ([namespace: 1, override: 2, public: 3, private: 4, protected: 5, using: 6]);
+
+---
+
+(program
+  (type_alias_declaration
+    (type_identifier)
+    (readonly_type
+      (array_type
+        (parenthesized_type
+          (readonly_type
+            (tuple_type
+              (required_parameter
+                (identifier)
+                (type_annotation
+                  (predefined_type)))
+              (required_parameter
+                (identifier)
+                (type_annotation
+                  (predefined_type)))))))))
+  (type_alias_declaration
+    (type_identifier)
+    (parenthesized_type
+      (tuple_type
+        (optional_parameter
+          (identifier)
+          (type_annotation
+            (predefined_type)))
+        (required_parameter
+          (rest_pattern
+            (identifier))
+          (type_annotation
+            (array_type
+              (predefined_type)))))))
+  (type_alias_declaration
+    (type_identifier)
+    (parenthesized_type
+      (tuple_type
+        (required_parameter
+          (identifier)
+          (type_annotation
+            (literal_type
+              (number))))
+        (required_parameter
+          (identifier)
+          (type_annotation
+            (literal_type
+              (number))))
+        (required_parameter
+          (identifier)
+          (type_annotation
+            (literal_type
+              (number))))
+        (required_parameter
+          (identifier)
+          (type_annotation
+            (literal_type
+              (number)))))))
+  (type_alias_declaration
+    (type_identifier)
+    (parenthesized_type
+      (tuple_type
+        (required_parameter
+          (identifier)
+          (type_annotation
+            (literal_type
+              (number))))
+        (required_parameter
+          (identifier)
+          (type_annotation
+            (literal_type
+              (number))))
+        (required_parameter
+          (identifier)
+          (type_annotation
+            (literal_type
+              (number))))
+        (required_parameter
+          (identifier)
+          (type_annotation
+            (literal_type
+              (number))))
+        (required_parameter
+          (identifier)
+          (type_annotation
+            (literal_type
+              (number))))
+        (required_parameter
+          (identifier)
+          (type_annotation
+            (literal_type
+              (number))))))))
+
+==================================================
+Keyword type names right after a parenthesis
+==================================================
+
+let c: (get);
+type D = (static)[];
+type E = [type, get?, set[], module | x, async, await?];
+interface I extends module, get<T> {}
+
+---
+
+(program
+  (lexical_declaration
+    (variable_declarator
+      (identifier)
+      (type_annotation
+        (parenthesized_type
+          (type_identifier)))))
+  (type_alias_declaration
+    (type_identifier)
+    (array_type
+      (parenthesized_type
+        (type_identifier))))
+  (type_alias_declaration
+    (type_identifier)
+    (tuple_type
+      (type_identifier)
+      (optional_type
+        (type_identifier))
+      (array_type
+        (type_identifier))
+      (union_type
+        (type_identifier)
+        (type_identifier))
+      (type_identifier)
+      (optional_type
+        (type_identifier))))
+  (interface_declaration
+    (type_identifier)
+    (extends_type_clause
+      (type_identifier)
+      (generic_type
+        (type_identifier)
+        (type_arguments
+          (type_identifier))))
+    (interface_body)))
+
+==================================================
+Keyword type names in predicates, qualified names and generic types
+==================================================
+
+const f = (type: T): type is X => true;
+function g(module: M): module is D {}
+function h(type: T): asserts type {}
+let d: async.Delayer<unknown>;
+let e: (get<T>) | (type.X);
+
+---
+
+(program
+  (lexical_declaration
+    (variable_declarator
+      (identifier)
+      (arrow_function
+        (formal_parameters
+          (required_parameter
+            (identifier)
+            (type_annotation
+              (type_identifier))))
+        (type_predicate_annotation
+          (type_predicate
+            (identifier)
+            (type_identifier)))
+        (true))))
+  (function_declaration
+    (identifier)
+    (formal_parameters
+      (required_parameter
+        (identifier)
+        (type_annotation
+          (type_identifier))))
+    (type_predicate_annotation
+      (type_predicate
+        (identifier)
+        (type_identifier)))
+    (statement_block))
+  (function_declaration
+    (identifier)
+    (formal_parameters
+      (required_parameter
+        (identifier)
+        (type_annotation
+          (type_identifier))))
+    (asserts_annotation
+      (asserts
+        (identifier)))
+    (statement_block))
+  (lexical_declaration
+    (variable_declarator
+      (identifier)
+      (type_annotation
+        (generic_type
+          (nested_type_identifier
+            (identifier)
+            (type_identifier))
+          (type_arguments
+            (predefined_type))))))
+  (lexical_declaration
+    (variable_declarator
+      (identifier)
+      (type_annotation
+        (union_type
+          (parenthesized_type
+            (generic_type
+              (type_identifier)
+              (type_arguments
+                (type_identifier))))
+          (parenthesized_type
+            (nested_type_identifier
+              (identifier)
+              (type_identifier))))))))
+
+==================================================
+Keyword parameter names in function types stay patterns
+==================================================
+
+type F = ([type, get]: [1, 2], ...[set]: [3][]) => void;
+type G = (async: 1, static?: 2) => void;
+
+---
+
+(program
+  (type_alias_declaration
+    (type_identifier)
+    (function_type
+      (formal_parameters
+        (required_parameter
+          (array_pattern
+            (identifier)
+            (identifier))
+          (type_annotation
+            (tuple_type
+              (literal_type
+                (number))
+              (literal_type
+                (number)))))
+        (required_parameter
+          (rest_pattern
+            (array_pattern
+              (identifier)))
+          (type_annotation
+            (array_type
+              (tuple_type
+                (literal_type
+                  (number)))))))
+      (predefined_type)))
+  (type_alias_declaration
+    (type_identifier)
+    (function_type
+      (formal_parameters
+        (required_parameter
+          (identifier)
+          (type_annotation
+            (literal_type
+              (number))))
+        (optional_parameter
+          (identifier)
+          (type_annotation
+            (literal_type
+              (number)))))
+      (predefined_type))))
+
+==================================================
 Tuple elements that are types named like keywords
 ==================================================
 
