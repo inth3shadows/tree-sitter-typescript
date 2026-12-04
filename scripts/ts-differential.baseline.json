@@ -1,10 +1,10 @@
 {
  "tsc": "5.9.3",
  "webTreeSitter": "0.27.1",
- "generatedAt": "2026-12-04T11:32:09.321Z",
+ "generatedAt": "2026-12-04T12:37:51.465Z",
  "wasmSha256": {
-  "typescript": "235dd2ce777e02ed5f5eaf73012dae1d189e0a504514c0187595322d1934e38c",
-  "tsx": "b1d0544554ded0f0fa50c355498b2e62d37a875a87ae614cb2f2c66febc19994"
+  "typescript": "f79546bee3c01692f2ffe51b2b68ce3f90b499de103accb414c198690f252bd9",
+  "tsx": "8bc328c326500ce7ab714a57df3804d897d17cba205bdfd3c938d7cb8dfc1015"
  },
  "divergent": {
   "effect": {},

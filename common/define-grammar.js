@@ -130,9 +130,10 @@ module.exports = function defineGrammar(dialect) {
     ]),
 
     conflicts: ($, previous) => previous.concat([
-      // `(yield,`, `(await)`: a parameter named `yield`/`await` or an expression,
-      // decided by `=>` or the parameter's type (#126)
-      [$.yield_expression, $.pattern],
+      // `(yield,`: a parameter named `yield` or a yield expression with no operand,
+      // decided by `=>` or the parameter's type (#126). `(await)` needs no entry: an
+      // await expression can't end before `)`.
+      [$.yield_expression, $._parameter_name],
       // `extends await {`: a base class named `await` or an await expression (#126)
       [$.await_expression, $._extends_clause_single],
       // `import type from …`, `import defer from …`: a modifier or the default import's
@@ -1093,21 +1094,22 @@ module.exports = function defineGrammar(dialect) {
         optional($._initializer),
       ),
 
-      // `await` and `yield` are names outside async functions and generators (#126).
-      // A pattern is never an await or yield expression, so the token after the word
-      // (`)`, `,`, `=`, `:`, `]`) decides.
-      pattern: ($, previous) => choice(
-        previous,
-        keywordName($, 'await'),
-        keywordName($, 'yield'),
-      ),
-
       _parameter_name: $ => seq(
         repeat(field('decorator', $.decorator)),
         optional($.accessibility_modifier),
         optional($.override_modifier),
         optional('readonly'),
-        field('pattern', choice($.pattern, $.this)),
+        field('pattern', choice(
+          $.pattern,
+          $.this,
+          // `await` and `yield` name a parameter outside async functions and
+          // generators (#126). Only a parameter's own name: inside a nested pattern
+          // `[await` is also an array expression, and taking it there hurt error
+          // recovery for an `await` with no operand.
+          keywordName($, 'await'),
+          keywordName($, 'yield'),
+          alias(seq('...', choice(keywordName($, 'await'), keywordName($, 'yield'))), $.rest_pattern),
+        )),
       ),
 
       // `-?:`, `+?:` and `?:` are separate tokens, as in tsc: bundled

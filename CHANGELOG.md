@@ -8,13 +8,16 @@ because editor queries match on node names.
 
 ### Fixes
 - `await` and `yield` can name a parameter (`function f(await) {}`, `(await) => 1`,
-  `await => 1`, `function g([yield]) {}`, `(yield: string) => void`) and `await` a base class
+  `await => 1`, `function g(...yield) {}`, `(yield: string) => void`) and `await` a base class
   (`declare class C extends await {}`), as in tsc outside async functions and generators
-  (#126). Each was an ERROR. A pattern is never an await or yield expression, so the token
-  after the word decides; `await x`, `await (x)`, `(yield)` and `f(yield, 1)` stay
-  expressions, and `extends await x` stays an await expression. Known limit: in an
-  expression (`f(await)`, `var s = await;`, a default value `= await`) `await` is still an
-  ERROR, since a grammar can't tell a script from a module.
+  (#126). Each was an ERROR. `await x`, `await (x)`, `(yield)` and `f(yield, 1)` stay
+  expressions, and `extends await x` stays an await expression. Known limits: a grammar
+  can't tell a script from a module, so `await` and `yield` stay ERRORs as names elsewhere:
+  in an expression (`f(await)`, `var s = await;`), inside a destructuring pattern
+  (`function f([await]) {}`, `const {a: await} = o`), and as a base class with a member or
+  type arguments (`extends await.x`, `extends await<T>`); `class C extends await {}` reads
+  `await` as a name even inside an async function. Incomplete code `(await)` with no operand
+  is an ERROR over its statement, where it was a missing operand.
 - A function type's parameter can be an object or array pattern with nothing after it:
   `({a}) => R`, `({a}, b: number) => R`, `({a: {b}}: T) => R`, `([{a}]: T) => R`,
   `({ a: string }) => typeof string` (#47). Each was a parenthesized object type followed by an
@@ -51,7 +54,8 @@ because editor queries match on node names.
   intersection (`infer U extends A | B`).
 
 ### Node types
-- `extends_clause`'s `value` field can be an `identifier` named `await` (#126).
+- `extends_clause`'s `value` field lists `identifier` (a base class named `await`, #126); it
+  was reachable before as an `expression`, so no new node can appear there.
 
 ### Packaging
 - npm publishes only through trusted publishing (OIDC); the npm token is gone (#144).

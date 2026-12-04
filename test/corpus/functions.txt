@@ -346,10 +346,13 @@ function foo()
 function f(await) {}
 var g = (await) => 1;
 var h = await => 1;
-function i(yield, [await], await: number = 1) {}
+function i(yield, await: number = 1, ...rest) {}
+function j(...await) {}
+var k = (...yield) => 1;
 type T = (yield: string) => void;
 class K { m(await, yield?) {} }
 declare class C extends await {}
+class D extends await {}
 
 ---
 
@@ -380,14 +383,30 @@ declare class C extends await {}
       (required_parameter
         (identifier))
       (required_parameter
-        (array_pattern
-          (identifier)))
-      (required_parameter
         (identifier)
         (type_annotation
           (predefined_type))
-        (number)))
+        (number))
+      (required_parameter
+        (rest_pattern
+          (identifier))))
     (statement_block))
+  (function_declaration
+    (identifier)
+    (formal_parameters
+      (required_parameter
+        (rest_pattern)
+        (identifier)))
+    (statement_block))
+  (variable_declaration
+    (variable_declarator
+      (identifier)
+      (arrow_function
+        (formal_parameters
+          (required_parameter
+            (rest_pattern)
+            (identifier)))
+        (number))))
   (type_alias_declaration
     (type_identifier)
     (function_type
@@ -414,14 +433,20 @@ declare class C extends await {}
       (class_heritage
         (extends_clause
           (identifier)))
-      (class_body))))
+      (class_body)))
+  (class_declaration
+    (type_identifier)
+    (class_heritage
+      (extends_clause
+        (identifier)))
+    (class_body)))
 
 ==================================================
 `await` and `yield` expressions stay expressions
 ==================================================
 
-async function f() { await x; await (x); class C extends await x {} }
-function* g() { yield; yield x; const a = (yield); f(yield, 1); }
+async function f() { await x; await (x); await [x]; class C extends await x {} }
+function* g() { yield; yield x; const a = (yield); f(yield, 1); [yield, 1]; }
 
 ---
 
@@ -436,6 +461,10 @@ function* g() { yield; yield x; const a = (yield); f(yield, 1); }
       (expression_statement
         (await_expression
           (parenthesized_expression
+            (identifier))))
+      (expression_statement
+        (await_expression
+          (array
             (identifier))))
       (class_declaration
         (type_identifier)
@@ -463,4 +492,8 @@ function* g() { yield; yield x; const a = (yield); f(yield, 1); }
           (identifier)
           (arguments
             (yield_expression)
-            (number)))))))
+            (number))))
+      (expression_statement
+        (array
+          (yield_expression)
+          (number))))))
