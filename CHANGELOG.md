@@ -10,8 +10,8 @@ because editor queries match on node names.
 - A tuple label can be `infer`, `abstract` or `typeof` (`[infer: X]`, `[abstract?: Y]`,
   `[...typeof: Z[]]`), and a rest label `keyof`, `never` or `unknown` (`[...keyof: X[]]`), as
   in tsc (#76). Each was an ERROR. Tuple elements that start with these keywords stay types:
-  `[typeof x]`, `[keyof T]`, `[infer U, ...infer R]`. `extends` as a label stays an ERROR, as in
-  tsc.
+  `[typeof x]`, `[keyof T]`, `[infer U, ...infer R]`. `[extends: X]` parses although tsc
+  rejects it (TS1110); `[...extends: X[]]` parses in both.
 - Right after a `(` in a type, a contextual keyword (`type`, `get`, `set`, `static`, `let`,
   `declare`, `module`, `namespace`, `override`, `public`, `private`, `protected`, `using`) can be
   a tuple label, a type name or a type query's name, as in tsc (#154, part of #146):

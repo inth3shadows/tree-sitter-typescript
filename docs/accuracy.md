@@ -148,15 +148,16 @@ Grammar at 9ebf7b4 (#135), measured with the destructuring-assignment mapping ab
 | `list.txt` | 12,700 | 99.839 | 99.880 | 246 | 184 | 297 |
 | `list-clean.txt` | 6,997 | 99.956 | 99.959 | 30 | 28 | 20 |
 
-Since then, `list-clean.txt` at 81dfd72 (#161): precision 99.980%, recall 99.981%, 14 wrong,
-13 missed, 7 error files. `list.txt` was not re-measured.
-
 Unlike the corpora, these files test edge cases on purpose, so the numbers are a list of
 constructs to check, not a measure of real-world accuracy. #122 to #128 came from the
 error files in `list-clean.txt`. In its 6,975 files whose tree has no ERROR or MISSING node
 (`rootNode.hasError` false; the Error files column above misses a missing anonymous token, as
 in #106, and counts 20), 5 nodes are wrong and 2 missed. Before the destructuring-assignment mapping (see [Method](#method)),
 every such default and rest counted as missed: about 280 nodes in this list.
+
+The numbers above are for 9ebf7b4. Measured again at 81dfd72 (the grammar after #161),
+`list-clean.txt` has precision 99.980%, recall 99.981%, 14 wrong, 13 missed and 7 error files;
+#155, #160 and #161 each left these counts unchanged. `list.txt` was not re-measured.
 
 ## Other forks
 
