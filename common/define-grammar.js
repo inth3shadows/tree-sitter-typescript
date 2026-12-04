@@ -1355,9 +1355,11 @@ module.exports = function defineGrammar(dialect) {
       // Type query expressions are more restrictive than regular expressions
       // `abstract` is also an expression keyword token. Keep the identifier
       // interpretation in competing type parses such as f<typeof abstract>(x).
+      // After `(` these words lex as keywords (PAREN_TYPE_NAMES): (typeof type)[].
       _type_query_identifier: $ => choice(
         $.identifier,
         keywordName($, 'abstract'),
+        ...PAREN_TYPE_NAMES.map((k) => keywordName($, k)),
       ),
 
       _type_query_member_expression: $ => seq(

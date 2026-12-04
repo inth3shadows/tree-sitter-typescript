@@ -3869,6 +3869,55 @@ let e: (get<T>) | (type.X);
               (type_identifier))))))))
 
 ==================================================
+Type queries on keyword names right after a parenthesis
+==================================================
+
+const isStaticAsset = (['a'] as (typeof type)[]).includes(type);
+let b: (typeof get.x);
+let c: (typeof module) | (typeof declare);
+
+---
+
+(program
+  (lexical_declaration
+    (variable_declarator
+      (identifier)
+      (call_expression
+        (member_expression
+          (parenthesized_expression
+            (as_expression
+              (array
+                (string
+                  (string_fragment)))
+              (array_type
+                (parenthesized_type
+                  (type_query
+                    (identifier))))))
+          (property_identifier))
+        (arguments
+          (identifier)))))
+  (lexical_declaration
+    (variable_declarator
+      (identifier)
+      (type_annotation
+        (parenthesized_type
+          (type_query
+            (member_expression
+              (identifier)
+              (property_identifier)))))))
+  (lexical_declaration
+    (variable_declarator
+      (identifier)
+      (type_annotation
+        (union_type
+          (parenthesized_type
+            (type_query
+              (identifier)))
+          (parenthesized_type
+            (type_query
+              (identifier))))))))
+
+==================================================
 Keyword parameter names in function types stay patterns
 ==================================================
 
