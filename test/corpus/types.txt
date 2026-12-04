@@ -5777,3 +5777,150 @@ let k5 = <T>f<[{b}]>(d);
                   (property_identifier)))))
           (arguments
             (identifier)))))))
+
+==================================================
+Keyword names starting longer qualified type names
+==================================================
+
+let a: module.a.B;
+let b: Array<type.a.B>;
+x = f<type.x.Y>(1);
+y = z as module.a.B;
+
+---
+
+(program
+  (lexical_declaration
+    (variable_declarator
+      (identifier)
+      (type_annotation
+        (nested_type_identifier
+          (nested_identifier
+            (identifier)
+            (property_identifier))
+          (type_identifier)))))
+  (lexical_declaration
+    (variable_declarator
+      (identifier)
+      (type_annotation
+        (generic_type
+          (type_identifier)
+          (type_arguments
+            (nested_type_identifier
+              (nested_identifier
+                (identifier)
+                (property_identifier))
+              (type_identifier)))))))
+  (expression_statement
+    (assignment_expression
+      (identifier)
+      (call_expression
+        (identifier)
+        (type_arguments
+          (nested_type_identifier
+            (nested_identifier
+              (identifier)
+              (property_identifier))
+            (type_identifier)))
+        (arguments
+          (number)))))
+  (expression_statement
+    (assignment_expression
+      (identifier)
+      (as_expression
+        (identifier)
+        (nested_type_identifier
+          (nested_identifier
+            (identifier)
+            (property_identifier))
+          (type_identifier))))))
+
+==================================================
+Keyword names as an import type's qualifier
+==================================================
+
+type A = import('x').type;
+let b: typeof import('x').declare;
+type C = import('x').static<T>;
+
+---
+
+(program
+  (type_alias_declaration
+    (type_identifier)
+    (import_type
+      (import)
+      (string
+        (string_fragment))
+      (type_identifier)))
+  (lexical_declaration
+    (variable_declarator
+      (identifier)
+      (type_annotation
+        (type_query
+          (import_type
+            (import)
+            (string
+              (string_fragment))
+            (type_identifier))))))
+  (type_alias_declaration
+    (type_identifier)
+    (import_type
+      (import)
+      (string
+        (string_fragment))
+      (type_identifier)
+      (type_arguments
+        (type_identifier)))))
+
+==================================================
+Keyword names as a generic arrow's type parameter
+:language(typescript)
+==================================================
+
+const f = <type>(x: type) => x;
+const g = <get extends unknown>(x) => x;
+const h = <module = unknown>(x) => x;
+
+---
+
+(program
+  (lexical_declaration
+    (variable_declarator
+      (identifier)
+      (arrow_function
+        (type_parameters
+          (type_parameter
+            (type_identifier)))
+        (formal_parameters
+          (required_parameter
+            (identifier)
+            (type_annotation
+              (type_identifier))))
+        (identifier))))
+  (lexical_declaration
+    (variable_declarator
+      (identifier)
+      (arrow_function
+        (type_parameters
+          (type_parameter
+            (type_identifier)
+            (constraint
+              (predefined_type))))
+        (formal_parameters
+          (required_parameter
+            (identifier)))
+        (identifier))))
+  (lexical_declaration
+    (variable_declarator
+      (identifier)
+      (arrow_function
+        (type_parameters
+          (type_parameter
+            (type_identifier)
+            (default_type
+              (predefined_type))))
+        (formal_parameters
+          (required_parameter
+            (identifier)))
+        (identifier)))))
