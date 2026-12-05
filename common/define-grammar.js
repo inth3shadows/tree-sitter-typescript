@@ -86,6 +86,10 @@ module.exports = function defineGrammar(dialect) {
       // the list is followed by `=>`, `{` or `:`, so an `await` with no operand in
       // parentheses (`(await)`, `f((await, 1))`) stays an await expression.
       $._await_name,
+      // never produced. Valid between a namespace's name and its body, so a `{`
+      // on the next line opens the body (tsc reads `namespace A\n{}` as one
+      // declaration) instead of ending the statement (#137).
+      $._namespace_body_marker,
     ], dialect === 'tsx' ? [$._jsx_string_marker] : []),
 
     supertypes: ($, previous) => previous.concat([
@@ -996,6 +1000,7 @@ module.exports = function defineGrammar(dialect) {
         field('name', choice($.string, $.identifier, $.nested_identifier)),
         // On .d.ts files "declare module foo" desugars to "declare module foo {}",
         // hence why it is optional here
+        optional($._namespace_body_marker),
         field('body', optional($.statement_block)),
       )),
 

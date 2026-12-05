@@ -1171,6 +1171,57 @@ namespace Bar {
           (variable_declarator
             (identifier)))))))
 
+==========================================
+Namespace body on the next line (#137)
+==========================================
+
+namespace A
+{
+  function f() {}
+}
+
+namespace A.B
+{
+}
+
+namespace
+C
+{
+}
+
+namespace D
+let x = 1;
+
+---
+
+(program
+  (expression_statement
+    (internal_module
+      name: (identifier)
+      body: (statement_block
+        (function_declaration
+          name: (identifier)
+          parameters: (formal_parameters)
+          body: (statement_block)))))
+  (expression_statement
+    (internal_module
+      name: (nested_identifier
+        object: (identifier)
+        property: (property_identifier))
+      body: (statement_block)))
+  (expression_statement
+    (identifier))
+  (expression_statement
+    (identifier))
+  (statement_block)
+  (expression_statement
+    (internal_module
+      name: (identifier)))
+  (lexical_declaration
+    (variable_declarator
+      name: (identifier)
+      value: (number))))
+
 ===========================================
 Method declarations with keywords as names
 ===========================================

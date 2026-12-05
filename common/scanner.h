@@ -27,6 +27,7 @@ enum TokenType {
     TYPE_ARGUMENTS_LT,
     PATTERN_END_MARKER,
     AWAIT_NAME,
+    NAMESPACE_BODY_MARKER,
     // TSX-only, never produced: quoted JSX must not scan HTML comments.
     JSX_STRING_MARKER,
 };
@@ -557,7 +558,8 @@ static bool scan_automatic_semicolon(TSLexer *lexer, const bool *valid_symbols, 
             return false;
 
         case '{':
-            if (valid_symbols[FUNCTION_SIGNATURE_AUTOMATIC_SEMICOLON]) {
+            // After a namespace's name, a `{` on the next line opens its body (#137).
+            if (valid_symbols[FUNCTION_SIGNATURE_AUTOMATIC_SEMICOLON] || valid_symbols[NAMESPACE_BODY_MARKER]) {
                 return false;
             }
             break;
