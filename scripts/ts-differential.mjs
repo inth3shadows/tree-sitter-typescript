@@ -344,6 +344,20 @@ async function main() {
   const corporaPath = opts.corpora ? path.resolve(opts.corpora) : CORPORA_PATH;
   const corpora = readJson(corporaPath, 'corpora file');
   if (!Array.isArray(corpora)) throw new SetupError(`${corporaPath} must hold a JSON array of corpora`);
+  // An entry is a pinned repository ({name, repo, sha: 40 hex, subdir?, set?}) or a
+  // local directory ({name, local}).
+  corpora.forEach((c, i) => {
+    const bad = (why) => { throw new SetupError(`${corporaPath}: entry ${i} ${why}`); };
+    if (!c || typeof c !== 'object' || Array.isArray(c)) bad('is not an object');
+    if (typeof c.name !== 'string' || !c.name) bad('has no "name"');
+    if (c.local !== undefined) {
+      if (typeof c.local !== 'string' || !c.local) bad(`(${c.name}) has an empty "local"`);
+      return;
+    }
+    if (typeof c.repo !== 'string' || !/^[\w.-]+\/[\w.-]+$/.test(c.repo)) bad(`(${c.name}) needs "repo" as owner/name`);
+    if (typeof c.sha !== 'string' || !/^[0-9a-f]{40}$/.test(c.sha)) bad(`(${c.name}) needs "sha" as a 40-character commit`);
+    if (c.subdir != null && typeof c.subdir !== 'string') bad(`(${c.name}) has a "subdir" that is not a string`);
+  });
   const have = () => corpora.map((c) => c.name + (c.set ? ` [${c.set}]` : '')).join(', ');
   // A file given with --corpora is run whole; corpora.json runs its default sets.
   let selected = opts.set ? corpora.filter((c) => c.set === opts.set)

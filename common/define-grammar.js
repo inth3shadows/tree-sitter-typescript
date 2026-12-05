@@ -8,8 +8,26 @@ const JavaScript = require('tree-sitter-javascript/grammar');
 // listed: that would make `[type]` (a type named type) fail.
 const TUPLE_LABEL_KEYWORDS = [
   'any', 'number', 'boolean', 'string', 'symbol', 'object', 'never', 'unknown',
-  'readonly', 'new', 'keyof',
+  'readonly', 'new', 'keyof', 'infer', 'abstract', 'typeof',
 ];
+
+// Words a function type's parameter may be named (`(get) => T`), so after `(` in a type
+// they lex as keywords.
+const PAREN_KEYWORD_NAMES = [
+  'type', 'get', 'set', 'async', 'static', 'let', 'await', 'yield', 'declare', 'module',
+  'namespace', 'override', 'public', 'private', 'protected', 'using',
+];
+
+// The PAREN_KEYWORD_NAMES a type name and a tuple label take: `(get)`, `([type: string])`.
+// Once a type may start with one of them, it lexes as a keyword wherever a type starts,
+// so every type-name position takes them (and a tuple label takes only these, or `[await]`
+// would stop being a type). Left out: await and yield (they conflict with await and yield
+// expressions in `<(`) and async (in TSX, `a < async <T,` is also an async arrow's type
+// parameters, so `async<T>` could not stay a generic type).
+const PAREN_TYPE_NAMES = PAREN_KEYWORD_NAMES.filter((k) => !['await', 'yield', 'async'].includes(k));
+
+// The tuple label keywords that a rest_pattern does not already take after `...`.
+const REST_LABEL_KEYWORDS = ['never', 'unknown', 'keyof', 'infer', 'typeof'];
 
 // Predefined types that tsc's parseKeywordAndNoDot reads as a name when `.` follows
 // (`string.X`), and that stay names where only a type name may stand
@@ -134,6 +152,15 @@ module.exports = function defineGrammar(dialect) {
     ]),
 
     conflicts: ($, previous) => previous.concat([
+      // Class members share one modifier list (_class_member_modifiers), so after
+      // `static readonly` the member kind is decided by what follows the name.
+      [$.public_field_definition, $._class_method_signature, $.abstract_method_signature, $._class_method_definition, $._class_index_signature],
+      // `<(public<`, `<(override<`: a keyword type name (PAREN_TYPE_NAMES) in type
+      // arguments, a parameter modifier, or an expression in a comparison.
+      [$.primary_expression, $.override_modifier, $.primary_type],
+      [$.primary_expression, $.accessibility_modifier, $.primary_type],
+      [$.primary_expression, $.override_modifier, $.generic_type],
+      [$.primary_expression, $.accessibility_modifier, $.generic_type],
       // `(yield,`: a parameter named `yield` or a yield expression with no operand,
       // decided by `=>` or the parameter's type (#126). `(await)` needs no entry: an
       // await expression can't end before `)`.
@@ -249,16 +276,7 @@ module.exports = function defineGrammar(dialect) {
 
       public_field_definition: $ => seq(
         repeat(field('decorator', $.decorator)),
-        optional(choice(
-          seq('declare', optional($.accessibility_modifier)),
-          seq($.accessibility_modifier, optional('declare')),
-        )),
-        choice(
-          seq(optional(seq('static', optional($._modifier_marker))), optional($.override_modifier), optional('readonly')),
-          seq(optional('abstract'), optional($.override_modifier), optional('readonly')),
-          seq(optional('readonly'), optional('abstract')),
-        ),
-        optional('accessor'),
+        optional($._class_member_modifiers),
         field('name', $._class_member_name),
         optional(choice('?', '!')),
         field('type', optional($.type_annotation)),
@@ -757,7 +775,7 @@ module.exports = function defineGrammar(dialect) {
           seq(
             choice(
               $.abstract_method_signature,
-              $.index_signature,
+              alias($._class_index_signature, $.index_signature),
               alias($._class_method_signature, $.method_signature),
               $.public_field_definition,
             ),
@@ -772,6 +790,16 @@ module.exports = function defineGrammar(dialect) {
       method_definition: $ => prec.left(seq(
         methodSignature($, $._property_name, false),
         field('body', alias($._method_body, $.statement_block)),
+      )),
+
+      // Every modifier a class member can carry, in any order and repeated, as tsc's
+      // parseModifiers reads them (its checker, not its parser, rejects a bad order).
+      // One list instead of one sequence per legal order: about a quarter fewer parse
+      // states. A class-only index signature uses it too, so `static readonly [`
+      // stays one member (see _class_index_signature).
+      _class_member_modifiers: $ => repeat1(choice(
+        'declare', $.accessibility_modifier, seq('static', optional($._modifier_marker)),
+        $.override_modifier, 'readonly', 'abstract', 'accessor',
       )),
 
       _class_method_definition: $ => prec.left(seq(
@@ -991,6 +1019,7 @@ module.exports = function defineGrammar(dialect) {
         field('module', choice(
           $.identifier,
           ...TYPE_KEYWORD_NAMES.map((k) => keywordName($, k)),
+          ...PAREN_TYPE_NAMES.map((k) => keywordName($, k)),
           $.nested_identifier,
           alias($._type_keyword_nested_identifier, $.nested_identifier),
         )),
@@ -1002,6 +1031,8 @@ module.exports = function defineGrammar(dialect) {
       _type_keyword_nested_identifier: $ => prec('member', seq(
         field('object', choice(
           ...TYPE_KEYWORD_NAMES.map((k) => keywordName($, k)),
+          // These lex as keywords wherever a type may start: `module.a.B`.
+          ...PAREN_TYPE_NAMES.map((k) => keywordName($, k)),
           alias($._type_keyword_nested_identifier, $.member_expression),
         )),
         '.',
@@ -1021,6 +1052,7 @@ module.exports = function defineGrammar(dialect) {
         commaSep1(field('type', choice(
           $._type_identifier,
           ...typeKeywordNames($),
+          ...PAREN_TYPE_NAMES.map((k) => alias(k, $.type_identifier)),
           $.nested_type_identifier,
           $.generic_type,
           alias($._type_keyword_generic_type, $.generic_type),
@@ -1140,13 +1172,20 @@ module.exports = function defineGrammar(dialect) {
         field('source', choice($.string, $.template_literal_type)),
         optional(seq(',', field('attributes', $.object))),
         ')',
-        optional(seq('.', field('qualifier', choice($._type_identifier, ...typeKeywordNames($), $.nested_type_identifier)))),
+        // After `.` a PAREN_TYPE_NAMES word may start `module.X`, so it lexes as a
+        // keyword: `import('x').type` takes it as the whole qualifier too.
+        optional(seq('.', field('qualifier', choice(
+          $._type_identifier,
+          ...typeKeywordNames($),
+          ...PAREN_TYPE_NAMES.map((k) => alias(k, $.type_identifier)),
+          $.nested_type_identifier,
+        )))),
         optional(field('type_arguments', $.type_arguments)),
       )),
 
       asserts: $ => seq(
         alias($._asserts_keyword, 'asserts'),
-        choice($.type_predicate, $.identifier, $.this),
+        choice($.type_predicate, $.identifier, ...PAREN_TYPE_NAMES.map((k) => keywordName($, k)), $.this),
       ),
 
       asserts_annotation: $ => seq(
@@ -1164,12 +1203,26 @@ module.exports = function defineGrammar(dialect) {
       // A tuple label may be a contextual keyword that also names a type:
       // [symbol: string], [string: number, number?: string].
       tuple_parameter: $ => seq(
-        field('name', choice($.identifier, ...TUPLE_LABEL_KEYWORDS.map((k) => keywordName($, k)), $.rest_pattern)),
+        field('name', choice(
+          $.identifier,
+          ...TUPLE_LABEL_KEYWORDS.map((k) => keywordName($, k)),
+          ...PAREN_TYPE_NAMES.map((k) => keywordName($, k)),
+          $.rest_pattern,
+          alias($._keyword_rest_label, $.rest_pattern),
+        )),
         field('type', $.type_annotation),
       ),
 
+      // [...infer: T[]]: a keyword label after `...` that rest_pattern does not take (it
+      // takes the words in _reserved_identifier).
+      _keyword_rest_label: $ => seq('...', choice(...REST_LABEL_KEYWORDS.map((k) => keywordName($, k)))),
+
       optional_tuple_parameter: $ => seq(
-        field('name', choice($.identifier, ...TUPLE_LABEL_KEYWORDS.map((k) => keywordName($, k)))),
+        field('name', choice(
+          $.identifier,
+          ...TUPLE_LABEL_KEYWORDS.map((k) => keywordName($, k)),
+          ...PAREN_TYPE_NAMES.map((k) => keywordName($, k)),
+        )),
         '?',
         field('type', $.type_annotation),
       ),
@@ -1198,6 +1251,7 @@ module.exports = function defineGrammar(dialect) {
         $.parenthesized_type,
         $.predefined_type,
         $._type_identifier,
+        ...PAREN_TYPE_NAMES.map((k) => alias(k, $.type_identifier)),
         $.nested_type_identifier,
         $.generic_type,
         $.object_type,
@@ -1276,6 +1330,7 @@ module.exports = function defineGrammar(dialect) {
       generic_type: $ => prec('call', seq(
         field('name', choice(
           $._type_identifier,
+          ...PAREN_TYPE_NAMES.map((k) => alias(k, $.type_identifier)),
           $.nested_type_identifier,
         )),
         field('type_arguments', $.type_arguments),
@@ -1291,6 +1346,7 @@ module.exports = function defineGrammar(dialect) {
           // TODO: should we use '_reserved_identifier'? Should all the element in
           // 'predefined_type' be added to '_reserved_identifier'?
           alias($.predefined_type, $.identifier),
+          ...PAREN_TYPE_NAMES.map((k) => keywordName($, k)),
         )),
         'is',
         field('type', $.type),
@@ -1303,9 +1359,11 @@ module.exports = function defineGrammar(dialect) {
       // Type query expressions are more restrictive than regular expressions
       // `abstract` is also an expression keyword token. Keep the identifier
       // interpretation in competing type parses such as f<typeof abstract>(x).
+      // After `(` these words lex as keywords (PAREN_TYPE_NAMES): (typeof type)[].
       _type_query_identifier: $ => choice(
         $.identifier,
         keywordName($, 'abstract'),
+        ...PAREN_TYPE_NAMES.map((k) => keywordName($, k)),
       ),
 
       _type_query_member_expression: $ => seq(
@@ -1469,7 +1527,15 @@ module.exports = function defineGrammar(dialect) {
         // as tsc accepts it (brajevicm@9fcaa13). tsc also takes `const` on
         // either side of the variance (`<in const T>`).
         optional('const'),
-        field('name', choice($._type_identifier, alias('out', $.type_identifier))),
+        // In .ts `<type>(x) => x` competes with a type assertion, whose type takes
+        // PAREN_TYPE_NAMES as keywords; the type parameter must take them too. Not
+        // in TSX, which has no type assertions: there the words would lex as keywords
+        // after `<` and break JSX elements named `set` or `module`.
+        field('name', choice(
+          $._type_identifier,
+          alias('out', $.type_identifier),
+          ...(dialect === 'typescript' ? PAREN_TYPE_NAMES.map((k) => alias(k, $.type_identifier)) : []),
+        )),
         field('constraint', optional($.constraint)),
         field('value', optional($.default_type)),
       ),
@@ -1500,6 +1566,36 @@ module.exports = function defineGrammar(dialect) {
           // mapped types only, so it never follows `static`.
           seq('static', optional($._modifier_marker), optional('readonly')),
           seq(field('sign', optional(choice('-', '+'))), 'readonly'),
+        )),
+        '[',
+        choice(
+          seq(
+            field('name', choice(
+              $.identifier,
+              alias($._reserved_identifier, $.identifier),
+            )),
+            ':',
+            field('index_type', $.type),
+          ),
+          $.mapped_type_clause,
+        ),
+        ']',
+        field('type', choice(
+          $.type_annotation,
+          $.omitting_type_annotation,
+          $.adding_type_annotation,
+          $.opting_type_annotation,
+        )),
+      ),
+
+      _class_index_signature: $ => seq(
+        optional(choice(
+          // A class's static index signature (tsc 4.3+). `static` on a type member is a
+          // tsc error, accepted here (property_signature accepts it too). The marker
+          // keeps `static` on its own line part of the member, as in tsc. A sign is for
+          // mapped types only, so it never follows `static`.
+          $._class_member_modifiers,
+          seq(field('sign', choice('-', '+')), 'readonly'),
         )),
         '[',
         choice(
@@ -1684,10 +1780,12 @@ function usingDeclarator($, patterns) {
 function methodSignature($, name, markers = true) {
   const modifier = (word, marker = $._modifier_marker) => markers ? seq(word, optional(marker)) : word;
   return seq(
-    optional($.accessibility_modifier),
-    optional(modifier('static')),
-    optional($.override_modifier),
-    optional('readonly'),
+    ...(name.name === '_class_member_name' ? [optional($._class_member_modifiers)] : [
+      optional($.accessibility_modifier),
+      optional(modifier('static')),
+      optional($.override_modifier),
+      optional('readonly'),
+    ]),
     optional('async'),
     optional(choice(modifier('get', $._accessor_marker), modifier('set', $._accessor_marker), '*')),
     field('name', name),

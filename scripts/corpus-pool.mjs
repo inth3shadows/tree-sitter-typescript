@@ -50,7 +50,7 @@ function die(msg) {
 
 function parseArgs(argv) {
   const [cmd, ...rest] = argv;
-  const o = { cmd, out: null, pool: POOL_PATH, perStratum: 30, seed: null, week: null, n: 20 };
+  const o = { cmd, out: null, pool: POOL_PATH, perStratum: 20, seed: null, week: null, n: 20 };
   const valued = { '--out': 'out', '--pool': 'pool', '--per-stratum': 'perStratum', '--seed': 'seed', '--week': 'week', '--n': 'n' };
   for (let i = 0; i < rest.length; i++) {
     const k = valued[rest[i]];
@@ -175,22 +175,45 @@ function readPool(file) {
 function refresh(o) {
   const p = readPool(o.pool);
   let moved = 0;
+  let kept = 0;
+  const failed = [];
   for (const e of p.entries) {
-    const sha = headSha(e.repo);
-    if (sha !== e.sha) moved++;
-    e.sha = sha;
+    // Curated entries copy the expansion set's pins and subdirs (some pin a release
+    // branch, such as TypeScript's src/ on release-5.9): they move with corpora.json only.
+    if (e.stratum === 'curated') {
+      kept++;
+      continue;
+    }
+    // A repository that is gone, empty or unreachable keeps its pin; the rest still move.
+    try {
+      const sha = headSha(e.repo);
+      if (sha !== e.sha) moved++;
+      e.sha = sha;
+    } catch (err) {
+      failed.push(`${e.name}: ${err.message}`);
+    }
   }
   fs.writeFileSync(o.pool, JSON.stringify(p, null, 1) + '\n');
-  process.stderr.write(`re-pinned ${p.entries.length} entries (${moved} moved)\n`);
+  process.stderr.write(`re-pinned ${p.entries.length - kept - failed.length} entries (${moved} moved); kept ${kept} curated pins\n`);
+  if (failed.length) {
+    process.stderr.write(`kept the old pin of ${failed.length} entries that failed:\n  ${failed.join('\n  ')}\n`);
+    process.exit(1);
+  }
 }
 
 // ISO 8601 week -> the Monday it starts on (UTC).
 function weekStart(week) {
   const m = /^(\d{4})-W(\d{2})$/.exec(week);
   if (!m) die(`--week must look like 2026-W49, got ${week}`);
-  const jan4 = new Date(Date.UTC(Number(m[1]), 0, 4));
-  const monday1 = new Date(jan4.getTime() - ((jan4.getUTCDay() + 6) % 7) * 864e5);
-  return new Date(monday1.getTime() + (Number(m[2]) - 1) * 7 * 864e5);
+  const [year, wk] = [Number(m[1]), Number(m[2])];
+  const monday = (y) => {
+    const jan4 = new Date(Date.UTC(y, 0, 4));
+    return new Date(jan4.getTime() - ((jan4.getUTCDay() + 6) % 7) * 864e5);
+  };
+  // A year has 52 or 53 ISO weeks: as many as fit before next year's week 1.
+  const weeks = Math.round((monday(year + 1) - monday(year)) / (7 * 864e5));
+  if (wk < 1 || wk > weeks) die(`${week} does not exist: ${year} has ${weeks} ISO weeks`);
+  return new Date(monday(year).getTime() + (wk - 1) * 7 * 864e5);
 }
 
 function draw(o) {
