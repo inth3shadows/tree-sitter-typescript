@@ -155,6 +155,10 @@ error files in `list-clean.txt`. In its 6,975 files whose tree has no ERROR or M
 in #106, and counts 20), 5 nodes are wrong and 2 missed. Before the destructuring-assignment mapping (see [Method](#method)),
 every such default and rest counted as missed: about 280 nodes in this list.
 
+The numbers above are for 9ebf7b4. Measured again at 81dfd72 (the grammar after #161),
+`list-clean.txt` has precision 99.980%, recall 99.981%, 14 wrong, 13 missed and 7 error files;
+#155, #160 and #161 each left these counts unchanged. `list.txt` was not re-measured.
+
 ## Other forks
 
 Measured 2026-11-18 with the rules above, with the same files
@@ -204,7 +208,7 @@ node scripts/tree-accuracy.mjs \
   --json out.json             # several builds in one pass; tsc parses each file once
 ```
 
-`--corpus NAME` (repeatable) limits the run to the named corpora, from either set, and
+`--corpus NAME` (repeatable) limits the run to the named corpora, from any set, and
 `--set extra` measures the [extra corpora](#extra-corpora) instead of the default ones (and
 `--set expansion` the 37-repository expansion set described in [differential.md](differential.md)); `--set`
 does not combine with `--corpus` or `--files`. `--show N --show-category CAT` prints mismatched

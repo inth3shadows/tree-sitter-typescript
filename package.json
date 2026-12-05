@@ -68,6 +68,9 @@
   "overrides": {
     "tree-sitter-javascript": {
       "tree-sitter": "$tree-sitter"
+    },
+    "node-gyp": {
+      "tar": "7.5.24"
     }
   }
 }
