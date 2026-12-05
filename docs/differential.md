@@ -98,6 +98,15 @@ entries alone (they move with corpora.json, and some pin a release branch's subd
 TypeScript's `src/` on release-5.9). A repository that has gone or that the API can't reach
 keeps its old pin; `refresh` lists it and exits 1 after writing the rest.
 
+`.github/workflows/corpus-sample.yml` runs this every Tuesday (or by hand, for any week) and
+rewrites one open issue titled "Weekly corpus sample" (created on the first run) with the
+newest week first, keeping eight weeks, or fewer if the body would pass GitHub's 65,536-character
+limit. The run and the issue update are separate jobs, so only the second can write issues. It
+never gates a pull request; it fails only on a setup error (exit 2), including one repository
+that can't be fetched. The first draw,
+2026-W49, took 196 s locally for 20 repositories (57,587 files) and found one divergent file,
+Next.js's `(typeof type)[]` (#146), which #161 fixed.
+
 ## Run it
 
 ```bash
