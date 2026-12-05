@@ -82,14 +82,21 @@ pinned to its default branch's HEAD when the pool is built.
 ```bash
 node scripts/corpus-pool.mjs draw --week 2026-W50 --out sample.json   # 20 repos for that week
 node scripts/ts-differential.mjs --corpora sample.json --json out.json
-node scripts/corpus-pool.mjs refresh                                   # re-pin every entry
-node scripts/corpus-pool.mjs build --seed 2026-12-04                   # a new pool (needs gh)
+node scripts/corpus-pool.mjs refresh                                   # re-pin the searched entries
+node scripts/corpus-pool.mjs build --seed 2026-12-04                   # replace the pool (needs gh)
 ```
 
 A draw takes the next 20 entries of the pool's seeded shuffle, so one ISO week always gets the
 same repositories, consecutive weeks do not overlap, and the whole pool is covered every 11
 weeks. A sampled run has no baseline: every divergence is new, and each one is a candidate to
 minimize, check with tsc and file. Refresh the pins about every quarter, in a pull request.
+
+A week replays only against the same pool file. `refresh` keeps the draw order but moves the
+pins, so a refreshed week checks newer commits; adding or removing an entry, or `build`, which
+replaces the pool and its seed, changes every week's slice. `refresh` leaves the `curated`
+entries alone (they move with corpora.json, and some pin a release branch's subdir, such as
+TypeScript's `src/` on release-5.9). A repository that has gone or that the API can't reach
+keeps its old pin; `refresh` lists it and exits 1 after writing the rest.
 
 ## Run it
 
