@@ -10145,6 +10145,18 @@
             }
           },
           {
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "SYMBOL",
+                "name": "_namespace_body_marker"
+              },
+              {
+                "type": "BLANK"
+              }
+            ]
+          },
+          {
             "type": "FIELD",
             "name": "body",
             "content": {
@@ -16636,6 +16648,10 @@
     {
       "type": "SYMBOL",
       "name": "_await_name"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_namespace_body_marker"
     }
   ],
   "inline": [

@@ -7,6 +7,12 @@ because editor queries match on node names.
 ## Unreleased
 
 ### Fixes
+- A statement-level `namespace` keeps its body when the `{` is on the next line (#137):
+  `namespace A⏎{ … }` was a body-less `internal_module` followed by a separate block, with no
+  ERROR, so the namespace's members showed up at the top level. tsc reads it as one declaration.
+  `namespace` alone on a line is still an identifier (`namespace⏎A⏎{}` is three statements, as in
+  tsc), and `namespace A⏎let x` still ends the namespace at the line break. The parse table grows
+  by 68 states (typescript) and 72 (tsx).
 - Class members read their modifiers as one list, in any order, as tsc's parser does (#162).
   Members with modifiers out of order now parse instead of being ERRORs: `readonly static a = 1;`,
   `override public b: T;`, `protected static [k: string]: unknown;` (tsc's checker reports the
