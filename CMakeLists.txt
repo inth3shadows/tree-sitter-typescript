@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.13)
 
 project(tree-sitter-typescript
-        VERSION "0.25.4"
+        VERSION "0.25.5"
 		DESCRIPTION "TypeScript and TSX grammars for tree-sitter"
         HOMEPAGE_URL "https://github.com/inth3shadows/tree-sitter-typescript"
         LANGUAGES C)

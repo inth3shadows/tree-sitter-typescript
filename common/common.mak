@@ -3,7 +3,7 @@ $(error "Windows is not supported")
 endif
 
 HOMEPAGE_URL := https://github.com/inth3shadows/tree-sitter-typescript
-VERSION := 0.25.4
+VERSION := 0.25.5
 
 # repository
 SRC_DIR := src

@@ -418412,7 +418412,7 @@ TS_PUBLIC const TSLanguage *tree_sitter_tsx(void) {
     .metadata = {
       .major_version = 0,
       .minor_version = 25,
-      .patch_version = 4,
+      .patch_version = 5,
     },
   };
   return &language;
