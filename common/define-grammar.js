@@ -215,6 +215,7 @@ module.exports = function defineGrammar(dialect) {
       [$.primary_expression, $._parameter_name],
       [$.primary_expression, $._parameter_name, $.primary_type],
       [$.primary_expression, $.literal_type],
+      [$.primary_expression, $._number],
       [$.primary_expression, $.literal_type, $.rest_pattern],
       [$.primary_expression, $.predefined_type, $.rest_pattern],
       [$.primary_expression, $.primary_type],
@@ -1509,10 +1510,11 @@ module.exports = function defineGrammar(dialect) {
         $.undefined,
       ),
 
-      _number: $ => prec.left(1, seq(
+      // No precedence, so that `x < -1, y` can still be a comparison (see the conflict).
+      _number: $ => seq(
         field('operator', choice('-', '+')),
         field('argument', $.number),
-      )),
+      ),
 
       existential_type: _ => '*',
 
