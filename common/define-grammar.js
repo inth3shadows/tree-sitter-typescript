@@ -420,10 +420,13 @@ module.exports = function defineGrammar(dialect) {
                 $._jsx_identifier,
                 $.jsx_namespace_name,
               )),
+              field('name', alias($._jsx_this_namespace_name, $.jsx_namespace_name)),
               seq(
                 field('name', choice(
                   $.identifier,
+                  $.this,
                   alias($.nested_identifier, $.member_expression),
+                  alias($._jsx_this_member, $.member_expression),
                 )),
                 field('type_arguments', optional($.type_arguments)),
               ),
@@ -432,6 +435,24 @@ module.exports = function defineGrammar(dialect) {
           ),
         ),
       ),
+
+      _jsx_element_name: ($, previous) => choice(
+        previous,
+        $.this,
+        alias($._jsx_this_member, $.member_expression),
+        alias($._jsx_this_namespace_name, $.jsx_namespace_name),
+      ),
+
+      // `this.a` in `<this.a.B />`: `this` is the keyword, as in tsc. It is only
+      // valid first in a tag name, so `<a.this />` and `<x this />` keep it a name.
+      _jsx_this_member: $ => prec('member', seq(
+        field('object', choice($.this, alias($._jsx_this_member, $.member_expression))),
+        '.',
+        field('property', alias($.identifier, $.property_identifier)),
+      )),
+
+      // `<this:a />`: a namespace, where tsc reads `this` as an identifier.
+      _jsx_this_namespace_name: $ => seq(alias($.this, $.identifier), ':', $._jsx_identifier),
 
       // This rule is only referenced by expression when the dialect is 'tsx'
       jsx_opening_element: $ => prec.dynamic(-1, seq(

@@ -1,0 +1,117 @@
+==================================
+`this` in a JSX tag name (#170)
+:language(tsx)
+==================================
+
+<this.Comp />;
+<this.a.B x={1}>t</this.a.B>;
+<this.C<T> />;
+<this />;
+<this></this>;
+
+---
+
+(program
+  (expression_statement
+    (jsx_self_closing_element
+      (member_expression
+        (this)
+        (property_identifier))))
+  (expression_statement
+    (jsx_element
+      (jsx_opening_element
+        (member_expression
+          (member_expression
+            (this)
+            (property_identifier))
+          (property_identifier))
+        (jsx_attribute
+          (property_identifier)
+          (jsx_expression
+            (number))))
+      (jsx_text)
+      (jsx_closing_element
+        (member_expression
+          (member_expression
+            (this)
+            (property_identifier))
+          (property_identifier)))))
+  (expression_statement
+    (jsx_self_closing_element
+      (member_expression
+        (this)
+        (property_identifier))
+      (type_arguments
+        (type_identifier))))
+  (expression_statement
+    (jsx_self_closing_element
+      (this)))
+  (expression_statement
+    (jsx_element
+      (jsx_opening_element
+        (this))
+      (jsx_closing_element
+        (this)))))
+
+==================================
+`this` as a plain name in a JSX tag (#170)
+:language(tsx)
+==================================
+
+<this:a />;
+<this:a></this:a>;
+<a.this />;
+<this.this />;
+<this-x />;
+<x this />;
+<x this={1} this:a="b" />;
+
+---
+
+(program
+  (expression_statement
+    (jsx_self_closing_element
+      (jsx_namespace_name
+        (identifier)
+        (identifier))))
+  (expression_statement
+    (jsx_element
+      (jsx_opening_element
+        (jsx_namespace_name
+          (identifier)
+          (identifier)))
+      (jsx_closing_element
+        (jsx_namespace_name
+          (identifier)
+          (identifier)))))
+  (expression_statement
+    (jsx_self_closing_element
+      (member_expression
+        (identifier)
+        (property_identifier))))
+  (expression_statement
+    (jsx_self_closing_element
+      (member_expression
+        (this)
+        (property_identifier))))
+  (expression_statement
+    (jsx_self_closing_element
+      (identifier)))
+  (expression_statement
+    (jsx_self_closing_element
+      (identifier)
+      (jsx_attribute
+        (property_identifier))))
+  (expression_statement
+    (jsx_self_closing_element
+      (identifier)
+      (jsx_attribute
+        (property_identifier)
+        (jsx_expression
+          (number)))
+      (jsx_attribute
+        (jsx_namespace_name
+          (identifier)
+          (identifier))
+        (string
+          (string_fragment))))))
