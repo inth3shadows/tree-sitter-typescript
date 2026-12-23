@@ -42,6 +42,11 @@ because editor queries match on node names.
   (#177): `a?.5:1`, `f(x===0?.25:-.5)`. The `?.` was read as optional chaining, which gave an
   ERROR. `?.` before anything but a digit is still optional chaining. The parse tables do not
   change.
+- A comparison with a signed number can come before a comma (#176): `f(x < -30, y)`, `[x < -1, y]`,
+  `{ a: x < +1, b }`. After `<`, the number was always read as a type argument, which gave an
+  ERROR. `f<-1, 2>(y)` and `B<-1, C>` are still type arguments. The parse tables grow by 3 states
+  each. Known limit, as before: `f<+1, 2>(y)` also reads `+1` as a type argument, where tsc reads
+  two comparisons.
 
 ### Node types
 - tsx: the `name` of `jsx_opening_element`, `jsx_closing_element` and `jsx_self_closing_element`
