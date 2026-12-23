@@ -2013,6 +2013,10 @@
         "required": false,
         "types": [
           {
+            "type": "class",
+            "named": true
+          },
+          {
             "type": "expression",
             "named": true
           }

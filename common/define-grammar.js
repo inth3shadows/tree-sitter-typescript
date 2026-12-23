@@ -581,6 +581,7 @@ module.exports = function defineGrammar(dialect) {
               choice(
                 field('declaration', $.declaration),
                 field('declaration', alias($._default_function_signature, $.function_signature)),
+                field('value', alias($._default_abstract_class, $.class)),
                 seq(
                   field('value', $.expression),
                   $._semicolon,
@@ -992,6 +993,18 @@ module.exports = function defineGrammar(dialect) {
         'abstract',
         'class',
         field('name', $._type_identifier),
+        field('type_parameters', optional($.type_parameters)),
+        optional($.class_heritage),
+        field('body', $.class_body),
+      )),
+
+      // `export default abstract class {}`, the only place an abstract class may have no name
+      // (#142). The same node as `export default class {}`, but not an expression: as in tsc, it
+      // ends at its `}`, so a `(` on the next line starts a new statement.
+      _default_abstract_class: $ => prec('declaration', seq(
+        repeat(field('decorator', $.decorator)),
+        'abstract',
+        'class',
         field('type_parameters', optional($.type_parameters)),
         optional($.class_heritage),
         field('body', $.class_body),

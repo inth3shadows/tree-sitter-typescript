@@ -12,10 +12,18 @@ because editor queries match on node names.
   `identifier`, with no ERROR. `this` stays a name in `<this:a />`, `<a.this />`, `<this-x />`
   and `<x this />`. The tsx parse table grows by 113 states; typescript's does not change.
   Known limit, as before: `<a:this />` is an ERROR.
+- An abstract class with no name parses as a default export (#142):
+  `export default abstract class { … }`, with type parameters, heritage or decorators
+  (`export default @dec abstract class {}`). It was an ERROR. It is the same `class` node as in
+  `export default class { … }`, with an `abstract` token. It ends at its `}`, as in tsc, so a `(`
+  on the next line starts a new statement. The parse tables grow by 63 states each.
 
 ### Node types
 - tsx: the `name` of `jsx_opening_element`, `jsx_closing_element` and `jsx_self_closing_element`
   can also be `this`, and a `member_expression` there can have `this` as its `object`.
+- typescript, tsx: a `class` node can have an `abstract` token, in `export default abstract class {}`
+  only. `node-types.json` lists `class` beside `expression` for the `value` of `export_statement`;
+  it was already possible there, as an `expression`.
 
 ## 0.25.5
 
