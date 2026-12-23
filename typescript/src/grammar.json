@@ -5023,8 +5023,17 @@
             "type": "FIELD",
             "name": "constructor",
             "content": {
-              "type": "SYMBOL",
-              "name": "primary_expression"
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "primary_expression"
+                },
+                {
+                  "type": "SYMBOL",
+                  "name": "_nested_new_expression"
+                }
+              ]
             }
           },
           {
@@ -5101,6 +5110,10 @@
                 },
                 {
                   "type": "SYMBOL",
+                  "name": "new_expression"
+                },
+                {
+                  "type": "SYMBOL",
                   "name": "import"
                 }
               ]
@@ -5167,6 +5180,10 @@
                 {
                   "type": "SYMBOL",
                   "name": "primary_expression"
+                },
+                {
+                  "type": "SYMBOL",
+                  "name": "new_expression"
                 }
               ]
             }
@@ -8526,6 +8543,10 @@
         }
       ]
     },
+    "_nested_new_expression": {
+      "type": "SYMBOL",
+      "name": "new_expression"
+    },
     "using_declaration": {
       "type": "SEQ",
       "members": [
@@ -9048,6 +9069,10 @@
               {
                 "type": "SYMBOL",
                 "name": "primary_expression"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "new_expression"
               }
             ]
           },
@@ -16749,6 +16774,34 @@
       {
         "type": "SYMBOL",
         "name": "_property_name"
+      }
+    ],
+    [
+      {
+        "type": "STRING",
+        "value": "member"
+      },
+      {
+        "type": "STRING",
+        "value": "template_call"
+      },
+      {
+        "type": "SYMBOL",
+        "name": "_nested_new_expression"
+      },
+      {
+        "type": "SYMBOL",
+        "name": "call_expression"
+      }
+    ],
+    [
+      {
+        "type": "SYMBOL",
+        "name": "_nested_new_expression"
+      },
+      {
+        "type": "SYMBOL",
+        "name": "expression"
       }
     ],
     [

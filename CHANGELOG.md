@@ -34,6 +34,10 @@ because editor queries match on node names.
 - `new` is no longer an identifier in an expression, a binding or a label (`new;`, `let new = 1`),
   as in tsc, so such code is an ERROR now. It is still a member name (`{ new: 1 }`, `new?: T`,
   `a.new`). The parse tables shrink by 45 states each.
+- A `new` expression can construct the result of another `new`: `new new A()`, `new new A()()`.
+  Without the second arguments it was an ERROR. With them it was a wrong tree with no ERROR: the
+  constructor of `new new A()()` was a call of `new A()`, and is now the `new A()` itself, as in
+  tsc. `new new A().b()` still constructs `(new A()).b`. The parse tables grow by 28 states each.
 
 ### Node types
 - tsx: the `name` of `jsx_opening_element`, `jsx_closing_element` and `jsx_self_closing_element`
@@ -41,6 +45,7 @@ because editor queries match on node names.
 - typescript, tsx: a `class` node can have an `abstract` token, in `export default abstract class {}`
   only. `node-types.json` lists `class` beside `expression` for the `value` of `export_statement`;
   it was already possible there, as an `expression`.
+- typescript, tsx: the `constructor` of a `new_expression` can be another `new_expression`.
 
 ## 0.25.5
 
