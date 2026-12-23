@@ -8248,36 +8248,50 @@
         {
           "type": "ALIAS",
           "content": {
-            "type": "CHOICE",
-            "members": [
-              {
-                "type": "SYMBOL",
-                "name": "identifier"
-              },
-              {
-                "type": "SYMBOL",
-                "name": "_reserved_identifier"
-              }
-            ]
+            "type": "STRING",
+            "value": "new"
           },
           "named": true,
           "value": "property_identifier"
         },
         {
-          "type": "SYMBOL",
-          "name": "private_property_identifier"
-        },
-        {
-          "type": "SYMBOL",
-          "name": "string"
-        },
-        {
-          "type": "SYMBOL",
-          "name": "number"
-        },
-        {
-          "type": "SYMBOL",
-          "name": "computed_property_name"
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "CHOICE",
+                "members": [
+                  {
+                    "type": "SYMBOL",
+                    "name": "identifier"
+                  },
+                  {
+                    "type": "SYMBOL",
+                    "name": "_reserved_identifier"
+                  }
+                ]
+              },
+              "named": true,
+              "value": "property_identifier"
+            },
+            {
+              "type": "SYMBOL",
+              "name": "private_property_identifier"
+            },
+            {
+              "type": "SYMBOL",
+              "name": "string"
+            },
+            {
+              "type": "SYMBOL",
+              "name": "number"
+            },
+            {
+              "type": "SYMBOL",
+              "name": "computed_property_name"
+            }
+          ]
         }
       ]
     },
@@ -8368,10 +8382,6 @@
         {
           "type": "STRING",
           "value": "object"
-        },
-        {
-          "type": "STRING",
-          "value": "new"
         },
         {
           "type": "STRING",
@@ -11715,25 +11725,33 @@
       ]
     },
     "accessibility_modifier": {
-      "type": "CHOICE",
-      "members": [
-        {
-          "type": "STRING",
-          "value": "public"
-        },
-        {
-          "type": "STRING",
-          "value": "private"
-        },
-        {
-          "type": "STRING",
-          "value": "protected"
-        }
-      ]
+      "type": "PREC_DYNAMIC",
+      "value": 1000,
+      "content": {
+        "type": "CHOICE",
+        "members": [
+          {
+            "type": "STRING",
+            "value": "public"
+          },
+          {
+            "type": "STRING",
+            "value": "private"
+          },
+          {
+            "type": "STRING",
+            "value": "protected"
+          }
+        ]
+      }
     },
     "override_modifier": {
-      "type": "STRING",
-      "value": "override"
+      "type": "PREC_DYNAMIC",
+      "value": 1000,
+      "content": {
+        "type": "STRING",
+        "value": "override"
+      }
     },
     "variance": {
       "type": "CHOICE",
@@ -15899,6 +15917,14 @@
     ],
     [
       "primary_expression",
+      "accessibility_modifier"
+    ],
+    [
+      "primary_expression",
+      "override_modifier"
+    ],
+    [
+      "primary_expression",
       "override_modifier",
       "primary_type"
     ],
@@ -16424,16 +16450,6 @@
     ],
     [
       {
-        "type": "SYMBOL",
-        "name": "accessibility_modifier"
-      },
-      {
-        "type": "SYMBOL",
-        "name": "primary_expression"
-      }
-    ],
-    [
-      {
         "type": "STRING",
         "value": "unary_void"
       },
@@ -16593,16 +16609,6 @@
     [
       {
         "type": "SYMBOL",
-        "name": "override_modifier"
-      },
-      {
-        "type": "SYMBOL",
-        "name": "primary_expression"
-      }
-    ],
-    [
-      {
-        "type": "SYMBOL",
         "name": "decorator_call_expression"
       },
       {
@@ -16628,6 +16634,16 @@
       {
         "type": "SYMBOL",
         "name": "primary_expression"
+      }
+    ],
+    [
+      {
+        "type": "SYMBOL",
+        "name": "new_expression"
+      },
+      {
+        "type": "SYMBOL",
+        "name": "_property_name"
       }
     ],
     [

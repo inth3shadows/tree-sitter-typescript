@@ -692,17 +692,18 @@ function c(await /* c */,
     (statement_block))
   (expression_statement
     (parenthesized_expression
-      (binary_expression
-        (binary_expression
-          (identifier)
-          (identifier))
-        (arrow_function
-          (formal_parameters
-            (required_parameter
-              (identifier)
-              (type_annotation
-                (type_identifier))))
-          (binary_expression
-            (identifier)
-            (parenthesized_expression
-              (identifier))))))))
+      (call_expression
+        (identifier)
+        (type_arguments
+          (function_type
+            (type_parameters
+              (type_parameter
+                (type_identifier)))
+            (formal_parameters
+              (required_parameter
+                (identifier)
+                (type_annotation
+                  (type_identifier))))
+            (type_identifier)))
+        (arguments
+          (identifier))))))

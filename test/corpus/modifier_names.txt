@@ -1,0 +1,151 @@
+==================================
+A variable named as a modifier comes first in parentheses
+:language(typescript)
+:language(tsx)
+==================================
+
+(public(x));
+(private < b);
+(override<T>(x) || y);
+(public <<T>(x: T) => T>(y));
+
+---
+
+(program
+  (expression_statement
+    (parenthesized_expression
+      (call_expression
+        (identifier)
+        (arguments
+          (identifier)))))
+  (expression_statement
+    (parenthesized_expression
+      (binary_expression
+        (identifier)
+        (identifier))))
+  (expression_statement
+    (parenthesized_expression
+      (binary_expression
+        (call_expression
+          (identifier)
+          (type_arguments
+            (type_identifier))
+          (arguments
+            (identifier)))
+        (identifier))))
+  (expression_statement
+    (parenthesized_expression
+      (call_expression
+        (identifier)
+        (type_arguments
+          (function_type
+            (type_parameters
+              (type_parameter
+                (type_identifier)))
+            (formal_parameters
+              (required_parameter
+                (identifier)
+                (type_annotation
+                  (type_identifier))))
+            (type_identifier)))
+        (arguments
+          (identifier))))))
+
+==================================
+A parameter modifier in parentheses
+:language(typescript)
+:language(tsx)
+==================================
+
+(public x: T) => 1;
+(override x) => 1;
+(public) => 1;
+class A { constructor(public x, private readonly y: T, override z) {} }
+
+---
+
+(program
+  (expression_statement
+    (arrow_function
+      (formal_parameters
+        (required_parameter
+          (accessibility_modifier)
+          (identifier)
+          (type_annotation
+            (type_identifier))))
+      (number)))
+  (expression_statement
+    (arrow_function
+      (formal_parameters
+        (required_parameter
+          (override_modifier)
+          (identifier)))
+      (number)))
+  (expression_statement
+    (arrow_function
+      (formal_parameters
+        (required_parameter
+          (identifier)))
+      (number)))
+  (class_declaration
+    (type_identifier)
+    (class_body
+      (method_definition
+        (property_identifier)
+        (formal_parameters
+          (required_parameter
+            (accessibility_modifier)
+            (identifier))
+          (required_parameter
+            (accessibility_modifier)
+            (identifier)
+            (type_annotation
+              (type_identifier)))
+          (required_parameter
+            (override_modifier)
+            (identifier)))
+        (statement_block)))))
+
+==================================
+A modifier before a destructured parameter in a list
+:language(typescript)
+:language(tsx)
+==================================
+
+class A { constructor(public [x, y]: T, override {a, b}: U) {} }
+function f(private [x] = [1]) {}
+
+---
+
+(program
+  (class_declaration
+    (type_identifier)
+    (class_body
+      (method_definition
+        (property_identifier)
+        (formal_parameters
+          (required_parameter
+            (accessibility_modifier)
+            (array_pattern
+              (identifier)
+              (identifier))
+            (type_annotation
+              (type_identifier)))
+          (required_parameter
+            (override_modifier)
+            (object_pattern
+              (shorthand_property_identifier_pattern)
+              (shorthand_property_identifier_pattern))
+            (type_annotation
+              (type_identifier))))
+        (statement_block))))
+  (function_declaration
+    (identifier)
+    (formal_parameters
+      (required_parameter
+        (accessibility_modifier)
+        (array_pattern
+          (identifier))
+        (array
+          (number))))
+    (statement_block)))

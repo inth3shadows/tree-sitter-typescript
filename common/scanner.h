@@ -337,6 +337,14 @@ static bool modifier_word_is_modifier(TSLexer *lexer) {
            iswdigit(c) || is_identifier_start(c);
 }
 
+static bool scan_type_arguments_lt(TSLexer *lexer);
+
+// Right after an expression, where `||` may follow, a `<<` may open type arguments.
+static inline bool may_open_type_arguments(const TSLexer *lexer, const bool *valid_symbols) {
+    return lexer->lookahead == '<' && valid_symbols[TYPE_ARGUMENTS_LT] && valid_symbols[LOGICAL_OR] &&
+           !valid_symbols[ERROR_RECOVERY];
+}
+
 static bool scan_automatic_semicolon(TSLexer *lexer, const bool *valid_symbols, bool *scanned_comment) {
     lexer->result_symbol = AUTOMATIC_SEMICOLON;
     lexer->mark_end(lexer);
@@ -395,9 +403,10 @@ static bool scan_automatic_semicolon(TSLexer *lexer, const bool *valid_symbols, 
                 }
                 skip(lexer);
                 // `//` is a line comment; a lone `/` is division, which continues the
-                // statement across the line break as in tsc (`a /* x\n */ / 2`).
+                // statement across the line break as in tsc (`a /* x\n */ / 2`), or, where
+                // no operator can follow, a regex that starts the next one.
                 if (lexer->lookahead != '*') {
-                    return false;
+                    return lexer->lookahead != '/' && !valid_symbols[LOGICAL_OR];
                 }
                 skip(lexer);
                 while (!lexer->eof(lexer)) {
@@ -423,13 +432,21 @@ static bool scan_automatic_semicolon(TSLexer *lexer, const bool *valid_symbols, 
             break;
         }
         if (!iswspace(lexer->lookahead) && !is_unicode_space(lexer->lookahead)) {
+            // `f <<T>(x: T) => T>(g)`: the lexer moves on, so the `?` fallback must not run.
+            if (may_open_type_arguments(lexer, valid_symbols)) {
+                *scanned_comment = true;
+                return scan_type_arguments_lt(lexer);
+            }
             return false;
         }
         skip(lexer);
     }
 
+    // A `/` that starts no comment is a division after an expression, where `||` may
+    // follow too. Anywhere else (`let x\n/r/g`, `type A = B\n/r/g`) it starts a regex,
+    // so the statement ended at the line break.
     if (!scan_whitespace_and_comments(lexer, scanned_comment)) {
-        return false;
+        return !valid_symbols[LOGICAL_OR];
     }
 
     if (lexer->lookahead == '}') {
@@ -578,6 +595,11 @@ static bool scan_automatic_semicolon(TSLexer *lexer, const bool *valid_symbols, 
         case '(':
         case '[':
         case '<':
+            // tsc tries type arguments whatever the line break: `f\n<<T>() => T>()`.
+            if (may_open_type_arguments(lexer, valid_symbols)) {
+                *scanned_comment = true;
+                return scan_type_arguments_lt(lexer);
+            }
             if (valid_symbols[LOGICAL_OR]) {
                 return false;
             }
@@ -673,12 +695,16 @@ static bool scan_automatic_semicolon(TSLexer *lexer, const bool *valid_symbols, 
     return true;
 }
 
-static bool scan_ternary_qmark(TSLexer *lexer) {
+static bool scan_ternary_qmark(TSLexer *lexer, const bool *valid_symbols) {
     for (;;) {
-        if (!iswspace(lexer->lookahead)) {
+        if (!iswspace(lexer->lookahead) && !is_unicode_space(lexer->lookahead)) {
             break;
         }
         skip(lexer);
+    }
+
+    if (may_open_type_arguments(lexer, valid_symbols)) {
+        return scan_type_arguments_lt(lexer);
     }
 
     if (lexer->lookahead == '?') {
@@ -1236,16 +1262,13 @@ static inline bool external_scanner_scan(void *payload, TSLexer *lexer, const bo
         return true;
     }
 
-    // Only right after an expression (where `||` may follow) and with no space
-    // before the `<<`: the later scans need any whitespace unread. There, nothing
-    // below produces a token at a `<` (an HTML comment needs LOGICAL_OR invalid),
-    // so failing here loses none.
-    if (valid_symbols[TYPE_ARGUMENTS_LT] && valid_symbols[LOGICAL_OR] && !valid_symbols[ERROR_RECOVERY] &&
-        lexer->lookahead == '<') {
+    // With no space before the `<<`. After a space or a line break, the scans below that
+    // skip it do the same (the semicolon and the ternary `?`). Nothing below produces a
+    // token at a `<` here (an HTML comment needs LOGICAL_OR invalid), so failing loses none.
+    if (may_open_type_arguments(lexer, valid_symbols)) {
         return scan_type_arguments_lt(lexer);
     }
 
-    // After the `<<` scan, which needs any whitespace unread (`(public << T>(x) => T>(y))`).
     if (valid_symbols[AWAIT_NAME] && !valid_symbols[ERROR_RECOVERY] && !valid_symbols[AUTOMATIC_SEMICOLON]) {
         while (iswspace(lexer->lookahead) || is_unicode_space(lexer->lookahead)) {
             skip(lexer);
@@ -1260,12 +1283,12 @@ static inline bool external_scanner_scan(void *payload, TSLexer *lexer, const bo
         bool scanned_comment = false;
         bool ret = scan_automatic_semicolon(lexer, valid_symbols, &scanned_comment);
         if (!ret && !scanned_comment && valid_symbols[TERNARY_QMARK] && lexer->lookahead == '?') {
-            return scan_ternary_qmark(lexer);
+            return scan_ternary_qmark(lexer, valid_symbols);
         }
         return ret;
     }
     if (valid_symbols[TERNARY_QMARK]) {
-        return scan_ternary_qmark(lexer);
+        return scan_ternary_qmark(lexer, valid_symbols);
     }
 
     if (valid_symbols[HTML_COMMENT] && !valid_symbols[LOGICAL_OR] && !valid_symbols[ESCAPE_SEQUENCE] &&

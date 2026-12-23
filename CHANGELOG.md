@@ -17,6 +17,23 @@ because editor queries match on node names.
   (`export default @dec abstract class {}`). It was an ERROR. It is the same `class` node as in
   `export default class { … }`, with an `abstract` token. It ends at its `}`, as in tsc, so a `(`
   on the next line starts a new statement. The parse tables grow by 63 states each.
+- A regex on the line after a statement with no semicolon starts a new statement, wherever no
+  division can stand, as in tsc: `let x⏎/r/g`, `import a from "m"⏎/r/g`, `type A = B⏎/r/g`,
+  `function f()⏎/r/g`, `break⏎/r/g`. It was an ERROR. After `return` it was a wrong tree with no
+  ERROR: `return⏎/r/g` returned the regex. After an expression `/` is still a division.
+- A generic function type can be the first type argument after a space, a comment or a line break:
+  `f <<T>(x: T) => T>(g)`, `new A <<T>() => B>()`. The `<<` was read as a shift: a wrong tree with
+  no ERROR when the function type has parameters, an ERROR when it has none. This removes the
+  whitespace limit noted under #62 in 0.25.4; its limits on length and on a `/` remain.
+- `as` and `satisfies` can name a constructor: `new as()`, `new satisfies<T>()`, `new as.b()`.
+  These were ERRORs, and `new as[0]()` was a cast to a tuple type, with no ERROR.
+- A variable named `public`, `private`, `protected` or `override` can come first in parentheses:
+  `(public(x))`, `(private < b)`, `(override<T>(x))`. Before a `(` or a `<` the word was read as a
+  parameter's modifier, so these were ERRORs. A parameter still reads as before:
+  `constructor(public [x, y]: T)` is a modifier and a pattern.
+- `new` is no longer an identifier in an expression, a binding or a label (`new;`, `let new = 1`),
+  as in tsc, so such code is an ERROR now. It is still a member name (`{ new: 1 }`, `new?: T`,
+  `a.new`). The parse tables shrink by 45 states each.
 
 ### Node types
 - tsx: the `name` of `jsx_opening_element`, `jsx_closing_element` and `jsx_self_closing_element`
