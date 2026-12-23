@@ -1,0 +1,138 @@
+==================================
+A `new` expression constructs the result of another `new`
+:language(typescript)
+:language(tsx)
+==================================
+
+new new A;
+new new A();
+new new A()();
+new new A(x)<T>(y);
+new new new A()()();
+
+---
+
+(program
+  (expression_statement
+    (new_expression
+      (new_expression
+        (identifier))))
+  (expression_statement
+    (new_expression
+      (new_expression
+        (identifier)
+        (arguments))))
+  (expression_statement
+    (new_expression
+      (new_expression
+        (identifier)
+        (arguments))
+      (arguments)))
+  (expression_statement
+    (new_expression
+      (new_expression
+        (identifier)
+        (arguments
+          (identifier)))
+      (type_arguments
+        (type_identifier))
+      (arguments
+        (identifier))))
+  (expression_statement
+    (new_expression
+      (new_expression
+        (new_expression
+          (identifier)
+          (arguments))
+        (arguments))
+      (arguments))))
+
+==================================
+A member of a `new` expression names the constructor of an outer `new`
+:language(typescript)
+:language(tsx)
+==================================
+
+new new A().b();
+new new A()[0]();
+new new A()!();
+new new A()`x`();
+
+---
+
+(program
+  (expression_statement
+    (new_expression
+      (member_expression
+        (new_expression
+          (identifier)
+          (arguments))
+        (property_identifier))
+      (arguments)))
+  (expression_statement
+    (new_expression
+      (subscript_expression
+        (new_expression
+          (identifier)
+          (arguments))
+        (number))
+      (arguments)))
+  (expression_statement
+    (new_expression
+      (non_null_expression
+        (new_expression
+          (identifier)
+          (arguments)))
+      (arguments)))
+  (expression_statement
+    (new_expression
+      (call_expression
+        (new_expression
+          (identifier)
+          (arguments))
+        (template_string
+          (string_fragment)))
+      (arguments))))
+
+==================================
+Comparisons and calls after a single `new`
+:language(typescript)
+:language(tsx)
+==================================
+
+new A() < b;
+new A().b();
+new A()();
+x = { new() {} };
+
+---
+
+(program
+  (expression_statement
+    (binary_expression
+      (new_expression
+        (identifier)
+        (arguments))
+      (identifier)))
+  (expression_statement
+    (call_expression
+      (member_expression
+        (new_expression
+          (identifier)
+          (arguments))
+        (property_identifier))
+      (arguments)))
+  (expression_statement
+    (call_expression
+      (new_expression
+        (identifier)
+        (arguments))
+      (arguments)))
+  (expression_statement
+    (assignment_expression
+      (identifier)
+      (object
+        (method_definition
+          (property_identifier)
+          (formal_parameters)
+          (statement_block))))))

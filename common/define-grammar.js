@@ -150,6 +150,11 @@ module.exports = function defineGrammar(dialect) {
       [$.literal_type, $.pattern],
       [$.new_expression, $.primary_expression],
       [$.new_expression, $._property_name],
+      // `new new A().b()` constructs `(new A()).b`, but in `new new A()()` the second
+      // arguments belong to the outer `new`, not to a call of `new A()`.
+      // Two rows: call_expression and expression must stay unranked, or `a < b` breaks.
+      ['member', 'template_call', $._nested_new_expression, $.call_expression],
+      [$._nested_new_expression, $.expression],
       [$.meta_property, $.primary_expression],
       [$.construct_signature, $._property_name],
     ]),
@@ -353,9 +358,31 @@ module.exports = function defineGrammar(dialect) {
       new_expression: $ => prec.right('new', seq(
         'new',
         optional($._no_asi_marker),
-        field('constructor', $.primary_expression),
+        field('constructor', choice($.primary_expression, $._nested_new_expression)),
         field('type_arguments', optional($.type_arguments)),
         field('arguments', optional($.arguments)),
+      )),
+
+      // The constructor of `new new A()()`. Its own rule, so that the precedences can tell
+      // it from the `new A()` that starts `new A().b`.
+      _nested_new_expression: $ => $.new_expression,
+
+      // The JavaScript rules, plus a `new` expression as the object. JavaScript reaches it
+      // through `expression`, which `new new A().b` cannot, as the inner `new A()` may also
+      // be the whole constructor.
+      member_expression: $ => prec('member', seq(
+        field('object', choice($.expression, $.primary_expression, $.new_expression, $.import)),
+        choice('.', field('optional_chain', $.optional_chain)),
+        field('property', choice(
+          $.private_property_identifier,
+          alias($.identifier, $.property_identifier),
+        )),
+      )),
+
+      subscript_expression: $ => prec.right('member', seq(
+        field('object', choice($.expression, $.primary_expression, $.new_expression)),
+        optional(field('optional_chain', $.optional_chain)),
+        '[', field('index', $._expressions), ']',
       )),
 
       // `using x = …` declares only when a binding follows `using` on the same line
@@ -621,7 +648,7 @@ module.exports = function defineGrammar(dialect) {
       // tsc parses a postfix `!` with member access, so it binds to the operand
       // before it: `a + b!` is `a + (b!)` and `!x!` is `!(x!)` (#98).
       non_null_expression: $ => prec.left('member', seq(
-        choice($.expression, $.primary_expression), '!',
+        choice($.expression, $.primary_expression, $.new_expression), '!',
       )),
 
       lexical_declaration: $ => seq(
