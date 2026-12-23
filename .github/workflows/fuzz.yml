@@ -7,11 +7,13 @@ on:
       - typescript/src/scanner.c
       - tsx/src/scanner.c
       - common/scanner.h
+      - .github/workflows/fuzz.yml
   pull_request:
     paths:
       - typescript/src/scanner.c
       - tsx/src/scanner.c
       - common/scanner.h
+      - .github/workflows/fuzz.yml
 
 permissions:
   contents: read
@@ -29,6 +31,6 @@ jobs:
         with:
           persist-credentials: false
       - name: Fuzz ${{matrix.language}} parser
-        uses: tree-sitter/fuzz-action@6a1dcff00aefd038ba418bd63732a9add4901266 # v4
+        uses: tree-sitter/fuzz-action@2a1e132979dc646ca4ff86df13e96ff91fc9338b # v4
         with:
           directory: ${{matrix.language}}
