@@ -1,0 +1,77 @@
+==================================
+A `?` before a decimal starts a conditional expression
+:language(typescript)
+:language(tsx)
+==================================
+
+a?.5:1;
+f(a === 1?.25:.5);
+a.b?.5:c?.3:.1;
+
+---
+
+(program
+  (expression_statement
+    (ternary_expression
+      (identifier)
+      (number)
+      (number)))
+  (expression_statement
+    (call_expression
+      (identifier)
+      (arguments
+        (ternary_expression
+          (binary_expression
+            (identifier)
+            (number))
+          (number)
+          (number)))))
+  (expression_statement
+    (ternary_expression
+      (member_expression
+        (identifier)
+        (property_identifier))
+      (number)
+      (ternary_expression
+        (identifier)
+        (number)
+        (number)))))
+
+==================================
+A `?.` before anything but a digit is optional chaining
+:language(typescript)
+:language(tsx)
+==================================
+
+a?.b;
+a?.[0];
+a?.();
+a ? .5 : 1;
+a ?? .5;
+
+---
+
+(program
+  (expression_statement
+    (member_expression
+      (identifier)
+      (optional_chain)
+      (property_identifier)))
+  (expression_statement
+    (subscript_expression
+      (identifier)
+      (optional_chain)
+      (number)))
+  (expression_statement
+    (call_expression
+      (identifier)
+      (arguments)))
+  (expression_statement
+    (ternary_expression
+      (identifier)
+      (number)
+      (number)))
+  (expression_statement
+    (binary_expression
+      (identifier)
+      (number))))
