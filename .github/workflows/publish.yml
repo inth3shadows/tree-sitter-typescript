@@ -12,8 +12,9 @@ permissions:
 
 # No `generate`: these jobs would regenerate the parsers with the latest tree-sitter CLI
 # instead of 0.25.10, and `cargo publish` refuses the changed files.
-# The shared workflows are pinned to a commit, because their inputs have changed under
-# callers before. The actions they call are not pinned by this.
+# The shared crate workflow is pinned to a commit, because its inputs have changed under
+# callers before. The actions it calls are not pinned by this. The release and npm workflows
+# are local copies; rehearse-release.yml runs their builds without publishing.
 jobs:
   check:
     name: Check the tag
@@ -38,11 +39,11 @@ jobs:
           fi
   github:
     needs: check
-    permissions:   # what tree-sitter/workflows release.yml declares it needs
+    permissions:   # what release.yml needs
       contents: write
       id-token: write
       attestations: write
-    uses: tree-sitter/workflows/.github/workflows/release.yml@d66eebce6bd661badf0ce10f1ce8f90ea8a89279
+    uses: ./.github/workflows/release.yml
   # After the release, so a failed release never leaves a crate (which can't be removed) behind.
   crates:
     needs: github

@@ -1,0 +1,76 @@
+# Builds everything a release ships and publishes nothing: the npm package on all six
+# platforms, the crate, and the GitHub release's files. Four of the npm platforms are built
+# nowhere else before a release. It runs on pull requests that change how packages are built,
+# and by hand on any branch. A macOS runner sometimes never starts on a pull request (see
+# ci.yml); re-run the job then.
+name: Release rehearsal
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "package.json"
+      - "package-lock.json"
+      - "binding.gyp"
+      - "bindings/node/**"
+      - "bindings/rust/**"
+      - "Cargo.toml"
+      - "Cargo.lock"
+      - "scripts/release-assets.sh"
+      - ".github/workflows/build-npm.yml"
+      - ".github/workflows/package-npm.yml"
+      - ".github/workflows/publish.yml"
+      - ".github/workflows/rehearse-release.yml"
+      - ".github/workflows/release.yml"
+
+concurrency:
+  group: ${{github.workflow}}-${{github.ref}}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  npm:
+    uses: ./.github/workflows/build-npm.yml
+
+  crate:
+    name: Package the crate
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      # `cargo publish --dry-run` without its check that the version is new: this runs before
+      # the version is bumped. It compiles the packaged crate, as publishing does.
+      - run: cargo package
+
+  github:
+    name: Build the GitHub release's files
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+      - name: Install the pinned tree-sitter CLI
+        run: npm ci --ignore-scripts && npm rebuild tree-sitter-cli && npx tree-sitter --version
+      - name: Build the assets
+        run: scripts/release-assets.sh "$REPO_NAME"
+        env:
+          REPO_NAME: ${{github.event.repository.name}}
+      - name: The Wasm files load and parse
+        run: |
+          # shellcheck disable=SC2016 # the backticks are JavaScript
+          node --input-type=module -e '
+            import { Parser, Language } from "web-tree-sitter";
+            await Parser.init();
+            for (const name of ["typescript", "tsx"]) {
+              const parser = new Parser();
+              parser.setLanguage(await Language.load(`tree-sitter-${name}.wasm`));
+              const tree = parser.parse("const a: number = f<T>(b);");
+              if (tree.rootNode.hasError) throw new Error(`${name}: ${tree.rootNode}`);
+              console.log(name, "ok");
+            }'
