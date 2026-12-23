@@ -38,6 +38,10 @@ because editor queries match on node names.
   Without the second arguments it was an ERROR. With them it was a wrong tree with no ERROR: the
   constructor of `new new A()()` was a call of `new A()`, and is now the `new A()` itself, as in
   tsc. `new new A().b()` still constructs `(new A()).b`. The parse tables grow by 28 states each.
+- A `?` right before a decimal that starts with a point is a conditional expression, as in tsc
+  (#177): `a?.5:1`, `f(x===0?.25:-.5)`. The `?.` was read as optional chaining, which gave an
+  ERROR. `?.` before anything but a digit is still optional chaining. The parse tables do not
+  change.
 
 ### Node types
 - tsx: the `name` of `jsx_opening_element`, `jsx_closing_element` and `jsx_self_closing_element`

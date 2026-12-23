@@ -710,13 +710,18 @@ static bool scan_ternary_qmark(TSLexer *lexer, const bool *valid_symbols) {
     if (lexer->lookahead == '?') {
         advance(lexer);
 
-        /* Optional chaining. */
-        if (lexer->lookahead == '?' || lexer->lookahead == '.') {
+        if (lexer->lookahead == '?') {
             return false;
         }
 
         lexer->mark_end(lexer);
         lexer->result_symbol = TERNARY_QMARK;
+
+        /* `?.` is optional chaining, unless a digit follows: `a?.5:1`. */
+        if (lexer->lookahead == '.') {
+            advance(lexer);
+            return iswdigit(lexer->lookahead);
+        }
 
         /* TypeScript optional arguments contain the ?: sequence, possibly
            with whitespace. */
