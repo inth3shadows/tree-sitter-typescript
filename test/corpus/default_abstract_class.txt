@@ -1,0 +1,86 @@
+==================================
+Anonymous abstract class as a default export (#142)
+:language(typescript)
+:language(tsx)
+==================================
+
+export default abstract class { x: number; }
+export default abstract class<T> extends B<T> implements I { abstract m(): void; }
+@a export default abstract class {}
+export default @b abstract class {}
+
+---
+
+(program
+  (export_statement
+    (class
+      (class_body
+        (public_field_definition
+          (property_identifier)
+          (type_annotation
+            (predefined_type))))))
+  (export_statement
+    (class
+      (type_parameters
+        (type_parameter
+          (type_identifier)))
+      (class_heritage
+        (extends_clause
+          (identifier)
+          (type_arguments
+            (type_identifier)))
+        (implements_clause
+          (type_identifier)))
+      (class_body
+        (abstract_method_signature
+          (property_identifier)
+          (formal_parameters)
+          (type_annotation
+            (predefined_type))))))
+  (export_statement
+    (decorator
+      (identifier))
+    (class
+      (class_body)))
+  (export_statement
+    (class
+      (decorator
+        (identifier))
+      (class_body))))
+
+==================================
+A default-exported anonymous abstract class ends at its brace (#142)
+:language(typescript)
+:language(tsx)
+==================================
+
+export default abstract class {}
+(foo);
+
+---
+
+(program
+  (export_statement
+    value: (class
+      body: (class_body)))
+  (expression_statement
+    (parenthesized_expression
+      (identifier))))
+
+==================================
+`abstract` alone as a default export is an identifier (#142)
+:language(typescript)
+:language(tsx)
+==================================
+
+export default abstract
+class A {}
+
+---
+
+(program
+  (export_statement
+    (identifier))
+  (class_declaration
+    (type_identifier)
+    (class_body)))
