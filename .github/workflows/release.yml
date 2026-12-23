@@ -1,0 +1,48 @@
+# A copy of tree-sitter/workflows' release.yml at
+# d66eebce6bd661badf0ce10f1ce8f90ea8a89279, changed to build with the tree-sitter CLI pinned
+# in package-lock.json. The original installs the latest CLI, so a broken CLI release would
+# block a release here. The assets are built by scripts/release-assets.sh, which
+# rehearse-release.yml also runs.
+name: Publish GitHub release
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    name: Build release artifacts
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    env:
+      REPO_NAME: ${{github.event.repository.name}}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - name: Set up NodeJS
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+      - name: Install the pinned tree-sitter CLI
+        run: npm ci --ignore-scripts && npm rebuild tree-sitter-cli && npx tree-sitter --version
+      - name: Build the assets
+        run: scripts/release-assets.sh "$REPO_NAME"
+      - name: Generate attestations
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4
+        with:
+          subject-path: |
+            *.wasm
+            ${{env.REPO_NAME}}.tar.gz
+      - name: Create GitHub release
+        run: |
+          gh release create "$GITHUB_REF_NAME" -R "$GITHUB_REPOSITORY" ./*.wasm "$REPO_NAME.tar.gz" \
+            -n "**NOTE:** Download \`$REPO_NAME.tar.gz\` for the *complete* source code."
+        env:
+          GH_TOKEN: ${{github.token}}
