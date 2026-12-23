@@ -3375,6 +3375,10 @@
           {
             "type": "member_expression",
             "named": true
+          },
+          {
+            "type": "this",
+            "named": true
           }
         ]
       }
@@ -3503,6 +3507,10 @@
           {
             "type": "member_expression",
             "named": true
+          },
+          {
+            "type": "this",
+            "named": true
           }
         ]
       },
@@ -3550,6 +3558,10 @@
           },
           {
             "type": "member_expression",
+            "named": true
+          },
+          {
+            "type": "this",
             "named": true
           }
         ]

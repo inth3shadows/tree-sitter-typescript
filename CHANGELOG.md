@@ -4,6 +4,19 @@ Changes in this fork since tree-sitter/tree-sitter-typescript v0.23.2. Every cha
 `node-types.json` (a node added, renamed, moved or removed) is listed under **Node types**,
 because editor queries match on node names.
 
+## Unreleased
+
+### Fixes
+- In TSX, `this` at the start of a JSX tag name is a `this` node, as in tsc and as in `this.Comp`
+  outside JSX (#170): `<this.Comp />`, `<this.a.B>…</this.a.B>`, `<this />`. It was an
+  `identifier`, with no ERROR. `this` stays a name in `<this:a />`, `<a.this />`, `<this-x />`
+  and `<x this />`. The tsx parse table grows by 113 states; typescript's does not change.
+  Known limit, as before: `<a:this />` is an ERROR.
+
+### Node types
+- tsx: the `name` of `jsx_opening_element`, `jsx_closing_element` and `jsx_self_closing_element`
+  can also be `this`, and a `member_expression` there can have `this` as its `object`.
+
 ## 0.25.5
 
 ### Fixes
