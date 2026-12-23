@@ -133,7 +133,6 @@ module.exports = function defineGrammar(dialect) {
         $.type_predicate,
       ],
       [$.mapped_type_clause, $.primary_expression],
-      [$.accessibility_modifier, $.primary_expression],
       ['unary_void', $.expression],
       [$.extends_clause, $.primary_expression],
       ['unary', 'assign'],
@@ -147,10 +146,10 @@ module.exports = function defineGrammar(dialect) {
       [$.type_query, $._type_query_subscript_expression],
       [$.nested_type_identifier, $.generic_type, $.primary_type, $.lookup_type, $.index_type_query, $.type],
       [$.as_expression, $.satisfies_expression, $.primary_type],
-      [$.override_modifier, $.primary_expression],
       [$.decorator_call_expression, $.decorator],
       [$.literal_type, $.pattern],
       [$.new_expression, $.primary_expression],
+      [$.new_expression, $._property_name],
       [$.meta_property, $.primary_expression],
       [$.construct_signature, $._property_name],
     ]),
@@ -159,6 +158,10 @@ module.exports = function defineGrammar(dialect) {
       // Class members share one modifier list (_class_member_modifiers), so after
       // `static readonly` the member kind is decided by what follows the name.
       [$.public_field_definition, $._class_method_signature, $.abstract_method_signature, $._class_method_definition, $._class_index_signature],
+      // `(public`, `(override`: a parameter's modifier (`(public x) => …`) or an expression
+      // (`(public(x))`), decided by what follows.
+      [$.primary_expression, $.accessibility_modifier],
+      [$.primary_expression, $.override_modifier],
       // `<(public<`, `<(override<`: a keyword type name (PAREN_TYPE_NAMES) in type
       // arguments, a parameter modifier, or an expression in a comparison.
       [$.primary_expression, $.override_modifier, $.primary_type],
@@ -1138,13 +1141,16 @@ module.exports = function defineGrammar(dialect) {
         $._semicolon,
       ),
 
-      accessibility_modifier: _ => choice(
+      // The dynamic precedence decides a parameter that also reads as an expression:
+      // `constructor(public [x, y]: T)` is a modifier and a pattern, not `public[x, y]`. It
+      // must outweigh the -1 of every `pattern` nested in that pattern.
+      accessibility_modifier: _ => prec.dynamic(1000, choice(
         'public',
         'private',
         'protected',
-      ),
+      )),
 
-      override_modifier: _ => 'override',
+      override_modifier: _ => prec.dynamic(1000, 'override'),
 
       // TypeScript 4.7 variance annotations on type parameters.
       // `in` marks a type parameter as contravariant, `out` as covariant,
@@ -1719,8 +1725,14 @@ module.exports = function defineGrammar(dialect) {
         'symbol',
         'export',
         'object',
-        'new',
         'using',
+        previous,
+      ),
+
+      // The JavaScript rule, plus `new`: a member name (`{ new: 1 }`, `new?: T`), but never an
+      // expression or a binding. As an expression it made the `as` of `new as()` an operator.
+      _property_name: ($, previous) => choice(
+        alias('new', $.property_identifier),
         previous,
       ),
     },
