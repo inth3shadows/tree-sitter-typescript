@@ -68,11 +68,12 @@ jobs:
       fail-fast: false
       matrix:
         # windows-2022: node-gyp 11 does not detect the Visual Studio on windows-latest
-        # (Server 2025). macos-14 is no longer a supported runner label.
-        # macOS runs on pushes to main only: on pull requests its runner often never
-        # starts, and the job is cancelled after 15 minutes with no step run. The npm
-        # release still builds macOS prebuilds (package-npm.yml).
-        os: ${{ github.event_name == 'pull_request' && fromJSON('["ubuntu-latest", "windows-2022"]') || fromJSON('["ubuntu-latest", "windows-2022", "macos-latest"]') }}
+        # (Server 2025).
+        # No macOS: its runner often never starts, and the job is cancelled after 15
+        # minutes with no step run. The weekly release needs this workflow to pass on
+        # main, so one stall blocked it. build-npm.yml still builds and loads the npm
+        # package on both macOS architectures, for each release and rehearsal.
+        os: [ubuntu-latest, windows-2022]
     steps:
       - name: Checkout repository
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -99,9 +100,7 @@ jobs:
           # keyserver; when keyserver.ubuntu.com is unreachable the whole job fails.
           test-swift: false
       # The Ubuntu runner image ships Swift, so no install (and no keyserver) is needed.
-      # The action skips Swift on Windows, and the macos-latest image's Swift compiler
-      # rejects its own Xcode SDK ("this SDK is not supported by the compiler"), so
-      # Ubuntu is the only Swift run, as before.
+      # The action skips Swift on Windows, so Ubuntu is the only Swift run.
       - name: Run Swift tests
         if: runner.os == 'Linux'
         shell: bash
