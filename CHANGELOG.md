@@ -47,6 +47,11 @@ because editor queries match on node names.
   ERROR. `f<-1, 2>(y)` and `B<-1, C>` are still type arguments. The parse tables grow by 3 states
   each. Known limit, as before: `f<+1, 2>(y)` also reads `+1` as a type argument, where tsc reads
   two comparisons.
+- A raw NUL character (a literal U+0000, not the `\0` escape) in a quoted string is string
+  content, as tsc reads it (#128). It was an ERROR. Each run of them is a `string_fragment` of
+  its own, so `"a<NUL>b"` has three fragments side by side; a template string still has one. The
+  parse tables do not grow. Still an ERROR: a NUL in a regex, a comment, a quoted JSX attribute
+  or JSX text, and one right after a backslash.
 
 ### Node types
 - tsx: the `name` of `jsx_opening_element`, `jsx_closing_element` and `jsx_self_closing_element`

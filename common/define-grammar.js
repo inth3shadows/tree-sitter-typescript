@@ -90,6 +90,9 @@ module.exports = function defineGrammar(dialect) {
       // on the next line opens the body (tsc reads `namespace A\n{}` as one
       // declaration) instead of ending the statement (#137).
       $._namespace_body_marker,
+      // A run of U+0000 in a quoted string (#128). tree-sitter's own lexer cannot match
+      // that character, which it uses for the end of the input.
+      $._string_nul,
     ], dialect === 'tsx' ? [$._jsx_string_marker] : []),
 
     supertypes: ($, previous) => previous.concat([
@@ -528,6 +531,29 @@ module.exports = function defineGrammar(dialect) {
       // content token and the closing quote immediate, so JavaScript comment
       // extras cannot run anywhere inside the attribute value.
       _jsx_character_reference: _ => token.immediate(/&(#([xX][0-9a-fA-F]{1,6}|[0-9]{1,5})|[A-Za-z]{1,30});/),
+
+      // The JavaScript rule, plus raw U+0000 characters, which tsc accepts. Each run of them is
+      // a string_fragment of its own.
+      string: $ => choice(
+        seq(
+          '"',
+          repeat(choice(
+            alias($.unescaped_double_string_fragment, $.string_fragment),
+            alias($._string_nul, $.string_fragment),
+            $.escape_sequence,
+          )),
+          '"',
+        ),
+        seq(
+          '\'',
+          repeat(choice(
+            alias($.unescaped_single_string_fragment, $.string_fragment),
+            alias($._string_nul, $.string_fragment),
+            $.escape_sequence,
+          )),
+          '\'',
+        ),
+      ),
 
       // End fragments before every ampersand. Looking one character past '&'
       // can let a longer comment token win after that speculative match fails.

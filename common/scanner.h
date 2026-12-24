@@ -28,6 +28,7 @@ enum TokenType {
     PATTERN_END_MARKER,
     AWAIT_NAME,
     NAMESPACE_BODY_MARKER,
+    STRING_NUL,
     // TSX-only, never produced: quoted JSX must not scan HTML comments.
     JSX_STRING_MARKER,
 };
@@ -65,6 +66,18 @@ static bool scan_template_chars(TSLexer *lexer) {
                 advance(lexer);
         }
     }
+}
+
+// A run of raw U+0000 characters in a quoted string (#128). The end of the input also
+// reads as 0, so only eof tells them apart.
+static bool scan_string_nul(TSLexer *lexer) {
+    lexer->result_symbol = STRING_NUL;
+    bool has_content = false;
+    while (lexer->lookahead == '\0' && !lexer->eof(lexer)) {
+        advance(lexer);
+        has_content = true;
+    }
+    return has_content;
 }
 
 // Whitespace and line terminators above ASCII that the grammar's extras skip (Zs,
@@ -1240,6 +1253,11 @@ static inline bool external_scanner_scan(void *payload, TSLexer *lexer, const bo
             return false;
         }
         return scan_template_chars(lexer);
+    }
+
+    // Valid only inside a quoted string, apart from error recovery, where every symbol is.
+    if (valid_symbols[STRING_NUL] && !valid_symbols[ERROR_RECOVERY]) {
+        return scan_string_nul(lexer);
     }
 
     if (valid_symbols[GLOBAL_KEYWORD] && !valid_symbols[AUTOMATIC_SEMICOLON]) {

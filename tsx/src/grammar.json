@@ -6546,6 +6546,15 @@
                     "value": "string_fragment"
                   },
                   {
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "SYMBOL",
+                      "name": "_string_nul"
+                    },
+                    "named": true,
+                    "value": "string_fragment"
+                  },
+                  {
                     "type": "SYMBOL",
                     "name": "escape_sequence"
                   }
@@ -6575,6 +6584,15 @@
                     "content": {
                       "type": "SYMBOL",
                       "name": "unescaped_single_string_fragment"
+                    },
+                    "named": true,
+                    "value": "string_fragment"
+                  },
+                  {
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "SYMBOL",
+                      "name": "_string_nul"
                     },
                     "named": true,
                     "value": "string_fragment"
@@ -16816,6 +16834,10 @@
     {
       "type": "SYMBOL",
       "name": "_namespace_body_marker"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_string_nul"
     },
     {
       "type": "SYMBOL",
