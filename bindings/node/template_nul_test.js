@@ -2,7 +2,7 @@ const assert = require('node:assert/strict');
 const { spawnSync } = require('node:child_process');
 const { test } = require('node:test');
 
-// A raw NUL byte (U+0000) is template content, as tsc reads it (#61). The
+// A raw NUL byte (U+0000) is template content (#61) and string content (#128), as tsc reads it. The
 // corpus format cannot hold one without git treating the file as binary, so
 // these cases live here. A scanner loop at end of input never returns to
 // JavaScript, so no test timeout can stop it: each dialect parses in a child
@@ -20,6 +20,21 @@ const cases = [
   ['type T = `a\0${string}`;', 'template_literal_type', null],
 ];
 const unterminated = ['let a = `abc', 'let a = `abc\0', 'let a = `\0\0'];
+
+// [source, the text of every string_fragment, in order]
+const strings = [
+  ['let a = "x\0y";', ['x', '\0', 'y']],
+  ["let b = '\0';", ['\0']],
+  ['let c = "\0\0";', ['\0\0']],
+  ['let d = "a\\n\0b";', ['a', '\0', 'b']],
+  // comment-like text after a NUL is still string content
+  ['let e = "\0//x";\nlet f = "y";', ['\0', '//x', 'y']],
+  ['let g = "\0/*x";\nlet h = "*/";', ['\0', '/*x', '*/']],
+  ['let i = "\0<!--";', ['\0', '<!--']],
+  ['import j from "k\0";', ['k', '\0']],
+  ['type T = "a\0" | \'\0b\';', ['a', '\0', '\0', 'b']],
+];
+const unterminatedStrings = ['let a = "abc\0', "let a = '\0", 'let a = "\0\0', 'let a = "abc'];
 
 // Runs in the child: parses each source and reports what the tests check.
 function child(dialect, sources) {
@@ -56,6 +71,29 @@ for (const dialect of ['typescript', 'tsx']) {
         assert.ok(r.fragments.includes(fragment), `${JSON.stringify(source)}: ${JSON.stringify(r.fragments)}`);
       }
     });
+  });
+
+  test(`${dialect}: NUL bytes in quoted strings`, () => {
+    const results = parseInChild(dialect, strings.map(([source]) => [source, null]));
+    strings.forEach(([source, fragments], i) => {
+      assert.equal(results[i].hasError, false, `${JSON.stringify(source)}: ${results[i].tree}`);
+      assert.deepEqual(results[i].fragments, fragments, JSON.stringify(source));
+    });
+  });
+
+  test(`${dialect}: an unterminated string ends at the end of input`, () => {
+    const results = parseInChild(dialect, unterminatedStrings.map((s) => [s, null]));
+    unterminatedStrings.forEach((source, i) => assert.equal(results[i].hasError, true, JSON.stringify(source)));
+  });
+
+  test(`${dialect}: known limits of a NUL byte in a quoted string`, () => {
+    const [escaped, nextLine, nextLineWithoutNul] = parseInChild(dialect,
+      ['let a = "\\\0";', 'let a = "x\0\n";', 'let a = "x\n";'].map((s) => [s, null]));
+    // tsc accepts a backslash before the NUL; here it is an ERROR.
+    assert.equal(escaped.hasError, true);
+    // tsc rejects a line break before the closing quote; here it is accepted, with a NUL or not.
+    assert.equal(nextLine.hasError, false);
+    assert.equal(nextLineWithoutNul.hasError, false);
   });
 
   test(`${dialect}: an unterminated template ends at the end of input`, () => {
