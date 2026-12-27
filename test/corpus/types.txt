@@ -6239,3 +6239,92 @@ f<{ [yield in K]? }>;
               (binary_expression
                 (yield_expression)
                 (identifier)))))))))
+
+==================================
+A function type whose first parameter is named unknown or never
+==================================
+
+type A = (unknown) => void;
+type B = (never?: T, string) => (unknown: U) => void;
+f<K, (unknown) => void>(x);
+
+---
+
+(program
+  (type_alias_declaration
+    (type_identifier)
+    (function_type
+      (formal_parameters
+        (required_parameter
+          (identifier)))
+      (predefined_type)))
+  (type_alias_declaration
+    (type_identifier)
+    (function_type
+      (formal_parameters
+        (optional_parameter
+          (identifier)
+          (type_annotation
+            (type_identifier)))
+        (required_parameter
+          (identifier)))
+      (function_type
+        (formal_parameters
+          (required_parameter
+            (identifier)
+            (type_annotation
+              (type_identifier))))
+        (predefined_type))))
+  (expression_statement
+    (call_expression
+      (identifier)
+      (type_arguments
+        (type_identifier)
+        (function_type
+          (formal_parameters
+            (required_parameter
+              (identifier)))
+          (predefined_type)))
+      (arguments
+        (identifier)))))
+
+==================================
+unknown in parentheses is still a type or an expression
+==================================
+
+type A = (unknown)[];
+(unknown);
+(unknown) => x;
+f(i < n, (unknown) => x >> 1);
+
+---
+
+(program
+  (type_alias_declaration
+    (type_identifier)
+    (array_type
+      (parenthesized_type
+        (predefined_type))))
+  (expression_statement
+    (parenthesized_expression
+      (identifier)))
+  (expression_statement
+    (arrow_function
+      (formal_parameters
+        (required_parameter
+          (identifier)))
+      (identifier)))
+  (expression_statement
+    (call_expression
+      (identifier)
+      (arguments
+        (binary_expression
+          (identifier)
+          (identifier))
+        (arrow_function
+          (formal_parameters
+            (required_parameter
+              (identifier)))
+          (binary_expression
+            (identifier)
+            (number)))))))
