@@ -9,3 +9,5 @@ f(i < n, (unknown) => n >> 1, (unknown));
 f(i < (<T,>(unknown) => n)(1));
 if (i < (<T extends number>(never: T): number => 1)(n)) {}
 type E = <T>(unknown) => T;
+const a = f<string> as (never);
+const b = f.g<string> satisfies (unknown) | null;

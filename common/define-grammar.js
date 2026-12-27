@@ -1576,6 +1576,21 @@ module.exports = function defineGrammar(dialect) {
 
       parenthesized_type: $ => seq('(', $.type, ')'),
 
+      // Used by _keyword_first_parameters. Keep these two above predefined_type: the order of the
+      // rules decides which reading wins a tie, and below it `x = b<K> as (never)` is read as the
+      // comparison `b < K > as(never)`.
+      _keyword_required_parameter: $ => seq(
+        field('pattern', choice(keywordName($, 'unknown'), keywordName($, 'never'))),
+        field('type', optional($.type_annotation)),
+        optional($._initializer),
+      ),
+      _keyword_optional_parameter: $ => seq(
+        field('pattern', choice(keywordName($, 'unknown'), keywordName($, 'never'))),
+        '?',
+        field('type', optional($.type_annotation)),
+        optional($._initializer),
+      ),
+
       predefined_type: _ => choice(
         'any',
         'number',
@@ -1806,17 +1821,6 @@ module.exports = function defineGrammar(dialect) {
         optional(','),
         ')',
       )),
-      _keyword_required_parameter: $ => seq(
-        field('pattern', choice(keywordName($, 'unknown'), keywordName($, 'never'))),
-        field('type', optional($.type_annotation)),
-        optional($._initializer),
-      ),
-      _keyword_optional_parameter: $ => seq(
-        field('pattern', choice(keywordName($, 'unknown'), keywordName($, 'never'))),
-        '?',
-        field('type', optional($.type_annotation)),
-        optional($._initializer),
-      ),
 
       // tree-sitter-javascript 0.23.1's rule, with the marker the scanner reads before `}`
       // (#47). Compare with upstream's object_pattern when bumping that dependency.
