@@ -35,8 +35,9 @@ A file whose tree changed gets one of these:
   not match before and does now. A change that touches an ERROR the new version still has is never
   explained. JSX and mapped types are not compared with tsc. A file on which only the old version
   crashed or ran out of time is unjudged too, because it has no old tree.
-- **better**: every change is explained. The output says how many wrong nodes stand where an ERROR
-  was, if any.
+  The same goes for a changed part that still differs from tsc: an ERROR that became a wrong tree,
+  a node with the wrong kind, or one that tsc has and the new tree does not.
+- **better**: every change is explained, and what changed is now what tsc has.
 - **broken**: both versions crash or run out of time.
 - **rejected**: tsc does not accept the file, so there is nothing to compare with.
 

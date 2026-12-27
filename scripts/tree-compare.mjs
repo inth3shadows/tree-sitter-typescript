@@ -246,8 +246,8 @@ function inJsx(n) {
  *   rejected  tsc does not accept the file, so there is nothing to compare with
  *   worse     an ERROR or MISSING outside the old ERRORs, a node that matched tsc and no longer
  *             does, or a new wrong node outside the old ERRORs
- *   unjudged  a change that nothing explains
- *   better    every change is explained
+ *   unjudged  a change that nothing explains, or a changed part that still differs from tsc
+ *   better    every change is explained, and what changed is now what tsc has
  * Every loss counts by itself: a fix elsewhere in the file never cancels it.
  *
  * A change that touches an ERROR or MISSING node of the new tree is never explained. Any other
@@ -292,13 +292,19 @@ export function judge(text, isTsx, oldTree, newTree) {
   const all = changes(oldTree, newTree);
   const explained = ({node, tree, at}) => !touches(node, after.errors) &&
     (within(node, before.errors) || (!inJsx(node) && newlyMatches(at, tree)));
-  const open = all.filter((change) => !explained(change));
+  const open = all.filter((change) => !explained(change)).map(({node}) => ({what: node.type, at: [node.startIndex, node.endIndex]}));
+  // a changed part has to be all right now: nothing wrong in it that is new, nothing of tsc's missing
+  for (const [key, what] of after.wrong) if (!before.wrong.has(key)) open.push({what: `wrong ${what}`, at: range(key)});
+  for (const key of [...want, ...[...wantSpans.keys()].map((k) => `span:${k}`)]) {
+    const [start, end] = range(key);
+    if (after.matched.has(key) || !all.some(({node}) => start >= node.startIndex && end <= node.endIndex)) continue;
+    open.push({what: `no match for tsc's ${key.split(':')[0]}`, at: [start, end]});
+  }
   const gained = [...after.matched].filter((key) => !before.matched.has(key));
   const wrongGone = [...before.wrong.keys()].filter((key) => !after.wrong.has(key)).length;
-  const wrongNew = [...after.wrong.keys()].filter((key) => !before.wrong.has(key)).length;
-  const note = `${gained.length} more nodes match tsc, ${wrongGone} wrong ones gone, ${wrongNew} new wrong ones where an ERROR was`;
+  const note = `${gained.length} more nodes match tsc, ${wrongGone} wrong ones gone`;
   if (!all.length) return {verdict: 'unjudged', note, reasons: [{what: 'the same nodes in another order', at: [0, 0]}]};
-  if (open.length) return {verdict: 'unjudged', note, reasons: open.map(({node}) => ({what: node.type, at: [node.startIndex, node.endIndex]}))};
+  if (open.length) return {verdict: 'unjudged', note, reasons: open};
   return {verdict: 'better', note, reasons: gained.map((key) => ({what: `matches ${key.split(':')[0]}`, at: range(key)}))};
 }
 

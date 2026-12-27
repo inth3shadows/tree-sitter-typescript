@@ -171,6 +171,20 @@ describe('tree-compare', {concurrency: 4}, () => {
     assert.deepEqual(fine.verdicts, {'beside.ts': 'better', 'within.ts': 'better'}, fine.out);
   });
 
+  test('a fix that gives a node the wrong kind, or drops it, is unjudged', async () => {
+    const alias = file('kind.ts', 'type A = (unknown) => void;\n');
+    const parameter = file('kind-within.ts', 'function f(a: (unknown) => void) { return a; }\n');
+    const renamed = broken('renamed-function', 'typescript/src/parser.c', '= "function_type",', '= "some_type",');
+    const hidden = broken('hidden-function', 'typescript/src/parser.c', '[sym_function_type] = {\n    .visible = true,', '[sym_function_type] = {\n    .visible = false,');
+    for (const dir of [renamed, hidden]) {
+      const r = await compare('--old', BASE, '--new', dir, alias, parameter);
+      assert.equal(r.code, 3, r.out);
+      assert.deepEqual(r.verdicts, {'kind.ts': 'unjudged', 'kind-within.ts': 'unjudged'}, r.out);
+    }
+    const fine = await compare('--old', BASE, '--new', GOOD, alias, parameter);
+    assert.equal(fine.verdicts['kind.ts'], 'better', fine.out);
+  });
+
   test('a new name for a node that never matched is unjudged', async () => {
     const renamed = broken('renamed-wrong', 'typescript/src/parser.c', '= "computed_property_name",', '= "some_name",', '21e095a');
     const r = await compare('--old', '21e095a', '--new', renamed, file('wrong-twice.ts', 'type M = { [namespace in K]: X };\n'));
