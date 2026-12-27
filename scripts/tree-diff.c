@@ -178,8 +178,6 @@ static pid_t start_worker(int id, long retry, const char *old_failed) {
   pid_t pid = fork();
   if (pid < 0) die("fork", "failed");
   if (pid > 0) return pid;
-  // no core dump and no crash handler: a crash is an expected result here
-  prctl(PR_SET_DUMPABLE, 0);
   TSParser *parsers[2] = {new_parser(languages[0]), new_parser(languages[1])};
   if (retry >= 0) compare_file(id, parsers, retry, old_failed);
   long index;
@@ -293,6 +291,8 @@ static int dump(const char *path) {
 
 int main(int argc, char **argv) {
   if (argc != 7) die("usage", "compare|dump OLD.so NEW.so SYMBOL TIMEOUT JOBS|FILE");
+  // no core dump and no crash handler, in the workers too: a crash is an expected result here
+  prctl(PR_SET_DUMPABLE, 0);
   languages[0] = load(argv[2], argv[4]);
   languages[1] = load(argv[3], argv[4]);
   timeout_s = (unsigned)atoi(argv[5]);

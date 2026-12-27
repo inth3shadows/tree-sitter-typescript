@@ -31,9 +31,10 @@ A file whose tree changed gets one of these:
   only the new version crashes, or takes over 30 seconds, is worse too.
 - **accepted**: worse, but listed in `scripts/tree-compare.accepted.json`.
 - **unjudged**: something changed that nothing explains, so read it yourself. A change is explained
-  when it is inside an old ERROR that is gone, or when the smallest node around it that is compared
-  with tsc did not match before and does now. JSX and mapped types are not compared with tsc, and an
-  ERROR that only changed its shape explains nothing.
+  when it is inside an old ERROR, or when the smallest node around it that is compared with tsc did
+  not match before and does now. A change that touches an ERROR the new version still has is never
+  explained. JSX and mapped types are not compared with tsc. A file on which only the old version
+  crashed or ran out of time is unjudged too, because it has no old tree.
 - **better**: every change is explained. The output says how many wrong nodes stand where an ERROR
   was, if any.
 - **broken**: both versions crash or run out of time.
@@ -59,6 +60,11 @@ again. Accept a loss only when the maintainer has ruled on it.
 
 - It finds only what the files you give it contain. In #184 and #185, real code showed none of the
   regressions that reviews and generated code found.
+- tsc's nodes have no field names, so a missing or renamed field on a node that newly matches is not
+  noticed. The corpus tests check fields.
+- A fix in a type annotation, a return type or `extends D<...>` is often unjudged: the node around it
+  grows, and that node is not compared with tsc.
+- Judging has no time limit. Real files take milliseconds; a made-up chain of 10,000 `.b` took 12 s.
 - Files that tsc rejects are parsed and counted, but never judged.
 - The trees come from the tree-sitter version in `node_modules` (0.25.1), for both versions of the
   grammar. The pull request checks use web-tree-sitter 0.27.1.

@@ -100,9 +100,10 @@ describe('tree-compare', {concurrency: 4}, () => {
     assert.equal(both.code, 2, both.out);
     assert.match(both.out, /BROKEN .*tilde\.ts\n {2}line 1: both builds failed: timeout and crash/);
     assert.equal(both.result.compared, 3);
+    // there is no old tree to compare with
     const fixed = await run(crash, GOOD);
-    assert.equal(fixed.code, 0, fixed.out);
-    assert.deepEqual(fixed.verdicts, {'tilde.ts': 'better'});
+    assert.equal(fixed.code, 3, fixed.out);
+    assert.deepEqual(fixed.verdicts, {'tilde.ts': 'unjudged'});
   });
 
   test('a file that cannot be read, or nothing to compare, exits 2', async () => {
@@ -116,6 +117,9 @@ describe('tree-compare', {concurrency: 4}, () => {
     fs.mkdirSync(empty);
     assert.equal((await compare('--old', BASE, '--new', GOOD, empty)).code, 2);
     assert.equal((await compare('--old', 'no-such-rev', CASES)).code, 2);
+    const noTsx = broken('no-tsx', 'typescript/src/scanner.c', SCAN, SCAN);
+    fs.rmSync(path.join(noTsx, 'tsx'), {recursive: true});
+    assert.equal((await compare('--old', BASE, '--new', noTsx, path.join(CASES, 'generic-arrow.tsx'))).code, 2);
     assert.equal((await compare(CASES)).code, 2);
   });
 
@@ -149,6 +153,11 @@ describe('tree-compare', {concurrency: 4}, () => {
     assert.equal(lost.code, 3, lost.out);
     const jsx = await compare('--old', BASE, '--new', '6cd14b4', file('error-stays.tsx', wrap('const e = <this/>;')));
     assert.equal(jsx.code, 3, jsx.out);
+    // a node around the ERROR newly matches
+    const renamed = broken('renamed-object', 'typescript/src/parser.c', '= "object",', '= "some_object",');
+    const around = 'const f = (a: (unknown) => void) => { for (var a: number in (expr as string)) {} };\n';
+    const within = await compare('--old', BASE, '--new', renamed, file('error-stays-within.ts', around));
+    assert.equal(within.code, 3, within.out);
   });
 
   test('a change next to a fix, or deep inside one, is unjudged', async () => {
@@ -184,6 +193,15 @@ describe('tree-compare', {concurrency: 4}, () => {
     const again = await compare('--old', BASE, '--new', dir, file('again.ts', 'a;~1;\ntype A = (unknown) => void;\n'), loss);
     assert.equal(again.code, 1, again.out);
     assert.deepEqual(again.verdicts, {'again.ts': 'unjudged', 'generic-arrow.ts': 'worse'});
+
+    // deletes the file after the comparison, before it is judged
+    const gone = file('gone.ts', 'a;~1;\ntype A = (unknown) => void;\n');
+    const remove = broken('remove', 'typescript/src/scanner.c', SCAN, onTilde(`unlink(${JSON.stringify(gone)});`), BAD);
+    const unlinker = path.join(remove, 'typescript/src/scanner.c');
+    fs.writeFileSync(unlinker, `#include <unistd.h>\n${fs.readFileSync(unlinker, 'utf8')}`);
+    const deleted = await compare('--old', BASE, '--new', remove, gone, loss);
+    assert.equal(deleted.code, 1, deleted.out);
+    assert.deepEqual(deleted.verdicts, {'gone.ts': 'unjudged', 'generic-arrow.ts': 'worse'});
   });
 
   test('a file whose parse is killed from outside is named', async () => {

@@ -98,12 +98,13 @@ function sourceDir(rev) {
   return {dir, name: `${rev} (${commit.slice(0, 7)})`};
 }
 
-function buildGrammar({dir}, dialect) {
+async function buildGrammar({dir}, dialect) {
   const src = path.join(dir, DIALECTS[dialect][0], 'src');
   const inputs = [];
   for (const d of [src, path.join(dir, 'common')]) {
     for (const f of fs.readdirSync(d, {recursive: true}).sort()) {
-      if (/\.[ch]$/.test(f)) inputs.push(f, '\0', fs.readFileSync(path.join(d, f)));
+      const p = path.join(d, f);
+      if (!/\.(js|json|mak)$/.test(f) && fs.statSync(p).isFile()) inputs.push(f, '\0', fs.readFileSync(p));
     }
   }
   return compile(`${dialect}.so`, inputs, ['-O2', '-w', '-shared', '-fPIC', `-I${src}`, path.join(src, 'parser.c'), path.join(src, 'scanner.c')]);
@@ -183,7 +184,7 @@ const JSX = new Set(['jsx_element', 'jsx_self_closing_element']);
 const range = (key) => key.split(':').slice(-2).map(Number);
 
 // What tsc has and what it does not, for one tree. Keys end in `:start:end`. A wrong span has no
-// kind in its key: a new name for a node that never matched is not a new wrong node.
+// kind in its key, so a new name alone does not make a new wrong node; a wrong category does.
 function measure(tree, text, want, wantSpans) {
   const matched = new Set();
   const wrong = new Map();
@@ -249,10 +250,11 @@ function inJsx(n) {
  *   better    every change is explained
  * Every loss counts by itself: a fix elsewhere in the file never cancels it.
  *
- * Two things explain a change: it is inside an old ERROR that is gone, with no ERROR in its place,
- * or the smallest node around it that is compared with tsc did not match before and does now.
- * A larger node that newly matches explains nothing about the parts inside it that are compared
- * themselves. In JSX, which the rules leave out, only a gone ERROR explains a change.
+ * A change that touches an ERROR or MISSING node of the new tree is never explained. Any other
+ * change is explained if it is inside an old ERROR, or if the smallest node around it that is
+ * compared with tsc did not match before and does now. A larger node that newly matches explains
+ * nothing about the parts inside it that are compared themselves. In JSX, which the rules leave
+ * out, only an old ERROR explains a change.
  */
 export function judge(text, isTsx, oldTree, newTree) {
   const want = tscNodes(text, isTsx);
@@ -272,7 +274,8 @@ export function judge(text, isTsx, oldTree, newTree) {
   for (const [key, what] of after.wrong) if (!before.wrong.has(key) && !inAnOldError(range(key))) worse.push({what: `wrong ${what}`, at: range(key)});
   if (worse.length) return {verdict: 'worse', reasons: worse};
 
-  const gone = before.errors.filter((e) => !after.errors.some((n) => n.startIndex <= e.endIndex && n.endIndex >= e.startIndex));
+  const touches = (n, errors) => errors.some((e) => n.startIndex <= e.endIndex && n.endIndex >= e.startIndex);
+  const within = (n, errors) => errors.some((e) => n.startIndex >= e.startIndex && n.endIndex <= e.endIndex);
   const memo = new Map();
   // whether the smallest compared node around `n` is one that newly matches tsc
   const newlyMatches = (n, tree) => {
@@ -280,15 +283,16 @@ export function judge(text, isTsx, oldTree, newTree) {
     for (; p; p = p.parent) {
       const ends = [`:${p.startIndex}:${p.endIndex}`, `:${p.startIndex}:${contentEnd(p, memo)}`];
       const keys = [`span${ends[1]}`, ...CATEGORIES.map((c) => c + ends[0])];
+      if (keys.some((key) => after.wrong.has(key))) return false;
       const matches = keys.filter((key) => after.matched.has(key));
-      if (matches.some((key) => !before.matched.has(key))) return true;
-      if (matches.length || keys.some((key) => after.wrong.has(key))) return false;
+      if (matches.length) return matches.some((key) => !before.matched.has(key));
     }
     return false;
   };
   const all = changes(oldTree, newTree);
-  const open = all.filter(({node, tree, at}) => !gone.some((e) => node.startIndex >= e.startIndex && node.endIndex <= e.endIndex) &&
-    (inJsx(node) || !newlyMatches(at, tree)));
+  const explained = ({node, tree, at}) => !touches(node, after.errors) &&
+    (within(node, before.errors) || (!inJsx(node) && newlyMatches(at, tree)));
+  const open = all.filter((change) => !explained(change));
   const gained = [...after.matched].filter((key) => !before.matched.has(key));
   const wrongGone = [...before.wrong.keys()].filter((key) => !after.wrong.has(key)).length;
   const wrongNew = [...after.wrong.keys()].filter((key) => !before.wrong.has(key)).length;
@@ -387,21 +391,22 @@ function collect(paths) {
   return {files, unreadable, duplicates};
 }
 
-class DifferError extends Error {}
 function runDiffer(differ, mode, sos, dialect, timeout, last, input) {
   const r = spawnSync(differ, [mode, ...sos, DIALECTS[dialect][1], String(timeout), String(last)], {input, maxBuffer: 1 << 30});
   if (r.error) throw r.error;
-  if (r.status !== 0) throw new DifferError(`tree-diff ${mode} failed (${r.signal ?? r.status}): ${r.stderr.toString().trim()}`);
+  if (r.status !== 0) throw new Error(`tree-diff ${mode} failed (${r.signal ?? r.status}): ${r.stderr.toString().trim()}`);
   return r.stdout.toString();
 }
 
 function judgeFile(file, dialect, differ, sos, args, accepted) {
-  const bytes = fs.readFileSync(file);
-  const text = bytes.toString('utf8');
-  const sha = {file: sha256(bytes)};
+  let text = '';
+  const sha = {};
   const unjudged = (what) => ({verdict: 'unjudged', reasons: [{what, at: [0, 0]}]});
   let result;
   try {
+    const bytes = fs.readFileSync(file);
+    text = bytes.toString('utf8');
+    sha.file = sha256(bytes);
     // both parses finished in time once; a busy machine may need longer now
     const dumps = runDiffer(differ, 'dump', sos, dialect, args.timeout * 4, file).split('\n--\n');
     [sha.old, sha.new] = dumps.map((d) => sha256(dialect, '\n', d.trim()));
@@ -411,9 +416,9 @@ function judgeFile(file, dialect, differ, sos, args, accepted) {
       result = judge(text, dialect === 'tsx', readTree(dumps[0], offset), readTree(dumps[1], offset));
     }
   } catch (e) {
-    if (e instanceof RangeError) result = unjudged('nested too deeply to judge');
-    else if (e instanceof DifferError) result = unjudged(`the trees could not be printed: ${e.message}`);
-    else throw e;
+    // whatever goes wrong with one file, the others still count
+    const deep = e instanceof RangeError && /call stack/.test(e.message);
+    result = unjudged(deep ? 'nested too deeply to judge' : `could not be judged: ${e.message}`);
   }
   const lineStarts = [0];
   for (let i = text.indexOf('\n'); i >= 0; i = text.indexOf('\n', i + 1)) lineStarts.push(i + 1);
@@ -455,7 +460,7 @@ async function main() {
       if (before === 'unread') unreadable.push({file, why: 'could not be read'});
       else if (before !== 'ok' && after !== 'ok') plain('broken', `both builds failed: ${before} and ${after}`);
       else if (after !== 'ok') plain('worse', `${after} in the new build only`);
-      else if (before !== 'ok') plain('better', `${before} in the old build only`);
+      else if (before !== 'ok') plain('unjudged', `${before} in the old build only, so there is no old tree to compare with`);
       else results.push(judgeFile(file, dialect, differ, sos, args, accepted));
     }
   }
