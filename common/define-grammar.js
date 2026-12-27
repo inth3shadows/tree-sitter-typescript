@@ -1777,11 +1777,15 @@ module.exports = function defineGrammar(dialect) {
       ),
 
       function_type: $ => prec.left(seq(
-        field('type_parameters', optional($.type_parameters)),
-        field('parameters', choice(
-          $.formal_parameters,
-          alias($._keyword_first_parameters, $.formal_parameters),
-        )),
+        choice(
+          seq(
+            field('type_parameters', optional($.type_parameters)),
+            field('parameters', $.formal_parameters),
+          ),
+          // Not after type parameters: `<T>(unknown) => T` already parses, and taking the keyword
+          // there breaks the generic arrow in `a < (<T,>(unknown) => x)(1)`.
+          field('parameters', alias($._keyword_first_parameters, $.formal_parameters)),
+        ),
         '=>',
         field('return_type', choice($.type, $.asserts, $.type_predicate)),
       )),
@@ -1789,7 +1793,8 @@ module.exports = function defineGrammar(dialect) {
       // `(unknown) => T`, `(never?: T) => U`: a first parameter named by a predefined type that
       // is not a name elsewhere (#146). For function types only, where these words already lex
       // as keywords after `(`; in an expression `(unknown)` must stay an identifier.
-      // The penalty keeps the comparison in `f(i < n, (unknown) => x >> 1)`.
+      // The penalty keeps the comparison in `f(i < n, (unknown) => x >> 1)`. Outside call arguments
+      // `a < b, (unknown) => x >> 1` is still read as type arguments, as it is for an ordinary name.
       _keyword_first_parameters: $ => prec.dynamic(-1, seq(
         '(',
         choice(

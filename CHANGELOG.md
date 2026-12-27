@@ -63,9 +63,11 @@ because editor queries match on node names.
   tree with no ERROR, as it already was for a key that is not a keyword: `f(i < n, { [set in F<T> as
   (k)]: 1 })`.
 - A function type's first parameter can be named `unknown` or `never` (#146): `(unknown) => void`,
-  `(never?: T, x: U) => V`. It was an ERROR. The parse tables grow by 26 states each. Known limit:
-  `undefined`, `infer` and `keyof` are still an ERROR there, and in an arrow function's return type
-  `(p): (unknown) => K => x` still reads `(unknown)` as the return type, as before.
+  `(never?: T, x: U) => V`. It was an ERROR. The parse tables grow by 24 states each. Known limits:
+  `undefined`, `infer` and `keyof` are still an ERROR there; in an arrow function's return type
+  `(p): (unknown) => K => x` still reads `(unknown)` as the return type; and
+  `a < b, (unknown) => x >> 1`, outside call arguments, is now read as type arguments, as it
+  already was for `(k) => x >> 1`.
 
 ### Node types
 - tsx: the `name` of `jsx_opening_element`, `jsx_closing_element` and `jsx_self_closing_element`

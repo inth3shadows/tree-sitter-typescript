@@ -6296,6 +6296,7 @@ type A = (unknown)[];
 (unknown);
 (unknown) => x;
 f(i < n, (unknown) => x >> 1);
+f(a < (<T,>(unknown) => x)(1));
 
 ---
 
@@ -6327,4 +6328,22 @@ f(i < n, (unknown) => x >> 1);
               (identifier)))
           (binary_expression
             (identifier)
-            (number)))))))
+            (number))))))
+  (expression_statement
+    (call_expression
+      (identifier)
+      (arguments
+        (binary_expression
+          (identifier)
+          (call_expression
+            (parenthesized_expression
+              (arrow_function
+                (type_parameters
+                  (type_parameter
+                    (type_identifier)))
+                (formal_parameters
+                  (required_parameter
+                    (identifier)))
+                (identifier)))
+            (arguments
+              (number))))))))
