@@ -595,6 +595,11 @@ async function main() {
   if (args.json) fs.writeFileSync(args.json, JSON.stringify(report, null, 1) + '\n');
 }
 
-main().catch((e) => {
-  console.error(`tree-accuracy: ${e.message}`); process.exit(2);
-});
+// tree-compare.mjs judges two builds by the same node rules
+export {EXTS, listFiles, tscNodes, tscSpans, tsNodes, tsSpans, contentEnd};
+
+if (process.argv[1] && fs.realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  main().catch((e) => {
+    console.error(`tree-accuracy: ${e.message}`); process.exit(2);
+  });
+}

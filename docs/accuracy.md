@@ -4,6 +4,7 @@ The [tsc differential](differential.md) asks whether a file has a parse error. I
 wrong tree that has no ERROR in it, such as `a + b!` read as `(a + b)!`, and most of this fork's
 recent fixes were wrong trees of that kind. `scripts/tree-accuracy.mjs` measures them: it compares
 the nodes this grammar builds with the nodes the TypeScript parser builds for the same file.
+To see which files a grammar change makes better or worse, see [comparing two versions](compare.md).
 
 ## Method
 
