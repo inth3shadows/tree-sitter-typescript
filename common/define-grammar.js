@@ -1793,8 +1793,9 @@ module.exports = function defineGrammar(dialect) {
       // `(unknown) => T`, `(never?: T) => U`: a first parameter named by a predefined type that
       // is not a name elsewhere (#146). For function types only, where these words already lex
       // as keywords after `(`; in an expression `(unknown)` must stay an identifier.
-      // The penalty keeps the comparison in `f(i < n, (unknown) => x >> 1)`. Outside call arguments
-      // `a < b, (unknown) => x >> 1` is still read as type arguments, as it is for an ordinary name.
+      // The penalty keeps the comparison in `f(i < n, (unknown) => x >> 1)`. Outside call
+      // arguments and array elements, `a < b, (unknown) => x >> 1` is still read as type arguments,
+      // as it is for an ordinary name.
       _keyword_first_parameters: $ => prec.dynamic(-1, seq(
         '(',
         choice(
