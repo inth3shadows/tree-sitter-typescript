@@ -6034,3 +6034,208 @@ w = <module />;
       (identifier)
       (jsx_self_closing_element
         (identifier)))))
+
+==================================
+Mapped type key named by a keyword
+==================================
+
+type A = { [namespace in keyof T]: T[namespace] };
+type B = { -readonly [module in K]-?: 1; };
+type C = { [readonly in K as F]: 1 };
+let v: { [set in K]?: 1 } | X;
+
+---
+
+(program
+  (type_alias_declaration
+    (type_identifier)
+    (object_type
+      (index_signature
+        (mapped_type_clause
+          (type_identifier)
+          (index_type_query
+            (type_identifier)))
+        (type_annotation
+          (lookup_type
+            (type_identifier)
+            (type_identifier))))))
+  (type_alias_declaration
+    (type_identifier)
+    (object_type
+      (index_signature
+        (mapped_type_clause
+          (type_identifier)
+          (type_identifier))
+        (omitting_type_annotation
+          (literal_type
+            (number))))))
+  (type_alias_declaration
+    (type_identifier)
+    (object_type
+      (index_signature
+        (mapped_type_clause
+          (type_identifier)
+          (type_identifier)
+          (type_identifier))
+        (type_annotation
+          (literal_type
+            (number))))))
+  (lexical_declaration
+    (variable_declarator
+      (identifier)
+      (type_annotation
+        (union_type
+          (object_type
+            (index_signature
+              (mapped_type_clause
+                (type_identifier)
+                (type_identifier))
+              (opting_type_annotation
+                (literal_type
+                  (number)))))
+          (type_identifier))))))
+
+==================================
+A keyword before `in` in a member's name is an expression outside a mapped type
+==================================
+
+class C { [namespace in K] = 1 }
+interface I { [namespace in K]: 1; [module in k](): void }
+type A = { a: 1; [set in k]: 2 };
+type F = ({ [set in k]: z }: X) => 1;
+x = { [namespace in k]: 1 };
+a < { [set in k]() {} }.x;
+f(i < n, { [set in k]: 1 }, x >> y);
+
+---
+
+(program
+  (class_declaration
+    (type_identifier)
+    (class_body
+      (public_field_definition
+        (computed_property_name
+          (binary_expression
+            (identifier)
+            (identifier)))
+        (number))))
+  (interface_declaration
+    (type_identifier)
+    (interface_body
+      (property_signature
+        (computed_property_name
+          (binary_expression
+            (identifier)
+            (identifier)))
+        (type_annotation
+          (literal_type
+            (number))))
+      (method_signature
+        (computed_property_name
+          (binary_expression
+            (identifier)
+            (identifier)))
+        (formal_parameters)
+        (type_annotation
+          (predefined_type)))))
+  (type_alias_declaration
+    (type_identifier)
+    (object_type
+      (property_signature
+        (property_identifier)
+        (type_annotation
+          (literal_type
+            (number))))
+      (property_signature
+        (computed_property_name
+          (binary_expression
+            (identifier)
+            (identifier)))
+        (type_annotation
+          (literal_type
+            (number))))))
+  (type_alias_declaration
+    (type_identifier)
+    (function_type
+      (formal_parameters
+        (required_parameter
+          (object_pattern
+            (pair_pattern
+              (computed_property_name
+                (binary_expression
+                  (identifier)
+                  (identifier)))
+              (identifier)))
+          (type_annotation
+            (type_identifier))))
+      (literal_type
+        (number))))
+  (expression_statement
+    (assignment_expression
+      (identifier)
+      (object
+        (pair
+          (computed_property_name
+            (binary_expression
+              (identifier)
+              (identifier)))
+          (number)))))
+  (expression_statement
+    (binary_expression
+      (identifier)
+      (member_expression
+        (object
+          (method_definition
+            (computed_property_name
+              (binary_expression
+                (identifier)
+                (identifier)))
+            (formal_parameters)
+            (statement_block)))
+        (property_identifier))))
+  (expression_statement
+    (call_expression
+      (identifier)
+      (arguments
+        (binary_expression
+          (identifier)
+          (identifier))
+        (object
+          (pair
+            (computed_property_name
+              (binary_expression
+                (identifier)
+                (identifier)))
+            (number)))
+        (binary_expression
+          (identifier)
+          (identifier))))))
+
+==================================
+A keyword mapped type key with no type after it is still a computed name
+==================================
+
+type A = { [set in k] };
+f<{ [yield in K]? }>;
+
+---
+
+(program
+  (type_alias_declaration
+    (type_identifier)
+    (object_type
+      (property_signature
+        (computed_property_name
+          (binary_expression
+            (identifier)
+            (identifier))))))
+  (expression_statement
+    (instantiation_expression
+      (identifier)
+      (type_arguments
+        (object_type
+          (property_signature
+            (computed_property_name
+              (binary_expression
+                (yield_expression)
+                (identifier)))))))))
