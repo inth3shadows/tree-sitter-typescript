@@ -1535,15 +1535,6 @@ module.exports = function defineGrammar(dialect) {
         ...mappedTypeTail($),
       ),
 
-      // `{ [namespace in K]: X }` (#146), only as the one member of a type literal: in an
-      // interface, a class, an object literal or a pattern `[namespace in K]` is a computed
-      // name. tsc also parses members after a mapped type, but its checker rejects them.
-      _keyword_mapped_type: $ => prec.dynamic(1, seq(
-        '{',
-        alias($._keyword_mapped_type_signature, $.index_signature),
-        optional(seq(optional($._member_end_marker), optional($._type_member_end_marker), $._semicolon)),
-        '}',
-      )),
       _keyword_mapped_type_signature: $ => seq(
         optional(seq(field('sign', optional(choice('-', '+'))), 'readonly')),
         '[',
@@ -1605,6 +1596,18 @@ module.exports = function defineGrammar(dialect) {
         commaSep1($.type),
         optional(','),
         '>',
+      ),
+
+      // `{ [namespace in K]: X }` (#146), only as the one member of a type literal: in an
+      // interface, a class, an object literal or a pattern `[namespace in K]` is a computed
+      // name. tsc also parses members after a mapped type, but its checker rejects them.
+      // It stands before object_type because an equal parse goes to the earlier rule. A dynamic
+      // precedence would also favour type arguments over `f(i < n, { [set in k]: 1 }, x >> y)`.
+      _keyword_mapped_type: $ => seq(
+        '{',
+        alias($._keyword_mapped_type_signature, $.index_signature),
+        optional(seq(optional($._member_end_marker), optional($._type_member_end_marker), $._semicolon)),
+        '}',
       ),
 
       object_type: $ => seq(
