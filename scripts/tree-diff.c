@@ -25,7 +25,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <sys/mman.h>
-#include <sys/resource.h>
+#include <sys/prctl.h>
 #include <sys/wait.h>
 #include <unistd.h>
 #include <tree_sitter/api.h>
@@ -178,8 +178,8 @@ static pid_t start_worker(int id, long retry, const char *old_failed) {
   pid_t pid = fork();
   if (pid < 0) die("fork", "failed");
   if (pid > 0) return pid;
-  struct rlimit no_core = {0, 0};
-  setrlimit(RLIMIT_CORE, &no_core);
+  // no core dump and no crash handler: a crash is an expected result here
+  prctl(PR_SET_DUMPABLE, 0);
   TSParser *parsers[2] = {new_parser(languages[0]), new_parser(languages[1])};
   if (retry >= 0) compare_file(id, parsers, retry, old_failed);
   long index;
@@ -225,9 +225,8 @@ static int compare(int jobs) {
     int stage = atomic_load(&shared->worker[id].stage);
     long index = atomic_load(&shared->worker[id].index);
     // SIGKILL comes from outside (out of memory), so it says nothing about the parser
-    if (stage == IDLE || !WIFSIGNALED(status) || WTERMSIG(status) == SIGKILL) {
-      die("a worker failed outside the parsers", WIFSIGNALED(status) ? strsignal(WTERMSIG(status)) : "exit");
-    }
+    if (stage == IDLE || !WIFSIGNALED(status)) die("a worker failed outside the parsers", paths[index]);
+    if (WTERMSIG(status) == SIGKILL) die("killed from outside while parsing (out of memory?)", paths[index]);
     const char *failure = WTERMSIG(status) == SIGALRM ? "timeout" : "crash";
     if (stage == IN_OLD) {
       retry[id].index = index;

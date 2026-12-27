@@ -15,7 +15,8 @@ npm run compare -- --old origin/main path/to/typescript/code
 `--old` and `--new` take a commit, or a directory that starts with `.` or `/`. `--new` is this
 checkout by default, so run `npx tree-sitter generate` in `typescript` and `tsx` first. It needs a
 C compiler on Linux. Compiled parsers are kept in `~/.cache/tree-sitter-typescript-compare`. Every
-option is listed at the top of the script.
+option is listed at the top of the script. In a folder, links, `node_modules` and `.git` are skipped,
+and files with the same content are compared once.
 
 ## Verdicts
 
@@ -29,9 +30,12 @@ A file whose tree changed gets one of these:
   Each loss counts by itself, so a fix on one line never hides a loss on another. A file on which
   only the new version crashes, or takes over 30 seconds, is worse too.
 - **accepted**: worse, but listed in `scripts/tree-compare.accepted.json`.
-- **unjudged**: something changed that tsc cannot settle, for example inside JSX or in how a mapped
-  type is named. Read these yourself.
-- **better**: more nodes match tsc or an ERROR is gone, and nothing above applies.
+- **unjudged**: something changed that nothing explains, so read it yourself. A change is explained
+  when it is inside an old ERROR that is gone, or when the smallest node around it that is compared
+  with tsc did not match before and does now. JSX and mapped types are not compared with tsc, and an
+  ERROR that only changed its shape explains nothing.
+- **better**: every change is explained. The output says how many wrong nodes stand where an ERROR
+  was, if any.
 - **broken**: both versions crash or run out of time.
 - **rejected**: tsc does not accept the file, so there is nothing to compare with.
 

@@ -120,6 +120,7 @@ const TSN = new Map(Object.entries({
   type_predicate: 'type_predicate', asserts: 'type_predicate',
   parenthesized_type: 'parenthesized_type',
 }));
+const CATEGORIES = [...new Set(TSC.values())];
 const TSN_SKIP = new Set(['type_query', 'jsx_element', 'jsx_self_closing_element', 'extends_type_clause', 'implements_clause']);
 const COND_PARENTS = new Set(['if_statement', 'while_statement', 'do_statement', 'switch_statement', 'with_statement']);
 
@@ -596,7 +597,7 @@ async function main() {
 }
 
 // tree-compare.mjs judges two builds by the same node rules
-export {EXTS, listFiles, tscNodes, tscSpans, tsNodes, tsSpans, contentEnd};
+export {EXTS, CATEGORIES, tscNodes, tscSpans, tsNodes, tsSpans, contentEnd};
 
 if (process.argv[1] && fs.realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {
   main().catch((e) => {

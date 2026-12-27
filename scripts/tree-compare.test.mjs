@@ -23,25 +23,27 @@ const none = path.join(TMP, 'none.json');
 fs.writeFileSync(none, '{"accepted": []}');
 
 let runs = 0;
-function compare(...args) {
+function compareIn(env, ...args) {
   const json = path.join(TMP, `out-${runs++}.json`);
-  const argv = ['--stack-size=60000', path.join(ROOT, 'scripts/tree-compare.mjs'), '--json', json, ...args];
-  return new Promise((resolve) => execFile(process.execPath, argv, {cwd: ROOT}, (error, stdout, stderr) => {
+  return new Promise((resolve) => execFile('npm', ['run', '-s', 'compare', '--', '--json', json, ...args], {cwd: ROOT, env: {...process.env, ...env}}, (error, stdout, stderr) => {
     const result = fs.existsSync(json) ? JSON.parse(fs.readFileSync(json, 'utf8')) : null;
     const verdicts = Object.fromEntries((result?.changed ?? []).map((c) => [path.basename(c.file), c.verdict]));
     resolve({code: error ? error.code : 0, out: stdout + stderr, result, verdicts});
   }));
 }
+const compare = (...args) => compareIn({}, ...args);
 const file = (name, text) => {
   const f = path.join(TMP, name);
   fs.writeFileSync(f, text);
   return f;
 };
-// GOOD with one edit to a source file
-function broken(name, source, from, to) {
+// a version's sources with one edit
+const SCAN = 'return external_scanner_scan(payload, lexer, valid_symbols);';
+const onTilde = (what) => `if (lexer->lookahead == '~') { ${what} } ${SCAN}`;
+function broken(name, source, from, to, rev = GOOD) {
   const dir = path.join(TMP, name);
   fs.mkdirSync(dir);
-  execFileSync('tar', ['-x', '-C', dir], {input: execFileSync('git', ['archive', GOOD, 'typescript/src', 'tsx/src', 'common'], {cwd: ROOT, maxBuffer: 1 << 30})});
+  execFileSync('tar', ['-x', '-C', dir], {input: execFileSync('git', ['archive', rev, 'typescript/src', 'tsx/src', 'common'], {cwd: ROOT, maxBuffer: 1 << 30})});
   const f = path.join(dir, source);
   const text = fs.readFileSync(f, 'utf8');
   assert.ok(text.includes(from));
@@ -83,10 +85,8 @@ describe('tree-compare', {concurrency: 4}, () => {
   });
 
   test('a crash or an endless loop is worse only when the old build is fine', async () => {
-    const at = 'return external_scanner_scan(payload, lexer, valid_symbols);';
-    const edit = (what) => `if (lexer->lookahead == '~') ${what} ${at}`;
-    const crash = broken('crash', 'typescript/src/scanner.c', at, edit('__builtin_trap();'));
-    const hang = broken('hang', 'typescript/src/scanner.c', at, edit('for (volatile int i = 0;; i++) {}'));
+    const crash = broken('crash', 'typescript/src/scanner.c', SCAN, onTilde('__builtin_trap();'));
+    const hang = broken('hang', 'typescript/src/scanner.c', SCAN, onTilde('for (volatile int i = 0;; i++) {}'));
     const paths = [file('tilde.ts', 'a;~1;\n'), file('plain.ts', 'b;\n'), path.join(CASES, 'unchanged.ts')];
     const run = (a, b) => compare('--old', a, '--new', b, '--timeout', '1', '--jobs', '1', ...paths);
 
@@ -140,5 +140,84 @@ describe('tree-compare', {concurrency: 4}, () => {
     assert.equal(r.result.compared, 1);
     assert.equal(r.result.duplicates, 1);
     assert.ok(r.result.changed[0].reasons.some((x) => x.text === '(unknown) => void' && x.line === 2), r.out);
+  });
+
+  test('a change inside an ERROR that is still there is unjudged', async () => {
+    // valid for tsc's parser, an ERROR in every version of this grammar
+    const wrap = (body) => `for (var a: number in expr) { ${body} }\n`;
+    const lost = await compare('--old', BASE, '--new', '21e095a', file('error-stays.ts', wrap('type M = { [namespace in K]: X };')));
+    assert.equal(lost.code, 3, lost.out);
+    const jsx = await compare('--old', BASE, '--new', '6cd14b4', file('error-stays.tsx', wrap('const e = <this/>;')));
+    assert.equal(jsx.code, 3, jsx.out);
+  });
+
+  test('a change next to a fix, or deep inside one, is unjudged', async () => {
+    const renamed = broken('renamed', 'typescript/src/parser.c', '= "predefined_type",', '= "type_identifier",');
+    const beside = file('beside.ts', 'type A = (unknown) => void;\nfunction g() {}\nfor (var a: number in expr) { let q: string; }\n');
+    const within = file('within.ts', 'type A = (unknown) => { a: string; b: Foo };\n');
+    const r = await compare('--old', BASE, '--new', renamed, beside, within);
+    assert.deepEqual(r.verdicts, {'beside.ts': 'unjudged', 'within.ts': 'unjudged'}, r.out);
+    assert.equal(r.code, 3, r.out);
+    const fine = await compare('--old', BASE, '--new', GOOD, beside, within);
+    assert.deepEqual(fine.verdicts, {'beside.ts': 'better', 'within.ts': 'better'}, fine.out);
+  });
+
+  test('a new name for a node that never matched is unjudged', async () => {
+    const renamed = broken('renamed-wrong', 'typescript/src/parser.c', '= "computed_property_name",', '= "some_name",', '21e095a');
+    const r = await compare('--old', '21e095a', '--new', renamed, file('wrong-twice.ts', 'type M = { [namespace in K]: X };\n'));
+    assert.equal(r.code, 3, r.out);
+  });
+
+  test('one file that cannot be judged does not stop the others', async () => {
+    const loss = path.join(CASES, 'generic-arrow.ts');
+    const deep = file('deep.ts', `x = ${'('.repeat(1e5)}1${')'.repeat(1e5)};\ntype A = (unknown) => void;\n`);
+    const r = await compare('--old', BASE, '--new', BAD, deep, loss);
+    assert.equal(r.code, 1, r.out);
+    assert.deepEqual(r.verdicts, {'deep.ts': 'unjudged', 'generic-arrow.ts': 'worse'});
+
+    // fails only when the trees are printed
+    const whenDumping = 'char s[4096] = {0}; FILE *f = fopen("/proc/self/cmdline", "r"); size_t n = fread(s, 1, 4095, f); fclose(f);' +
+      ' if (memmem(s, n, "dump", 4)) __builtin_trap();';
+    const dir = broken('dump', 'typescript/src/scanner.c', SCAN, onTilde(whenDumping), BAD);
+    const scanner = path.join(dir, 'typescript/src/scanner.c');
+    fs.writeFileSync(scanner, `#define _GNU_SOURCE\n#include <stdio.h>\n#include <string.h>\n${fs.readFileSync(scanner, 'utf8')}`);
+    const again = await compare('--old', BASE, '--new', dir, file('again.ts', 'a;~1;\ntype A = (unknown) => void;\n'), loss);
+    assert.equal(again.code, 1, again.out);
+    assert.deepEqual(again.verdicts, {'again.ts': 'unjudged', 'generic-arrow.ts': 'worse'});
+  });
+
+  test('a file whose parse is killed from outside is named', async () => {
+    const dir = broken('killed', 'typescript/src/scanner.c', SCAN, onTilde('raise(SIGKILL);'));
+    const scanner = path.join(dir, 'typescript/src/scanner.c');
+    fs.writeFileSync(scanner, `#include <signal.h>\n${fs.readFileSync(scanner, 'utf8')}`);
+    const r = await compare('--old', GOOD, '--new', dir, file('killed.ts', 'a;~1;\n'));
+    assert.equal(r.code, 2, r.out);
+    assert.match(r.out, /killed\.ts/);
+  });
+
+  test('one unreadable subfolder does not hide the rest', async () => {
+    if (process.getuid() === 0) return;
+    const dir = path.join(TMP, 'tree');
+    fs.mkdirSync(path.join(dir, 'locked'), {recursive: true});
+    fs.copyFileSync(path.join(CASES, 'generic-arrow.ts'), path.join(dir, 'loss.ts'));
+    fs.chmodSync(path.join(dir, 'locked'), 0);
+    const r = await compare('--old', BASE, '--new', BAD, dir);
+    assert.equal(r.code, 1, r.out);
+    assert.match(r.out, /UNREADABLE .*locked: EACCES/);
+  });
+
+  test('the cache follows every header, and one version can be both sides', async () => {
+    const env = {XDG_CACHE_HOME: path.join(TMP, 'cache')};
+    const same = await compareIn(env, '--old', GOOD, '--new', GOOD, path.join(CASES, 'unchanged.ts'));
+    assert.equal(same.code, 0, same.out);
+    const dir = broken('header', 'typescript/src/scanner.c', SCAN, onTilde('if (EXTRA) __builtin_trap();'));
+    const scanner = path.join(dir, 'typescript/src/scanner.c');
+    fs.writeFileSync(scanner, `#include "../../common/extra.h"\n${fs.readFileSync(scanner, 'utf8')}`);
+    const tilde = file('header.ts', 'a;~1;\n');
+    for (const [extra, code] of [[0, 0], [1, 1]]) {
+      fs.writeFileSync(path.join(dir, 'common/extra.h'), `#define EXTRA ${extra}\n`);
+      const r = await compareIn(env, '--old', GOOD, '--new', dir, tilde);
+      assert.equal(r.code, code, r.out);
+    }
   });
 });

@@ -30,7 +30,7 @@ import os from 'node:os';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {promisify} from 'node:util';
-import {EXTS, contentEnd, listFiles, tscNodes, tscSpans, tsNodes, tsSpans} from './tree-accuracy.mjs';
+import {CATEGORIES, EXTS, contentEnd, tscNodes, tscSpans, tsNodes, tsSpans} from './tree-accuracy.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const CACHE = path.join(process.env.XDG_CACHE_HOME || path.join(os.homedir(), '.cache'), 'tree-sitter-typescript-compare');
@@ -45,14 +45,19 @@ const sha256 = (...parts) => {
 // --- builds -------------------------------------------------------------------------------
 
 // Compile into the cache under a name made from the inputs, so a finished file is always right.
-async function compile(name, inputs, args) {
+const compiling = new Map();
+function compile(name, inputs, args) {
   const out = path.join(CACHE, `${name}-${sha256(...inputs, args.join(' ')).slice(0, 20)}`);
-  if (!fs.existsSync(out)) {
-    const tmp = `${out}.${process.pid}`;
-    await promisify(execFile)('cc', [...args, '-o', tmp, '-ldl'], {maxBuffer: 1 << 28});
-    fs.renameSync(tmp, out);
+  if (!compiling.has(out)) {
+    compiling.set(out, (async () => {
+      if (fs.existsSync(out)) return out;
+      const tmp = `${out}.${process.pid}`;
+      await promisify(execFile)('cc', [...args, '-o', tmp, '-ldl'], {maxBuffer: 1 << 28});
+      fs.renameSync(tmp, out);
+      return out;
+    })());
   }
-  return out;
+  return compiling.get(out);
 }
 
 function buildDiffer() {
@@ -95,10 +100,13 @@ function sourceDir(rev) {
 
 function buildGrammar({dir}, dialect) {
   const src = path.join(dir, DIALECTS[dialect][0], 'src');
-  const files = [path.join(src, 'parser.c'), path.join(src, 'scanner.c')];
-  const headers = [path.join(dir, 'common/scanner.h'),
-    ...fs.readdirSync(path.join(src, 'tree_sitter')).sort().map((f) => path.join(src, 'tree_sitter', f))];
-  return compile(`${dialect}.so`, [...files, ...headers].map((f) => fs.readFileSync(f)), ['-O2', '-w', '-shared', '-fPIC', `-I${src}`, ...files]);
+  const inputs = [];
+  for (const d of [src, path.join(dir, 'common')]) {
+    for (const f of fs.readdirSync(d, {recursive: true}).sort()) {
+      if (/\.[ch]$/.test(f)) inputs.push(f, '\0', fs.readFileSync(path.join(d, f)));
+    }
+  }
+  return compile(`${dialect}.so`, inputs, ['-O2', '-w', '-shared', '-fPIC', `-I${src}`, path.join(src, 'parser.c'), path.join(src, 'scanner.c')]);
 }
 
 // --- trees --------------------------------------------------------------------------------
@@ -172,32 +180,59 @@ function offsets(bytes, text) {
 // --- the judgement ------------------------------------------------------------------------
 
 const JSX = new Set(['jsx_element', 'jsx_self_closing_element']);
-const inside = (n, [start, end]) => n.startIndex >= start && n.endIndex <= end;
 const range = (key) => key.split(':').slice(-2).map(Number);
 
-// What tsc has and what it does not, for one tree. Keys end in `:start:end`.
+// What tsc has and what it does not, for one tree. Keys end in `:start:end`. A wrong span has no
+// kind in its key: a new name for a node that never matched is not a new wrong node.
 function measure(tree, text, want, wantSpans) {
   const matched = new Set();
   const wrong = new Map();
-  for (const key of tsNodes(tree).out) want.has(key) ? matched.add(key) : wrong.set(key, range(key));
-  for (const [key, type] of tsSpans(tree, text)) wantSpans.has(key) ? matched.add(`span:${key}`) : wrong.set(`span ${type}:${key}`, range(key));
+  for (const key of tsNodes(tree).out) want.has(key) ? matched.add(key) : wrong.set(key, key.split(':')[0]);
+  for (const [key, type] of tsSpans(tree, text)) wantSpans.has(key) ? matched.add(`span:${key}`) : wrong.set(`span:${key}`, `span ${type}`);
   const errors = tree.nodes.filter((n) => n.type === 'ERROR' || n.isMissing);
   return {matched, wrong, errors};
 }
 
-// The nodes one tree has and the other does not, each identified by itself and its parent.
-function changedNodes(oldTree, newTree) {
-  const key = (n) => [n.type, n.isNamed, n.isMissing, n.startIndex, n.endIndex, n.field, n.parent?.type].join('\0');
-  const only = (a, b) => {
-    const count = new Map();
-    for (const n of b.nodes) count.set(key(n), (count.get(key(n)) ?? 0) + 1);
-    return a.nodes.filter((n) => {
-      const left = count.get(key(n)) ?? 0;
-      if (left) count.set(key(n), left - 1);
-      return !left;
-    });
-  };
-  return [...only(oldTree, newTree), ...only(newTree, oldTree)];
+const selfKey = (n) => `${n.type}\0${n.isNamed}\0${n.isMissing}\0${n.startIndex}\0${n.endIndex}`;
+const placeKey = (n) => `${selfKey(n)}\0${n.field}\0${n.parent?.type}`;
+function only(a, b, key) {
+  const count = new Map();
+  for (const n of b.nodes) count.set(key(n), (count.get(key(n)) ?? 0) + 1);
+  return a.nodes.filter((n) => {
+    const left = count.get(key(n)) ?? 0;
+    if (left) count.set(key(n), left - 1);
+    return !left;
+  });
+}
+
+// What differs, as {node, tree, at}: a node only one tree has, or a node of the new tree that had
+// another parent or field in the old one. `at` is the node that has to explain the change: the
+// node itself, or its new parent.
+function changes(oldTree, newTree) {
+  const added = new Set(only(newTree, oldTree, selfKey));
+  const moved = only(newTree, oldTree, placeKey).filter((n) => !added.has(n));
+  return [
+    ...only(oldTree, newTree, selfKey).map((node) => ({node, tree: oldTree, at: node})),
+    ...[...added].map((node) => ({node, tree: newTree, at: node})),
+    ...moved.map((node) => ({node, tree: newTree, at: node.parent ?? node})),
+  ];
+}
+
+// The smallest node of `tree` around [start, end]
+function smallestAround(tree, start, end) {
+  let n = tree.rootNode;
+  for (;;) {
+    let lo = 0;
+    let hi = n.children.length;
+    while (lo < hi) {
+      const mid = (lo + hi) >> 1;
+      if (n.children[mid].endIndex < end) lo = mid + 1;
+      else hi = mid;
+    }
+    const c = n.children[lo];
+    if (!c || c.startIndex > start) return n;
+    n = c;
+  }
 }
 
 function inJsx(n) {
@@ -208,11 +243,16 @@ function inJsx(n) {
 /**
  * Judge one file's two trees.
  *   rejected  tsc does not accept the file, so there is nothing to compare with
- *   worse     an ERROR or MISSING where there was none, a node that matched tsc and no longer
- *             does, or a wrong node that is new and not inside an old ERROR
- *   unjudged  a change that neither an old ERROR nor a newly matching node covers, or one in JSX
- *   better    everything else
+ *   worse     an ERROR or MISSING outside the old ERRORs, a node that matched tsc and no longer
+ *             does, or a new wrong node outside the old ERRORs
+ *   unjudged  a change that nothing explains
+ *   better    every change is explained
  * Every loss counts by itself: a fix elsewhere in the file never cancels it.
+ *
+ * Two things explain a change: it is inside an old ERROR that is gone, with no ERROR in its place,
+ * or the smallest node around it that is compared with tsc did not match before and does now.
+ * A larger node that newly matches explains nothing about the parts inside it that are compared
+ * themselves. In JSX, which the rules leave out, only a gone ERROR explains a change.
  */
 export function judge(text, isTsx, oldTree, newTree) {
   const want = tscNodes(text, isTsx);
@@ -220,37 +260,42 @@ export function judge(text, isTsx, oldTree, newTree) {
   const wantSpans = tscSpans(want.sf);
   const before = measure(oldTree, text, want, wantSpans);
   const after = measure(newTree, text, want, wantSpans);
-  const oldErrors = before.errors.filter((n) => !n.isMissing).map((n) => [n.startIndex, n.endIndex]);
-  const excused = (r) => oldErrors.some(([start, end]) => r[0] >= start && r[1] <= end);
+  const inAnOldError = ([start, end]) => before.errors.some((e) => !e.isMissing && start >= e.startIndex && end <= e.endIndex);
 
   const worse = [];
-  const errorKey = (n) => `${n.type}:${n.isMissing}:${n.startIndex}:${n.endIndex}`;
-  const hadError = new Set(before.errors.map(errorKey));
+  const hadError = new Set(before.errors.map(selfKey));
   for (const n of after.errors) {
     const at = [n.startIndex, n.endIndex];
-    if (!hadError.has(errorKey(n)) && !excused(at)) worse.push({what: n.isMissing ? `new MISSING ${n.type}` : 'new ERROR', at});
+    if (!hadError.has(selfKey(n)) && !inAnOldError(at)) worse.push({what: n.isMissing ? `new MISSING ${n.type}` : 'new ERROR', at});
   }
   for (const key of before.matched) if (!after.matched.has(key)) worse.push({what: `lost ${key.split(':')[0]}`, at: range(key)});
-  for (const [key, at] of after.wrong) if (!before.wrong.has(key) && !excused(at)) worse.push({what: `wrong ${key.split(':')[0]}`, at});
+  for (const [key, what] of after.wrong) if (!before.wrong.has(key) && !inAnOldError(range(key))) worse.push({what: `wrong ${what}`, at: range(key)});
   if (worse.length) return {verdict: 'worse', reasons: worse};
 
-  const gainedKeys = new Set([...after.matched].filter((key) => !before.matched.has(key)));
+  const gone = before.errors.filter((e) => !after.errors.some((n) => n.startIndex <= e.endIndex && n.endIndex >= e.startIndex));
   const memo = new Map();
-  const gained = [...gainedKeys].map(range);
-  // a span stops before a trailing `;` or comment: take in the whole node
-  for (const n of newTree.nodes) {
-    if (gainedKeys.has(`span:${n.startIndex}:${contentEnd(n, memo)}`)) gained.push([n.startIndex, n.endIndex]);
-  }
-  const changed = changedNodes(oldTree, newTree);
-  const open = changed.filter((n) => n.type !== 'ERROR' && !n.isMissing && !oldErrors.some((r) => inside(n, r)) &&
-    (inJsx(n) || !gained.some((r) => inside(n, r))));
-  if (!changed.length) return {verdict: 'unjudged', reasons: [{what: 'the same nodes, nested differently', at: [0, 0]}]};
-  if (open.length) {
-    const wrongGone = [...before.wrong.keys()].filter((key) => !after.wrong.has(key)).length;
-    const note = `${gainedKeys.size} more nodes match tsc, ${wrongGone} fewer wrong, none lost`;
-    return {verdict: 'unjudged', note, reasons: open.map((n) => ({what: n.type, at: [n.startIndex, n.endIndex]}))};
-  }
-  return {verdict: 'better', reasons: [...gainedKeys].map((key) => ({what: `matches ${key.split(':')[0]}`, at: range(key)}))};
+  // whether the smallest compared node around `n` is one that newly matches tsc
+  const newlyMatches = (n, tree) => {
+    let p = tree === newTree ? n : smallestAround(newTree, n.startIndex, n.endIndex);
+    for (; p; p = p.parent) {
+      const ends = [`:${p.startIndex}:${p.endIndex}`, `:${p.startIndex}:${contentEnd(p, memo)}`];
+      const keys = [`span${ends[1]}`, ...CATEGORIES.map((c) => c + ends[0])];
+      const matches = keys.filter((key) => after.matched.has(key));
+      if (matches.some((key) => !before.matched.has(key))) return true;
+      if (matches.length || keys.some((key) => after.wrong.has(key))) return false;
+    }
+    return false;
+  };
+  const all = changes(oldTree, newTree);
+  const open = all.filter(({node, tree, at}) => !gone.some((e) => node.startIndex >= e.startIndex && node.endIndex <= e.endIndex) &&
+    (inJsx(node) || !newlyMatches(at, tree)));
+  const gained = [...after.matched].filter((key) => !before.matched.has(key));
+  const wrongGone = [...before.wrong.keys()].filter((key) => !after.wrong.has(key)).length;
+  const wrongNew = [...after.wrong.keys()].filter((key) => !before.wrong.has(key)).length;
+  const note = `${gained.length} more nodes match tsc, ${wrongGone} wrong ones gone, ${wrongNew} new wrong ones where an ERROR was`;
+  if (!all.length) return {verdict: 'unjudged', note, reasons: [{what: 'the same nodes in another order', at: [0, 0]}]};
+  if (open.length) return {verdict: 'unjudged', note, reasons: open.map(({node}) => ({what: node.type, at: [node.startIndex, node.endIndex]}))};
+  return {verdict: 'better', note, reasons: gained.map((key) => ({what: `matches ${key.split(':')[0]}`, at: range(key)}))};
 }
 
 // --- the accepted list --------------------------------------------------------------------
@@ -294,13 +339,30 @@ function parseArgs(argv) {
   return a;
 }
 
+// The TypeScript files under `dir`. Links, node_modules and .git are skipped.
+function walk(dir, found, unreadable) {
+  let entries;
+  try {
+    entries = fs.readdirSync(dir, {withFileTypes: true});
+  } catch (e) {
+    unreadable.push({file: dir, why: e.code ?? e.message});
+    return;
+  }
+  for (const e of entries) {
+    const p = path.join(dir, e.name);
+    if (e.isDirectory()) {
+      if (e.name !== 'node_modules' && e.name !== '.git') walk(p, found, unreadable);
+    } else if (e.isFile() && EXTS.has(path.extname(p))) found.add(p);
+  }
+}
+
 // Every named file and every file in a named folder, once per content and dialect.
 function collect(paths) {
   const found = new Set();
   const unreadable = [];
   for (const p of paths) {
     try {
-      if (fs.statSync(p).isDirectory()) for (const f of listFiles(p, '')) found.add(path.join(p, f));
+      if (fs.statSync(p).isDirectory()) walk(p, found, unreadable);
       else if (EXTS.has(path.extname(p))) found.add(p);
       else unreadable.push({file: p, why: 'not a .ts, .tsx, .mts or .cts file'});
     } catch (e) {
@@ -310,7 +372,7 @@ function collect(paths) {
   const files = {ts: [], tsx: []};
   const seen = new Set();
   let duplicates = 0;
-  for (const f of found) {
+  for (const f of [...found].sort()) {
     const dialect = f.endsWith('.tsx') ? 'tsx' : 'ts';
     let id;
     try {
@@ -325,31 +387,45 @@ function collect(paths) {
   return {files, unreadable, duplicates};
 }
 
+class DifferError extends Error {}
 function runDiffer(differ, mode, sos, dialect, timeout, last, input) {
   const r = spawnSync(differ, [mode, ...sos, DIALECTS[dialect][1], String(timeout), String(last)], {input, maxBuffer: 1 << 30});
   if (r.error) throw r.error;
-  if (r.status !== 0) throw new Error(`tree-diff ${mode} failed${mode === 'dump' ? ` on ${last}` : ''} (${r.signal ?? r.status}): ${r.stderr.toString().trim()}`);
+  if (r.status !== 0) throw new DifferError(`tree-diff ${mode} failed (${r.signal ?? r.status}): ${r.stderr.toString().trim()}`);
   return r.stdout.toString();
 }
 
 function judgeFile(file, dialect, differ, sos, args, accepted) {
   const bytes = fs.readFileSync(file);
   const text = bytes.toString('utf8');
-  const dumps = runDiffer(differ, 'dump', sos, dialect, args.timeout, file).split('\n--\n');
-  const sha = {file: sha256(bytes), old: sha256(dialect, '\n', dumps[0].trim()), new: sha256(dialect, '\n', dumps[1].trim())};
+  const sha = {file: sha256(bytes)};
+  const unjudged = (what) => ({verdict: 'unjudged', reasons: [{what, at: [0, 0]}]});
   let result;
-  if (!Buffer.from(text, 'utf8').equals(bytes)) result = {verdict: 'unjudged', reasons: [{what: 'the file is not UTF-8', at: [0, 0]}]};
-  else {
-    const offset = offsets(bytes, text);
-    try {
+  try {
+    // both parses finished in time once; a busy machine may need longer now
+    const dumps = runDiffer(differ, 'dump', sos, dialect, args.timeout * 4, file).split('\n--\n');
+    [sha.old, sha.new] = dumps.map((d) => sha256(dialect, '\n', d.trim()));
+    if (!Buffer.from(text, 'utf8').equals(bytes)) result = unjudged('the file is not UTF-8');
+    else {
+      const offset = offsets(bytes, text);
       result = judge(text, dialect === 'tsx', readTree(dumps[0], offset), readTree(dumps[1], offset));
-    } catch (e) {
-      if (!(e instanceof RangeError)) throw e;
-      result = {verdict: 'unjudged', reasons: [{what: 'nested too deeply to judge', at: [0, 0]}]};
     }
+  } catch (e) {
+    if (e instanceof RangeError) result = unjudged('nested too deeply to judge');
+    else if (e instanceof DifferError) result = unjudged(`the trees could not be printed: ${e.message}`);
+    else throw e;
   }
+  const lineStarts = [0];
+  for (let i = text.indexOf('\n'); i >= 0; i = text.indexOf('\n', i + 1)) lineStarts.push(i + 1);
   for (const r of result.reasons) {
-    r.line = text.slice(0, r.at[0]).split('\n').length;
+    let lo = 0;
+    let hi = lineStarts.length;
+    while (hi - lo > 1) {
+      const mid = (lo + hi) >> 1;
+      if (lineStarts[mid] <= r.at[0]) lo = mid;
+      else hi = mid;
+    }
+    r.line = lo + 1;
     r.text = text.slice(r.at[0], Math.min(r.at[1], r.at[0] + 80));
   }
   const entry = result.verdict === 'worse' && accepted.get(`${sha.file}:${sha.old}:${sha.new}`);
@@ -397,7 +473,7 @@ function report(args, builds, total, results, unreadable, duplicates) {
     for (const r of of(verdict)) {
       console.log(`${verdict.toUpperCase()} ${show(r.file)}`);
       if (r.entry) console.log(`  accepted in ${r.entry.pr}: ${r.entry.reason}`);
-      if (r.note) console.log(`  ${r.note}; still to read:`);
+      if (r.note) console.log(`  ${r.note}`);
       for (const x of r.reasons.slice(0, args.show)) {
         console.log(`  line ${x.line}: ${x.what} ${x.text ? JSON.stringify(x.text) : ''}`.trimEnd());
       }
