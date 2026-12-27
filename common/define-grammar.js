@@ -34,6 +34,13 @@ const REST_LABEL_KEYWORDS = ['never', 'unknown', 'keyof', 'infer', 'typeof'];
 // (`interface I extends object {}`, `import('m').string`).
 const TYPE_KEYWORD_NAMES = ['any', 'number', 'boolean', 'string', 'symbol', 'object', 'unknown', 'never'];
 
+// Keywords a mapped type's key may be named (`[namespace in K]`, #146), besides `type`. Left
+// out: await and yield, which also start an expression, so the computed name would be lost.
+const MAPPED_KEY_KEYWORDS = [
+  ...PAREN_KEYWORD_NAMES.filter((k) => !['type', 'await', 'yield'].includes(k)),
+  'abstract', 'readonly',
+];
+
 module.exports = function defineGrammar(dialect) {
   return grammar(JavaScript, {
     name: dialect,
@@ -163,6 +170,9 @@ module.exports = function defineGrammar(dialect) {
     ]),
 
     conflicts: ($, previous) => previous.concat([
+      // `{ [set in`: a mapped type's key or a computed name (`{ [set in k](): void }`),
+      // decided by the rest of the braces (#146).
+      [$.primary_expression, $._keyword_mapped_type_clause],
       // Class members share one modifier list (_class_member_modifiers), so after
       // `static readonly` the member kind is decided by what follows the name.
       [$.public_field_definition, $._class_method_signature, $.abstract_method_signature, $._class_method_definition, $._class_index_signature],
@@ -1354,6 +1364,7 @@ module.exports = function defineGrammar(dialect) {
         $.nested_type_identifier,
         $.generic_type,
         $.object_type,
+        alias($._keyword_mapped_type, $.object_type),
         $.array_type,
         $.tuple_type,
         $.flow_maybe_type,
@@ -1521,9 +1532,33 @@ module.exports = function defineGrammar(dialect) {
       mapped_type_clause: $ => seq(
         // tsc takes the keyword `type` as the key name (`[type in keyof T]`).
         field('name', choice($._type_identifier, alias('type', $.type_identifier))),
-        'in',
-        field('type', $.type),
-        optional(seq('as', field('alias', $.type))),
+        ...mappedTypeTail($),
+      ),
+
+      // `{ [namespace in K]: X }` (#146), only as the one member of a type literal: in an
+      // interface, a class, an object literal or a pattern `[namespace in K]` is a computed
+      // name. tsc also parses members after a mapped type, but its checker rejects them.
+      _keyword_mapped_type: $ => prec.dynamic(1, seq(
+        '{',
+        alias($._keyword_mapped_type_signature, $.index_signature),
+        optional(seq(optional($._member_end_marker), optional($._type_member_end_marker), $._semicolon)),
+        '}',
+      )),
+      _keyword_mapped_type_signature: $ => seq(
+        optional(seq(field('sign', optional(choice('-', '+'))), 'readonly')),
+        '[',
+        alias($._keyword_mapped_type_clause, $.mapped_type_clause),
+        ']',
+        field('type', choice(
+          $.type_annotation,
+          $.omitting_type_annotation,
+          $.adding_type_annotation,
+          $.opting_type_annotation,
+        )),
+      ),
+      _keyword_mapped_type_clause: $ => seq(
+        field('name', choice(...MAPPED_KEY_KEYWORDS.map((k) => alias(k, $.type_identifier)))),
+        ...mappedTypeTail($),
       ),
 
       literal_type: $ => choice(
@@ -1824,6 +1859,16 @@ function specifier($, previous, aliasName) {
     seq(field('name', typeofName), optional(aliasTail)),
     seq('typeof', field('name', asName), optional(aliasTail)),
   );
+}
+
+/**
+ * What follows the key name in a mapped type: `in T`, `in T as U`.
+ *
+ * @param {GrammarSymbols<string>} $
+ * @returns {RuleOrLiteral[]}
+ */
+function mappedTypeTail($) {
+  return ['in', field('type', $.type), optional(seq('as', field('alias', $.type)))];
 }
 
 /**

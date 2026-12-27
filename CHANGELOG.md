@@ -52,6 +52,16 @@ because editor queries match on node names.
   its own, so `"a<NUL>b"` has three fragments side by side; a template string still has one. The
   parse tables do not grow. Still an ERROR: a NUL in a regex, a comment, a quoted JSX attribute
   or JSX text, and one right after a backslash.
+- A mapped type's key can be named by a keyword (#146): `{ [namespace in keyof T]: X }`, `[module in
+  K]`, `[set in K]`, `[readonly in K]` and 11 more. It was read as a computed property name, a wrong
+  tree with no ERROR, or an ERROR when `keyof` followed. It must be the only member of a type
+  literal: in an interface, a class, an object literal or a pattern, `[namespace in K]` is still a
+  computed name, as in tsc. The parse tables grow by 281 states each.
+  Known limits: `await`, `yield` and the type names that tsc's checker rejects as a key name (`any`,
+  `string`) are read as before, and so are a mapped type with no type after `]` and one with other
+  members after it. After an open `<`, a computed key such as `[set in F<T> as (k)]` is now a wrong
+  tree with no ERROR, as it already was for a key that is not a keyword: `f(i < n, { [set in F<T> as
+  (k)]: 1 })`.
 
 ### Node types
 - tsx: the `name` of `jsx_opening_element`, `jsx_closing_element` and `jsx_self_closing_element`
