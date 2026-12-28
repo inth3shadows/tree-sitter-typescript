@@ -4,7 +4,7 @@ Changes in this fork since tree-sitter/tree-sitter-typescript v0.23.2. Every cha
 `node-types.json` (a node added, renamed, moved or removed) is listed under **Node types**,
 because editor queries match on node names.
 
-## Unreleased
+## 0.25.6
 
 ### Fixes
 - In TSX, `this` at the start of a JSX tag name is a `this` node, as in tsc and as in `this.Comp`
