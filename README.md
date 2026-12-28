@@ -86,6 +86,22 @@ tree-sitter-typescript = { package = "tree-sitter-typescript-next", version = "0
 let language = tree_sitter_typescript::LANGUAGE_TYPESCRIPT; // or LANGUAGE_TSX
 ```
 
+### Runtime version
+
+Use tree-sitter 0.27.1 or newer to run the parser. Older versions have a bug that can make a parse
+of invalid code run forever and use more and more memory
+([tree-sitter/tree-sitter#5997](https://github.com/tree-sitter/tree-sitter/pull/5997)). It affects
+upstream's grammar as well as this one. It is rare, but one half-typed line is enough.
+
+The newest `tree-sitter` package on npm (0.25.1, checked on 2026-12-28) still has the bug;
+`web-tree-sitter` 0.27.1 does not. On an older version, set a time limit for each parse. In Node:
+
+```js
+parser.setTimeoutMicros(5_000_000);
+const tree = parser.parse(source); // null after 5 seconds
+if (!tree) parser.reset(); // or the next parse() continues with this one
+```
+
 [tree-sitter]: https://github.com/tree-sitter/tree-sitter
 [flow]: https://flow.org/en/
 
