@@ -72,5 +72,6 @@ again. Accept a loss only when the maintainer has ruled on it.
 
 ## Tests
 
-`npm run compare:test` runs the comparer on the versions of #185, one of which is known to be bad,
-and on parsers broken on purpose. It is not part of CI.
+`npm run compare:test` runs the comparer on two versions of #185, one of which is known to be bad,
+and on parsers broken on purpose. #185 was not merged, so the versions are patches in
+`test/tree-compare`, and the tests generate their parsers first. It is not part of CI.

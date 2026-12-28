@@ -1,26 +1,31 @@
 /**
- * Tests for tree-compare.mjs, on the versions of the `(unknown) => void` fix:
- *   BASE f86bcd8  before it
- *   BAD  72646be  its first version, which broke generic arrows after `<`
- *   GOOD 57a482b  its final version, which has two accepted losses
- * Not part of CI: `npm run compare:test`, which needs those commits, `npm ci` and a C compiler.
+ * Tests for tree-compare.mjs, on two versions of the fix for `(unknown) => void` in #185, which
+ * was never merged. They are kept as patches in test/tree-compare:
+ *   BASE f86bcd8  the commit they are based on
+ *   BAD           the first version, which broke generic arrows after `<`
+ *   GOOD          the second version, whose two losses are in test/tree-compare/accepted.json
+ * Not part of CI: `npm run compare:test`, which needs the history, a full `npm ci` (its scripts
+ * install the tree-sitter CLI), `patch` and a C compiler.
  */
 import assert from 'node:assert/strict';
 import {execFile, execFileSync} from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import {after, describe, test} from 'node:test';
+import {after, before, describe, test} from 'node:test';
 import {fileURLToPath} from 'node:url';
+import {patchedGrammar} from './patched-grammar.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const CASES = path.join(ROOT, 'test/tree-compare');
-const [BASE, BAD, GOOD] = ['f86bcd8', '72646be', '57a482b'];
+const ACCEPTED = path.join(CASES, 'accepted.json');
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'tree-compare-'));
+const [BASE, BAD, GOOD] = ['f86bcd8', path.join(TMP, 'bad'), path.join(TMP, 'good')];
+before(() => Promise.all([
+  patchedGrammar(BAD, BASE, 'test/tree-compare/185-first-version.patch'),
+  patchedGrammar(GOOD, BASE, 'test/tree-compare/185-second-version.patch'),
+]));
 after(() => fs.rmSync(TMP, {recursive: true}));
-
-const none = path.join(TMP, 'none.json');
-fs.writeFileSync(none, '{"accepted": []}');
 
 let runs = 0;
 function compareIn(env, ...args) {
@@ -43,7 +48,9 @@ const onTilde = (what) => `if (lexer->lookahead == '~') { ${what} } ${SCAN}`;
 function broken(name, source, from, to, rev = GOOD) {
   const dir = path.join(TMP, name);
   fs.mkdirSync(dir);
-  execFileSync('tar', ['-x', '-C', dir], {input: execFileSync('git', ['archive', rev, 'typescript/src', 'tsx/src', 'common'], {cwd: ROOT, maxBuffer: 1 << 30})});
+  const sources = ['typescript/src', 'tsx/src', 'common'];
+  if (path.isAbsolute(rev)) for (const s of sources) fs.cpSync(path.join(rev, s), path.join(dir, s), {recursive: true});
+  else execFileSync('tar', ['-x', '-C', dir], {input: execFileSync('git', ['archive', rev, ...sources], {cwd: ROOT, maxBuffer: 1 << 30})});
   const f = path.join(dir, source);
   const text = fs.readFileSync(f, 'utf8');
   assert.ok(text.includes(from));
@@ -53,7 +60,7 @@ function broken(name, source, from, to, rev = GOOD) {
 
 describe('tree-compare', {concurrency: 4}, () => {
   test('a regression is worse, in JSX and beside fixes too', async () => {
-    const r = await compare('--old', BASE, '--new', BAD, CASES);
+    const r = await compare('--old', BASE, '--new', BAD, '--accepted', ACCEPTED, CASES);
     assert.equal(r.code, 1, r.out);
     assert.deepEqual(r.verdicts, {
       'comparison-then-arrow.ts': 'accepted', // the same tree as in GOOD
@@ -67,10 +74,10 @@ describe('tree-compare', {concurrency: 4}, () => {
   });
 
   test('an accepted loss is reported and does not fail', async () => {
-    const without = await compare('--old', BASE, '--new', GOOD, '--accepted', none, CASES);
+    const without = await compare('--old', BASE, '--new', GOOD, CASES);
     assert.equal(without.code, 1, without.out);
     assert.equal(without.result.count.worse, 2);
-    const r = await compare('--old', BASE, '--new', GOOD, CASES);
+    const r = await compare('--old', BASE, '--new', GOOD, '--accepted', ACCEPTED, CASES);
     assert.equal(r.code, 0, r.out);
     assert.equal(r.verdicts['comparison-then-arrow.ts'], 'accepted');
     assert.equal(r.result.count.accepted, 2);
@@ -79,7 +86,7 @@ describe('tree-compare', {concurrency: 4}, () => {
 
   test('an accepted loss covers only the tree that was accepted', async () => {
     const dir = broken('error', 'typescript/src/parser.c', 'ACCEPT_TOKEN(anon_sym_EQ_GT);', 'ACCEPT_TOKEN(anon_sym_AT);');
-    const r = await compare('--old', BASE, '--new', dir, path.join(CASES, 'comparison-then-arrow.ts'));
+    const r = await compare('--old', BASE, '--new', dir, '--accepted', ACCEPTED, path.join(CASES, 'comparison-then-arrow.ts'));
     assert.equal(r.code, 1, r.out);
     assert.match(r.out, /new ERROR/);
   });
