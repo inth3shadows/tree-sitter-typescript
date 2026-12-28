@@ -34,6 +34,8 @@ fixes ended up here.
   ([docs/accuracy.md](docs/accuracy.md#extra-corpora)).
   TypeScript's own test suite is an edge-case corpus for the same check
   ([docs/accuracy.md](docs/accuracy.md#typescript-test-suite)).
+- **Version comparison** ([docs/compare.md](docs/compare.md)): lists the files a grammar change
+  parses better or worse, judged by tsc. It is run by hand, not in CI.
 - **Corpus tests** (`test/corpus/`) pin node shapes, and node tests in `bindings/node/` pin
   field readings for the trickier cases.
 

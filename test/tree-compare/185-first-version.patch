@@ -1,0 +1,55 @@
+diff --git a/common/define-grammar.js b/common/define-grammar.js
+index 5dc35f1..afe536b 100644
+--- a/common/define-grammar.js
++++ b/common/define-grammar.js
+@@ -219,6 +219,8 @@ module.exports = function defineGrammar(dialect) {
+       // `(number) => T` (a parameter named `number`) vs the parenthesized type
+       // `(number)`: `=>` decides, as in tsc's lookahead (#125).
+       [$.pattern, $.predefined_type],
++      // The same for `(unknown) => T` vs `(unknown)` (#146).
++      [$._keyword_required_parameter, $.predefined_type],
+       [$.infer_type],
+       [$.primary_expression, $.pattern, $.predefined_type],
+       // `f<(string.X)>(y)` vs `f < (string.x)`: the comparison reading forks (#125).
+@@ -1776,11 +1778,40 @@ module.exports = function defineGrammar(dialect) {
+ 
+       function_type: $ => prec.left(seq(
+         field('type_parameters', optional($.type_parameters)),
+-        field('parameters', $.formal_parameters),
++        field('parameters', choice(
++          $.formal_parameters,
++          alias($._keyword_first_parameters, $.formal_parameters),
++        )),
+         '=>',
+         field('return_type', choice($.type, $.asserts, $.type_predicate)),
+       )),
+ 
++      // `(unknown) => T`, `(never?: T) => U`: a first parameter named by a predefined type that
++      // is not a name elsewhere (#146). For function types only, where these words already lex
++      // as keywords after `(`; in an expression `(unknown)` must stay an identifier.
++      // The penalty keeps the comparison in `f(i < n, (unknown) => x >> 1)`.
++      _keyword_first_parameters: $ => prec.dynamic(-1, seq(
++        '(',
++        choice(
++          alias($._keyword_required_parameter, $.required_parameter),
++          alias($._keyword_optional_parameter, $.optional_parameter),
++        ),
++        repeat(seq(',', $._formal_parameter)),
++        optional(','),
++        ')',
++      )),
++      _keyword_required_parameter: $ => seq(
++        field('pattern', choice(keywordName($, 'unknown'), keywordName($, 'never'))),
++        field('type', optional($.type_annotation)),
++        optional($._initializer),
++      ),
++      _keyword_optional_parameter: $ => seq(
++        field('pattern', choice(keywordName($, 'unknown'), keywordName($, 'never'))),
++        '?',
++        field('type', optional($.type_annotation)),
++        optional($._initializer),
++      ),
++
+       // tree-sitter-javascript 0.23.1's rule, with the marker the scanner reads before `}`
+       // (#47). Compare with upstream's object_pattern when bumping that dependency.
+       object_pattern: $ => prec('object', seq(

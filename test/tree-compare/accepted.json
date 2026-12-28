@@ -1,0 +1,22 @@
+{
+ "accepted": [
+  {
+   "example": "test/tree-compare/comparison-then-arrow.ts",
+   "file": "629701e9ca53e392f607b82c667a76e5601053d6030736e3e28fa8ec315085e9",
+   "old": "9946ba71bff2d16e87a7934a88d8fdb16ba92d162606f086d753ce3c80d16ce6",
+   "new": "d3bc682ea010464d1809e006680e93e64430c190751212045ee59790042533c9",
+   "reason": "`a < b, (unknown) => x >> 1` outside call arguments is read as type arguments, as `(k) => x` already is",
+   "pr": "#185",
+   "ruling": "accepted by the maintainer, 2026-12-27"
+  },
+  {
+   "example": "test/tree-compare/type-then-plus.ts",
+   "file": "715d5338845dfbc5b43a4dbea2327ddf85eb036edd0817d67c418c9977365011",
+   "old": "ac63ebabd929948c168ff0bf8f2027bc5b2ca1d40cc12ef5b75271b80047551f",
+   "new": "aad13d62793ec0d977a5e3f61697dc35fa2fcee157f5ba4f1852f35c4de6cfff",
+   "reason": "`(unknown)` followed by a line that starts with `+1` gets an ERROR, as `(k)` already does",
+   "pr": "#185",
+   "ruling": "accepted by the maintainer, 2026-12-27"
+  }
+ ]
+}
