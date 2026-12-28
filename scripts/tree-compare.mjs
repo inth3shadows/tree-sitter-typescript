@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 /**
  * Does a grammar change make any code parse worse? Parses the same files with two builds of
- * the grammar and judges every file whose tree changed, with tsc's parser as the judge.
+ * the grammar and looks for a loss in every file whose tree changed, with tsc's parser as the
+ * judge. It never says that a change is good: a changed file without a loss is for you to read.
  *
  * Usage:
  *   npm run compare -- --old REV [--new REV] [options] PATH...
@@ -16,10 +17,10 @@
  *   --json F       write the full result to F
  *
  * Exit code:
- *   0  nothing worse and nothing unjudged
+ *   0  no tree changed, except in accepted losses and in files that tsc rejects
  *   1  something is worse (this wins over 2 and 3)
  *   2  a file could not be read, both builds crashed or timed out on one, or the run failed
- *   3  no file is worse, but some changes could not be judged: read them yourself
+ *   3  no loss was found, but trees changed: read those files yourself
  *
  * The rules are in docs/compare.md.
  */
@@ -30,7 +31,7 @@ import os from 'node:os';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {promisify} from 'node:util';
-import {CATEGORIES, EXTS, contentEnd, tscNodes, tscSpans, tsNodes, tsSpans} from './tree-accuracy.mjs';
+import {EXTS, tscNodes, tscSpans, tsNodes, tsSpans} from './tree-accuracy.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const CACHE = path.join(process.env.XDG_CACHE_HOME || path.join(os.homedir(), '.cache'), 'tree-sitter-typescript-compare');
@@ -180,7 +181,6 @@ function offsets(bytes, text) {
 
 // --- the judgement ------------------------------------------------------------------------
 
-const JSX = new Set(['jsx_element', 'jsx_self_closing_element']);
 const range = (key) => key.split(':').slice(-2).map(Number);
 
 // What tsc has and what it does not, for one tree. Keys end in `:start:end`. A wrong span has no
@@ -206,55 +206,16 @@ function only(a, b, key) {
   });
 }
 
-// What differs, as {node, tree, at}: a node only one tree has, or a node of the new tree that had
-// another parent or field in the old one. `at` is the node that has to explain the change: the
-// node itself, or its new parent.
-function changes(oldTree, newTree) {
-  const added = new Set(only(newTree, oldTree, selfKey));
-  const moved = only(newTree, oldTree, placeKey).filter((n) => !added.has(n));
-  return [
-    ...only(oldTree, newTree, selfKey).map((node) => ({node, tree: oldTree, at: node})),
-    ...[...added].map((node) => ({node, tree: newTree, at: node})),
-    ...moved.map((node) => ({node, tree: newTree, at: node.parent ?? node})),
-  ];
-}
-
-// The smallest node of `tree` around [start, end]
-function smallestAround(tree, start, end) {
-  let n = tree.rootNode;
-  for (;;) {
-    let lo = 0;
-    let hi = n.children.length;
-    while (lo < hi) {
-      const mid = (lo + hi) >> 1;
-      if (n.children[mid].endIndex < end) lo = mid + 1;
-      else hi = mid;
-    }
-    const c = n.children[lo];
-    if (!c || c.startIndex > start) return n;
-    n = c;
-  }
-}
-
-function inJsx(n) {
-  while (n && !JSX.has(n.type)) n = n.parent;
-  return !!n;
-}
-
 /**
  * Judge one file's two trees.
  *   rejected  tsc does not accept the file, so there is nothing to compare with
  *   worse     an ERROR or MISSING outside the old ERRORs, a node that matched tsc and no longer
  *             does, or a new wrong node outside the old ERRORs
- *   unjudged  a change that nothing explains, or a changed part that still differs from tsc
- *   better    every change is explained, and what changed is now what tsc has
+ *   read      none of these, but the trees differ
  * Every loss counts by itself: a fix elsewhere in the file never cancels it.
  *
- * A change that touches an ERROR or MISSING node of the new tree is never explained. Any other
- * change is explained if it is inside an old ERROR, or if the smallest node around it that is
- * compared with tsc did not match before and does now. A larger node that newly matches explains
- * nothing about the parts inside it that are compared themselves. In JSX, which the rules leave
- * out, only an old ERROR explains a change.
+ * There is no verdict for a good change. Rules that decided it from the nodes around a change let
+ * bad changes through in every version that was reviewed.
  */
 export function judge(text, isTsx, oldTree, newTree) {
   const want = tscNodes(text, isTsx);
@@ -265,47 +226,25 @@ export function judge(text, isTsx, oldTree, newTree) {
   const inAnOldError = ([start, end]) => before.errors.some((e) => !e.isMissing && start >= e.startIndex && end <= e.endIndex);
 
   const worse = [];
+  const newWrong = [];
   const hadError = new Set(before.errors.map(selfKey));
   for (const n of after.errors) {
     const at = [n.startIndex, n.endIndex];
     if (!hadError.has(selfKey(n)) && !inAnOldError(at)) worse.push({what: n.isMissing ? `new MISSING ${n.type}` : 'new ERROR', at});
   }
   for (const key of before.matched) if (!after.matched.has(key)) worse.push({what: `lost ${key.split(':')[0]}`, at: range(key)});
-  for (const [key, what] of after.wrong) if (!before.wrong.has(key) && !inAnOldError(range(key))) worse.push({what: `wrong ${what}`, at: range(key)});
+  for (const [key, what] of after.wrong) {
+    if (!before.wrong.has(key)) (inAnOldError(range(key)) ? newWrong : worse).push({what: `wrong ${what}`, at: range(key)});
+  }
   if (worse.length) return {verdict: 'worse', reasons: worse};
 
-  const touches = (n, errors) => errors.some((e) => n.startIndex <= e.endIndex && n.endIndex >= e.startIndex);
-  const within = (n, errors) => errors.some((e) => n.startIndex >= e.startIndex && n.endIndex <= e.endIndex);
-  const memo = new Map();
-  // whether the smallest compared node around `n` is one that newly matches tsc
-  const newlyMatches = (n, tree) => {
-    let p = tree === newTree ? n : smallestAround(newTree, n.startIndex, n.endIndex);
-    for (; p; p = p.parent) {
-      const ends = [`:${p.startIndex}:${p.endIndex}`, `:${p.startIndex}:${contentEnd(p, memo)}`];
-      const keys = [`span${ends[1]}`, ...CATEGORIES.map((c) => c + ends[0])];
-      if (keys.some((key) => after.wrong.has(key))) return false;
-      const matches = keys.filter((key) => after.matched.has(key));
-      if (matches.length) return matches.some((key) => !before.matched.has(key));
-    }
-    return false;
-  };
-  const all = changes(oldTree, newTree);
-  const explained = ({node, tree, at}) => !touches(node, after.errors) &&
-    (within(node, before.errors) || (!inJsx(node) && newlyMatches(at, tree)));
-  const open = all.filter((change) => !explained(change)).map(({node}) => ({what: node.type, at: [node.startIndex, node.endIndex]}));
-  // a changed part has to be all right now: nothing wrong in it that is new, nothing of tsc's missing
-  for (const [key, what] of after.wrong) if (!before.wrong.has(key)) open.push({what: `wrong ${what}`, at: range(key)});
-  for (const key of [...want, ...[...wantSpans.keys()].map((k) => `span:${k}`)]) {
-    const [start, end] = range(key);
-    if (after.matched.has(key) || !all.some(({node}) => start >= node.startIndex && end <= node.endIndex)) continue;
-    open.push({what: `no match for tsc's ${key.split(':')[0]}`, at: [start, end]});
-  }
-  const gained = [...after.matched].filter((key) => !before.matched.has(key));
+  // hints for the reader: what is wrong where an ERROR was, then every node that differs
+  const node = (what) => (n) => ({what: `${what} ${n.type}`, at: [n.startIndex, n.endIndex]});
+  const reasons = [...newWrong, ...only(newTree, oldTree, placeKey).map(node('now')), ...only(oldTree, newTree, placeKey).map(node('was'))];
+  if (!reasons.length) reasons.push({what: 'the same nodes in another order', at: [0, 0]});
+  const gained = [...after.matched].filter((key) => !before.matched.has(key)).length;
   const wrongGone = [...before.wrong.keys()].filter((key) => !after.wrong.has(key)).length;
-  const note = `${gained.length} more nodes match tsc, ${wrongGone} wrong ones gone`;
-  if (!all.length) return {verdict: 'unjudged', note, reasons: [{what: 'the same nodes in another order', at: [0, 0]}]};
-  if (open.length) return {verdict: 'unjudged', note, reasons: open};
-  return {verdict: 'better', note, reasons: gained.map((key) => ({what: `matches ${key.split(':')[0]}`, at: range(key)}))};
+  return {verdict: 'read', note: `${gained} more nodes match tsc, ${wrongGone} wrong ones gone, ${newWrong.length} new wrong ones`, reasons};
 }
 
 // --- the accepted list --------------------------------------------------------------------
@@ -407,7 +346,7 @@ function runDiffer(differ, mode, sos, dialect, timeout, last, input) {
 function judgeFile(file, dialect, differ, sos, args, accepted) {
   let text = '';
   const sha = {};
-  const unjudged = (what) => ({verdict: 'unjudged', reasons: [{what, at: [0, 0]}]});
+  const unjudged = (what) => ({verdict: 'read', reasons: [{what, at: [0, 0]}]});
   let result;
   try {
     const bytes = fs.readFileSync(file);
@@ -428,6 +367,8 @@ function judgeFile(file, dialect, differ, sos, args, accepted) {
   }
   const lineStarts = [0];
   for (let i = text.indexOf('\n'); i >= 0; i = text.indexOf('\n', i + 1)) lineStarts.push(i + 1);
+  // A copy: a part of a string keeps the whole string in memory, here a file or its trees.
+  const copy = (s) => Buffer.from(s, 'utf16le').toString('utf16le');
   for (const r of result.reasons) {
     let lo = 0;
     let hi = lineStarts.length;
@@ -437,7 +378,8 @@ function judgeFile(file, dialect, differ, sos, args, accepted) {
       else hi = mid;
     }
     r.line = lo + 1;
-    r.text = text.slice(r.at[0], Math.min(r.at[1], r.at[0] + 80));
+    r.what = copy(r.what);
+    r.text = copy(text.slice(r.at[0], Math.min(r.at[1], r.at[0] + 80)));
   }
   const entry = result.verdict === 'worse' && accepted.get(`${sha.file}:${sha.old}:${sha.new}`);
   return {file, sha, ...result, ...(entry && {verdict: 'accepted', entry})};
@@ -466,7 +408,7 @@ async function main() {
       if (before === 'unread') unreadable.push({file, why: 'could not be read'});
       else if (before !== 'ok' && after !== 'ok') plain('broken', `both builds failed: ${before} and ${after}`);
       else if (after !== 'ok') plain('worse', `${after} in the new build only`);
-      else if (before !== 'ok') plain('unjudged', `${before} in the old build only, so there is no old tree to compare with`);
+      else if (before !== 'ok') plain('read', `${before} in the old build only, so there is no old tree to compare with`);
       else results.push(judgeFile(file, dialect, differ, sos, args, accepted));
     }
   }
@@ -480,7 +422,7 @@ function report(args, builds, total, results, unreadable, duplicates) {
     const rel = path.relative(process.cwd(), p);
     return rel.startsWith('..') ? p : rel;
   };
-  for (const verdict of ['worse', 'accepted', 'unjudged', 'broken', 'better']) {
+  for (const verdict of ['worse', 'accepted', 'read', 'broken']) {
     for (const r of of(verdict)) {
       console.log(`${verdict.toUpperCase()} ${show(r.file)}`);
       if (r.entry) console.log(`  accepted in ${r.entry.pr}: ${r.entry.reason}`);
@@ -492,16 +434,16 @@ function report(args, builds, total, results, unreadable, duplicates) {
     }
   }
   for (const u of unreadable) console.log(`UNREADABLE ${show(u.file)}: ${u.why}`);
-  const count = Object.fromEntries(['worse', 'accepted', 'unjudged', 'broken', 'better', 'rejected'].map((v) => [v, of(v).length]));
+  const count = Object.fromEntries(['worse', 'accepted', 'read', 'broken', 'rejected'].map((v) => [v, of(v).length]));
   const size = `${(total.bytes / 1e6).toFixed(0)} MB, ${duplicates} duplicates skipped`;
   console.log(`${builds[0].name} -> ${builds[1].name}: ${total.compared} files compared (${size})`);
   console.log(`files with an ERROR: ${total.oldErrors} -> ${total.newErrors}`);
-  console.log(`changed: ${count.worse} worse, ${count.accepted} accepted losses, ${count.unjudged} unjudged, ` +
-    `${count.broken} broken, ${count.better} better, ${count.rejected} that tsc rejects`);
+  console.log(`changed: ${count.worse} worse, ${count.accepted} accepted losses, ${count.read} to read, ` +
+    `${count.broken} broken, ${count.rejected} that tsc rejects`);
   let code = 0;
   if (count.worse) code = 1;
   else if (unreadable.length || count.broken || !total.compared) code = 2;
-  else if (count.unjudged) code = 3;
+  else if (count.read) code = 3;
   if (!total.compared) console.log('no file was compared');
   if (args.json) {
     const full = {old: builds[0].name, new: builds[1].name, exit: code, ...total, duplicates, count, unreadable, changed: results};
