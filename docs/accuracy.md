@@ -83,12 +83,13 @@ MISSING node.
 | #111 `import_type` node | 24749bf | 100.000 | 100.000 | 9 | 7 | 0 |
 | #112 `new A!()` | d558bd2 | 100.000 | 100.000 | 1 | 1 | 0 |
 | #116 comments after a body | 2387388 | 100.000 | 100.000 | 0 | 0 | 0 |
+| `main` on 2026-12-28 | 21ca5ca | 100.000 | 100.000 | 0 | 0 | 0 |
 
 Every merged fix either improved both numbers or left them unchanged. #86 and #89 fixed `asserts`
 forms that these corpora do not use. From upstream v0.23.2 to #116, wrong nodes fell from
 17,344 to 0 and missed nodes from 13,071 to 0, and no file tsc accepts has an ERROR. The raw
-numbers, per category, are in `scripts/tree-accuracy.history.json`. All rows were re-measured on
-2026-11-18, when the `asserts` predicate and the deeper parts of qualified names became
+numbers, per category, are in `scripts/tree-accuracy.history.json`. The rows up to #116 were
+re-measured on 2026-11-18, when the `asserts` predicate and the deeper parts of qualified names became
 conventions (the latter changes only plewg's row: 33 member nodes inside its parse errors,
 where its error recovery builds a `nested_identifier`; it matters for longer names in other
 code); builds before #110 have no import-type node, so each misses tsc's 89 `ImportType`s.
@@ -104,7 +105,8 @@ remaining mismatch on the corpora either.
 `--set extra` measures the second pinned set: Angular `packages/` (250ca07), NestJS (bbbfaf1),
 Vue core (148fdac) and TanStack Query (816a0aa), 9,632 files tsc parses cleanly. It was added
 after the history below, so it is kept out of the default numbers. Since #124 (before it, at
-a93e19a, NestJS had 4 wrong, 10 missed and 2 error files, all from `@((…) => …)` decorators):
+a93e19a, NestJS had 4 wrong, 10 missed and 2 error files, all from `@((…) => …)` decorators).
+Measured again at 21ca5ca on 2026-12-28, with the same numbers:
 
 | Corpus | Files | Wrong | Missed | Error files |
 |---|---|---|---|---|
@@ -156,42 +158,57 @@ error files in `list-clean.txt`. In its 6,975 files whose tree has no ERROR or M
 in #106, and counts 20), 5 nodes are wrong and 2 missed. Before the destructuring-assignment mapping (see [Method](#method)),
 every such default and rest counted as missed: about 280 nodes in this list.
 
-The numbers above are for 9ebf7b4. Measured again at 81dfd72 (the grammar after #161),
-`list-clean.txt` has precision 99.980%, recall 99.981%, 14 wrong, 13 missed and 7 error files;
-#155, #160 and #161 each left these counts unchanged. `list.txt` was not re-measured.
+The numbers above are for 9ebf7b4. The same lists, measured again later:
+
+| List | Commit | Precision % | Recall % | Wrong | Missed | Error files |
+|---|---|---|---|---|---|---|
+| `list-clean.txt` | 81dfd72 (after #161) | 99.980 | 99.981 | 14 | 13 | 7 |
+| `list-clean.txt` | 21ca5ca (2026-12-28) | 99.991 | 99.987 | 6 | 9 | 6 |
+| `list.txt` | 21ca5ca (2026-12-28) | 99.860 | 99.897 | 214 | 158 | 235 |
+
+#155, #160 and #161 each left the `list-clean.txt` counts unchanged.
 
 ## Other forks
 
-Measured 2026-11-18 with the rules above, with the same files
-and tsc as above. The table includes upstream `master` and every fork on GitHub whose grammar
-differs from upstream: 15 of the 192 forks fetched that day. The others are upstream as it was at
-some past commit. Each row is the branch tip with its committed `typescript/src` and `tsx/src`
-compiled to wasm (tree-sitter-cli 0.25.10). Rows are sorted by wrong + missed. This fork's row is
-the #116 build (2387388); the other forks are the same commits as in the 2026-11-17
-measurement.
+Measured 2026-12-28 with the rules above, with the same files
+and tsc as above. The table includes upstream `master` and every fork on GitHub whose default
+branch has a grammar that differs from upstream: 18 of the 206 forks listed that day. The others
+are upstream as it was at some past commit. grammar-grove is listed too: its README says it was
+forked from upstream and detached from the fork network, so GitHub doesn't list it. Each row is
+the tip of the default branch with its committed `typescript/src` and `tsx/src` compiled to wasm
+(tree-sitter-cli 0.25.10). Rows are sorted by wrong + missed. A fork's work on other branches is
+not measured.
 
 | Fork | Branch | Commit | Committed | Precision % | Recall % | Wrong | Missed | Error files |
 |---|---|---|---|---|---|---|---|---|
-| **this fork, main** | `main` | 2387388 | 2026-11-18 | 100.000 | 100.000 | 0 | 0 | 0 |
+| **this fork, main** | `main` | 21ca5ca | 2026-12-28 | 100.000 | 100.000 | 0 | 0 | 0 |
 | dokimasia | `master` | 839d520 | 2026-10-21 | 99.897 | 99.906 | 6,392 | 5,822 | 127 |
+| grammar-grove (detached, see above) | `main` | 5525e5a | 2026-12-26 | 99.883 | 99.887 | 7,258 | 7,023 | 1 |
+| volarized | `rift` | e61e859 | 2026-12-08 | 99.871 | 99.882 | 8,037 | 7,361 | 135 |
 | marionebl | `master` | 53071c9 | 2026-03-27 | 99.868 | 99.881 | 8,214 | 7,371 | 17 |
-| lzehrung | `codegraph-main` | f0a42fe | 2026-11-11 | 99.857 | 99.871 | 8,865 | 8,019 | 141 |
+| lzehrung | `codegraph-main` | 3329094 | 2026-12-27 | 99.862 | 99.872 | 8,572 | 7,984 | 11 |
 | dive2Pro | `master` | a867410 | 2026-01-13 | 99.847 | 99.859 | 9,546 | 8,776 | 162 |
 | TobiasBak | `parse-fixes` | 795c315 | 2026-11-10 | 99.779 | 99.833 | 13,756 | 10,378 | 168 |
 | vincentkoc | `master` | 2ec69f5 | 2026-11-03 | 99.725 | 99.807 | 17,107 | 11,986 | 247 |
 | vmikhailov | `master` | 4f96ecd | 2026-11-10 | 99.733 | 99.794 | 16,625 | 12,801 | 224 |
 | bavovna | `master` | e0a41f4 | 2026-10-24 | 99.729 | 99.794 | 16,862 | 12,811 | 231 |
+| CaptainEmpower | `master` | 986ee89 | 2026-12-11 | 99.726 | 99.790 | 17,082 | 13,061 | 216 |
+| jkrinke | `semclore-1.1` | 372ca0a | 2026-12-14 | 99.726 | 99.790 | 17,082 | 13,063 | 222 |
 | tree-sitter (upstream) | `master` | 75b3874 | 2025-01-30 | 99.721 | 99.790 | 17,344 | 13,071 | 231 |
 | QuiltLang | `master` | 25f4db1 | 2026-06-12 | 99.721 | 99.790 | 17,344 | 13,071 | 231 |
 | HerringtonDarkholme | `master` | c6a1b87 | 2025-04-29 | 99.721 | 99.790 | 17,344 | 13,071 | 229 |
 | NzSN | `master` | ad3165c | 2025-02-14 | 99.721 | 99.790 | 17,344 | 13,071 | 231 |
-| etchpad | `development` | bf45087 | 2026-03-06 | 99.766 | 99.744 | 14,567 | 15,902 | 239 |
+| etchpad | `development` | bf45087 | 2026-03-06 | 99.766 | 99.744 | 14,567 | 15,900 | 239 |
 | BrokkAi | `master` | bb76a11 | 2026-10-16 | 99.721 | 99.789 | 17,390 | 13,124 | 224 |
 | SegaraRai | `master` | 82b3609 | 2026-09-02 | 99.704 | 99.766 | 18,439 | 14,560 | 180 |
 | plewg | `master` | 051c106 | 2026-08-20 | 98.755 | 97.713 | 76,601 | 142,212 | 6,698 |
 
 - marionebl's tip is the commit this fork started from, and its numbers match the fork-seed row
   above exactly. Upstream `master` matches the v0.23.2 release.
+- Since the measurement of 2026-11-18, lzehrung's branch moved from f0a42fe (8,865 wrong, 8,019
+  missed, 141 error files), and CaptainEmpower, grammar-grove, jkrinke and volarized are new. The
+  other 15 rows are the same commits, with the same counts except etchpad's: 2 fewer missed,
+  because a rest in a destructuring assignment now counts as tsc's spread.
 - Several forks change only queries, packaging or one construct, so their totals equal upstream.
 - plewg's committed parser may not have been regenerated from its grammar. That was not checked,
   so treat its row as a measurement of what the branch ships, not of its grammar.

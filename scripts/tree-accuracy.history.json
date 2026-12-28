@@ -2258,6 +2258,156 @@
     }
    },
    "commit": "2387388"
+  },
+  {
+   "name": "fork-main-2026-12-28",
+   "files": 14533,
+   "filesWithErrors": 0,
+   "total": {
+    "tp": 6219008,
+    "fp": 0,
+    "fn": 0
+   },
+   "precision": 1,
+   "recall": 1,
+   "categories": {
+    "call": {
+     "tp": 1891594,
+     "fp": 0,
+     "fn": 0
+    },
+    "member": {
+     "tp": 2634507,
+     "fp": 0,
+     "fn": 0
+    },
+    "yield": {
+     "tp": 36048,
+     "fp": 0,
+     "fn": 0
+    },
+    "new": {
+     "tp": 136431,
+     "fp": 0,
+     "fn": 0
+    },
+    "arrow": {
+     "tp": 301084,
+     "fp": 0,
+     "fn": 0
+    },
+    "binary": {
+     "tp": 488494,
+     "fp": 0,
+     "fn": 0
+    },
+    "unary": {
+     "tp": 116447,
+     "fp": 0,
+     "fn": 0
+    },
+    "cast": {
+     "tp": 37279,
+     "fp": 0,
+     "fn": 0
+    },
+    "union_type": {
+     "tp": 94533,
+     "fp": 0,
+     "fn": 0
+    },
+    "spread": {
+     "tp": 42361,
+     "fp": 0,
+     "fn": 0
+    },
+    "function_type": {
+     "tp": 21144,
+     "fp": 0,
+     "fn": 0
+    },
+    "ternary": {
+     "tp": 61309,
+     "fp": 0,
+     "fn": 0
+    },
+    "non_null": {
+     "tp": 20370,
+     "fp": 0,
+     "fn": 0
+    },
+    "parenthesized": {
+     "tp": 50372,
+     "fp": 0,
+     "fn": 0
+    },
+    "await": {
+     "tp": 126334,
+     "fp": 0,
+     "fn": 0
+    },
+    "intersection_type": {
+     "tp": 3372,
+     "fp": 0,
+     "fn": 0
+    },
+    "subscript": {
+     "tp": 68881,
+     "fp": 0,
+     "fn": 0
+    },
+    "type_predicate": {
+     "tp": 2764,
+     "fp": 0,
+     "fn": 0
+    },
+    "tuple_type": {
+     "tp": 5406,
+     "fp": 0,
+     "fn": 0
+    },
+    "parenthesized_type": {
+     "tp": 4083,
+     "fp": 0,
+     "fn": 0
+    },
+    "instantiation": {
+     "tp": 141,
+     "fp": 0,
+     "fn": 0
+    },
+    "conditional_type": {
+     "tp": 2803,
+     "fp": 0,
+     "fn": 0
+    },
+    "type_operator": {
+     "tp": 16589,
+     "fp": 0,
+     "fn": 0
+    },
+    "constructor_type": {
+     "tp": 125,
+     "fp": 0,
+     "fn": 0
+    },
+    "type_assertion": {
+     "tp": 1820,
+     "fp": 0,
+     "fn": 0
+    },
+    "array_type": {
+     "tp": 54628,
+     "fp": 0,
+     "fn": 0
+    },
+    "import_type": {
+     "tp": 89,
+     "fp": 0,
+     "fn": 0
+    }
+   },
+   "commit": "21ca5ca"
   }
  ]
 }

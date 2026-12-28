@@ -1,5 +1,5 @@
 {
- "measuredAt": "2026-11-18 (re-measured with the asserts and deep qualified-name conventions)",
+ "measuredAt": "2026-12-28 (all rows, with the destructuring-assignment mapping)",
  "tsc": "5.9.3",
  "corpora": [
   "effect@7a87ff9b88b1",
@@ -162,8 +162,8 @@
    },
    "repo": "inth3shadows/tree-sitter-typescript",
    "branch": "main",
-   "sha": "2387388517f16dbc0286b85a1cb89366f67596a4",
-   "date": "2026-11-18"
+   "sha": "21ca5caa7f3cca52b413202e2cda316ba2595445",
+   "date": "2026-12-28"
   },
   {
    "name": "dokimasia/tree-sitter-typescript@master",
@@ -317,6 +317,312 @@
    "branch": "master",
    "sha": "839d520b3f2a221734d7144bbf384e7b0a47d504",
    "date": "2026-10-21"
+  },
+  {
+   "name": "grammar-grove/tree-sitter-typescript@main",
+   "files": 14533,
+   "filesWithErrors": 1,
+   "total": {
+    "tp": 6211985,
+    "fp": 7258,
+    "fn": 7023
+   },
+   "precision": 0.9988329769394764,
+   "recall": 0.9988707202177582,
+   "categories": {
+    "call": {
+     "tp": 1890173,
+     "fp": 1488,
+     "fn": 1421
+    },
+    "member": {
+     "tp": 2634101,
+     "fp": 632,
+     "fn": 406
+    },
+    "yield": {
+     "tp": 36048,
+     "fp": 0,
+     "fn": 0
+    },
+    "new": {
+     "tp": 136429,
+     "fp": 2,
+     "fn": 2
+    },
+    "arrow": {
+     "tp": 301079,
+     "fp": 1,
+     "fn": 5
+    },
+    "binary": {
+     "tp": 488027,
+     "fp": 469,
+     "fn": 467
+    },
+    "unary": {
+     "tp": 116183,
+     "fp": 264,
+     "fn": 264
+    },
+    "cast": {
+     "tp": 36919,
+     "fp": 360,
+     "fn": 360
+    },
+    "union_type": {
+     "tp": 93460,
+     "fp": 1112,
+     "fn": 1073
+    },
+    "spread": {
+     "tp": 42361,
+     "fp": 0,
+     "fn": 0
+    },
+    "function_type": {
+     "tp": 21144,
+     "fp": 0,
+     "fn": 0
+    },
+    "ternary": {
+     "tp": 61309,
+     "fp": 0,
+     "fn": 0
+    },
+    "non_null": {
+     "tp": 19886,
+     "fp": 484,
+     "fn": 484
+    },
+    "parenthesized": {
+     "tp": 50372,
+     "fp": 0,
+     "fn": 0
+    },
+    "await": {
+     "tp": 125092,
+     "fp": 1242,
+     "fn": 1242
+    },
+    "intersection_type": {
+     "tp": 3362,
+     "fp": 11,
+     "fn": 10
+    },
+    "subscript": {
+     "tp": 68824,
+     "fp": 59,
+     "fn": 57
+    },
+    "type_predicate": {
+     "tp": 2764,
+     "fp": 0,
+     "fn": 0
+    },
+    "tuple_type": {
+     "tp": 5402,
+     "fp": 0,
+     "fn": 4
+    },
+    "parenthesized_type": {
+     "tp": 4082,
+     "fp": 0,
+     "fn": 1
+    },
+    "instantiation": {
+     "tp": 141,
+     "fp": 0,
+     "fn": 0
+    },
+    "conditional_type": {
+     "tp": 2803,
+     "fp": 0,
+     "fn": 0
+    },
+    "type_operator": {
+     "tp": 15473,
+     "fp": 1112,
+     "fn": 1116
+    },
+    "constructor_type": {
+     "tp": 116,
+     "fp": 9,
+     "fn": 9
+    },
+    "type_assertion": {
+     "tp": 1807,
+     "fp": 13,
+     "fn": 13
+    },
+    "array_type": {
+     "tp": 54628,
+     "fp": 0,
+     "fn": 0
+    },
+    "import_type": {
+     "tp": 0,
+     "fp": 0,
+     "fn": 89
+    }
+   },
+   "repo": "grammar-grove/tree-sitter-typescript",
+   "branch": "main",
+   "sha": "5525e5aa98468421500205a4aa85bb8d4baa5014",
+   "date": "2026-12-26"
+  },
+  {
+   "name": "volarized/tree-sitter-typescript@rift",
+   "files": 14533,
+   "filesWithErrors": 135,
+   "total": {
+    "tp": 6211647,
+    "fp": 8037,
+    "fn": 7361
+   },
+   "precision": 0.9987078121653769,
+   "recall": 0.9988163707137858,
+   "categories": {
+    "call": {
+     "tp": 1890109,
+     "fp": 1515,
+     "fn": 1485
+    },
+    "member": {
+     "tp": 2634048,
+     "fp": 957,
+     "fn": 459
+    },
+    "yield": {
+     "tp": 36048,
+     "fp": 0,
+     "fn": 0
+    },
+    "new": {
+     "tp": 136427,
+     "fp": 2,
+     "fn": 4
+    },
+    "arrow": {
+     "tp": 301041,
+     "fp": 26,
+     "fn": 43
+    },
+    "binary": {
+     "tp": 488016,
+     "fp": 601,
+     "fn": 478
+    },
+    "unary": {
+     "tp": 116183,
+     "fp": 327,
+     "fn": 264
+    },
+    "cast": {
+     "tp": 36854,
+     "fp": 419,
+     "fn": 425
+    },
+    "union_type": {
+     "tp": 93445,
+     "fp": 1114,
+     "fn": 1088
+    },
+    "spread": {
+     "tp": 42354,
+     "fp": 1,
+     "fn": 7
+    },
+    "function_type": {
+     "tp": 21122,
+     "fp": 2,
+     "fn": 22
+    },
+    "ternary": {
+     "tp": 61305,
+     "fp": 1,
+     "fn": 4
+    },
+    "non_null": {
+     "tp": 19886,
+     "fp": 485,
+     "fn": 484
+    },
+    "parenthesized": {
+     "tp": 50370,
+     "fp": 61,
+     "fn": 2
+    },
+    "await": {
+     "tp": 125092,
+     "fp": 1243,
+     "fn": 1242
+    },
+    "intersection_type": {
+     "tp": 3357,
+     "fp": 11,
+     "fn": 15
+    },
+    "subscript": {
+     "tp": 68823,
+     "fp": 59,
+     "fn": 58
+    },
+    "type_predicate": {
+     "tp": 2764,
+     "fp": 0,
+     "fn": 0
+    },
+    "tuple_type": {
+     "tp": 5392,
+     "fp": 0,
+     "fn": 14
+    },
+    "parenthesized_type": {
+     "tp": 4079,
+     "fp": 2,
+     "fn": 4
+    },
+    "instantiation": {
+     "tp": 141,
+     "fp": 57,
+     "fn": 0
+    },
+    "conditional_type": {
+     "tp": 2788,
+     "fp": 0,
+     "fn": 15
+    },
+    "type_operator": {
+     "tp": 15455,
+     "fp": 1112,
+     "fn": 1134
+    },
+    "type_assertion": {
+     "tp": 1807,
+     "fp": 33,
+     "fn": 13
+    },
+    "constructor_type": {
+     "tp": 113,
+     "fp": 9,
+     "fn": 12
+    },
+    "array_type": {
+     "tp": 54628,
+     "fp": 0,
+     "fn": 0
+    },
+    "import_type": {
+     "tp": 0,
+     "fp": 0,
+     "fn": 89
+    }
+   },
+   "repo": "volarized/tree-sitter-typescript",
+   "branch": "rift",
+   "sha": "e61e8594ae04e7ad616830fcaf48f2d2341b67f0",
+   "date": "2026-12-08"
   },
   {
    "name": "marionebl/tree-sitter-typescript@master",
@@ -474,24 +780,24 @@
   {
    "name": "lzehrung/tree-sitter-typescript@codegraph-main",
    "files": 14533,
-   "filesWithErrors": 141,
+   "filesWithErrors": 11,
    "total": {
-    "tp": 6210989,
-    "fp": 8865,
-    "fn": 8019
+    "tp": 6211024,
+    "fp": 8572,
+    "fn": 7984
    },
-   "precision": 0.9985747253874447,
-   "recall": 0.9987105660581237,
+   "precision": 0.9986217754336455,
+   "recall": 0.9987161939653398,
    "categories": {
     "call": {
-     "tp": 1889913,
-     "fp": 1903,
-     "fn": 1681
+     "tp": 1889917,
+     "fp": 1899,
+     "fn": 1677
     },
     "member": {
-     "tp": 2633944,
-     "fp": 969,
-     "fn": 563
+     "tp": 2633945,
+     "fp": 967,
+     "fn": 562
     },
     "yield": {
      "tp": 35993,
@@ -504,18 +810,18 @@
      "fn": 9
     },
     "arrow": {
-     "tp": 300987,
-     "fp": 53,
-     "fn": 97
+     "tp": 301007,
+     "fp": 33,
+     "fn": 77
     },
     "binary": {
      "tp": 488013,
-     "fp": 738,
+     "fp": 613,
      "fn": 481
     },
     "unary": {
      "tp": 116182,
-     "fp": 327,
+     "fp": 264,
      "fn": 265
     },
     "cast": {
@@ -555,7 +861,7 @@
     },
     "parenthesized": {
      "tp": 50363,
-     "fp": 59,
+     "fp": 2,
      "fn": 9
     },
     "await": {
@@ -594,24 +900,24 @@
      "fn": 25
     },
     "type_operator": {
-     "tp": 15425,
-     "fp": 1114,
-     "fn": 1164
-    },
-    "type_assertion": {
-     "tp": 1807,
-     "fp": 34,
-     "fn": 13
+     "tp": 15427,
+     "fp": 1112,
+     "fn": 1162
     },
     "constructor_type": {
      "tp": 112,
      "fp": 9,
      "fn": 13
     },
+    "type_assertion": {
+     "tp": 1807,
+     "fp": 14,
+     "fn": 13
+    },
     "array_type": {
-     "tp": 54620,
+     "tp": 54628,
      "fp": 0,
-     "fn": 8
+     "fn": 0
     },
     "import_type": {
      "tp": 0,
@@ -621,8 +927,8 @@
    },
    "repo": "lzehrung/tree-sitter-typescript",
    "branch": "codegraph-main",
-   "sha": "f0a42fe031d137374bafada517cf11165e9c5c87",
-   "date": "2026-11-11"
+   "sha": "33290945a32126d2e2abe9efcbadc4c10949910b",
+   "date": "2026-12-27"
   },
   {
    "name": "dive2Pro/tree-sitter-typescript@master",
@@ -1390,6 +1696,312 @@
    "date": "2026-10-24"
   },
   {
+   "name": "CaptainEmpower/tree-sitter-typescript@master",
+   "files": 14533,
+   "filesWithErrors": 216,
+   "total": {
+    "tp": 6205947,
+    "fp": 17082,
+    "fn": 13061
+   },
+   "precision": 0.9972550344856178,
+   "recall": 0.9978998258243116,
+   "categories": {
+    "call": {
+     "tp": 1889481,
+     "fp": 3603,
+     "fn": 2113
+    },
+    "member": {
+     "tp": 2633639,
+     "fp": 1647,
+     "fn": 868
+    },
+    "yield": {
+     "tp": 35993,
+     "fp": 57,
+     "fn": 55
+    },
+    "new": {
+     "tp": 136405,
+     "fp": 7,
+     "fn": 26
+    },
+    "arrow": {
+     "tp": 300581,
+     "fp": 310,
+     "fn": 503
+    },
+    "binary": {
+     "tp": 487896,
+     "fp": 2516,
+     "fn": 598
+    },
+    "unary": {
+     "tp": 116171,
+     "fp": 275,
+     "fn": 276
+    },
+    "cast": {
+     "tp": 36822,
+     "fp": 441,
+     "fn": 457
+    },
+    "union_type": {
+     "tp": 92586,
+     "fp": 1448,
+     "fn": 1947
+    },
+    "non_null": {
+     "tp": 19877,
+     "fp": 834,
+     "fn": 493
+    },
+    "instantiation": {
+     "tp": 141,
+     "fp": 976,
+     "fn": 0
+    },
+    "spread": {
+     "tp": 42349,
+     "fp": 914,
+     "fn": 12
+    },
+    "function_type": {
+     "tp": 18389,
+     "fp": 1372,
+     "fn": 2755
+    },
+    "ternary": {
+     "tp": 61265,
+     "fp": 17,
+     "fn": 44
+    },
+    "parenthesized": {
+     "tp": 50355,
+     "fp": 41,
+     "fn": 17
+    },
+    "await": {
+     "tp": 125092,
+     "fp": 1245,
+     "fn": 1242
+    },
+    "intersection_type": {
+     "tp": 3296,
+     "fp": 19,
+     "fn": 76
+    },
+    "subscript": {
+     "tp": 68805,
+     "fp": 79,
+     "fn": 76
+    },
+    "type_predicate": {
+     "tp": 2739,
+     "fp": 13,
+     "fn": 25
+    },
+    "tuple_type": {
+     "tp": 5328,
+     "fp": 1,
+     "fn": 78
+    },
+    "parenthesized_type": {
+     "tp": 4027,
+     "fp": 28,
+     "fn": 56
+    },
+    "conditional_type": {
+     "tp": 2750,
+     "fp": 37,
+     "fn": 53
+    },
+    "type_operator": {
+     "tp": 15413,
+     "fp": 1156,
+     "fn": 1176
+    },
+    "type_assertion": {
+     "tp": 1807,
+     "fp": 37,
+     "fn": 13
+    },
+    "constructor_type": {
+     "tp": 112,
+     "fp": 9,
+     "fn": 13
+    },
+    "array_type": {
+     "tp": 54628,
+     "fp": 0,
+     "fn": 0
+    },
+    "import_type": {
+     "tp": 0,
+     "fp": 0,
+     "fn": 89
+    }
+   },
+   "repo": "CaptainEmpower/tree-sitter-typescript",
+   "branch": "master",
+   "sha": "986ee89ae112cb71fc8859a4e8b5a68a4fd4326a",
+   "date": "2026-12-11"
+  },
+  {
+   "name": "jkrinke/tree-sitter-typescript@semclore-1.1",
+   "files": 14533,
+   "filesWithErrors": 222,
+   "total": {
+    "tp": 6205945,
+    "fp": 17082,
+    "fn": 13063
+   },
+   "precision": 0.9972550336034216,
+   "recall": 0.9978995042296135,
+   "categories": {
+    "call": {
+     "tp": 1889481,
+     "fp": 3603,
+     "fn": 2113
+    },
+    "member": {
+     "tp": 2633637,
+     "fp": 1647,
+     "fn": 870
+    },
+    "yield": {
+     "tp": 35993,
+     "fp": 57,
+     "fn": 55
+    },
+    "new": {
+     "tp": 136405,
+     "fp": 7,
+     "fn": 26
+    },
+    "arrow": {
+     "tp": 300581,
+     "fp": 310,
+     "fn": 503
+    },
+    "binary": {
+     "tp": 487896,
+     "fp": 2516,
+     "fn": 598
+    },
+    "unary": {
+     "tp": 116171,
+     "fp": 275,
+     "fn": 276
+    },
+    "cast": {
+     "tp": 36822,
+     "fp": 441,
+     "fn": 457
+    },
+    "union_type": {
+     "tp": 92586,
+     "fp": 1448,
+     "fn": 1947
+    },
+    "non_null": {
+     "tp": 19877,
+     "fp": 834,
+     "fn": 493
+    },
+    "instantiation": {
+     "tp": 141,
+     "fp": 976,
+     "fn": 0
+    },
+    "spread": {
+     "tp": 42349,
+     "fp": 914,
+     "fn": 12
+    },
+    "function_type": {
+     "tp": 18389,
+     "fp": 1372,
+     "fn": 2755
+    },
+    "ternary": {
+     "tp": 61265,
+     "fp": 17,
+     "fn": 44
+    },
+    "parenthesized": {
+     "tp": 50355,
+     "fp": 41,
+     "fn": 17
+    },
+    "await": {
+     "tp": 125092,
+     "fp": 1245,
+     "fn": 1242
+    },
+    "intersection_type": {
+     "tp": 3296,
+     "fp": 19,
+     "fn": 76
+    },
+    "subscript": {
+     "tp": 68805,
+     "fp": 79,
+     "fn": 76
+    },
+    "type_predicate": {
+     "tp": 2739,
+     "fp": 13,
+     "fn": 25
+    },
+    "tuple_type": {
+     "tp": 5328,
+     "fp": 1,
+     "fn": 78
+    },
+    "parenthesized_type": {
+     "tp": 4027,
+     "fp": 28,
+     "fn": 56
+    },
+    "conditional_type": {
+     "tp": 2750,
+     "fp": 37,
+     "fn": 53
+    },
+    "type_operator": {
+     "tp": 15413,
+     "fp": 1156,
+     "fn": 1176
+    },
+    "type_assertion": {
+     "tp": 1807,
+     "fp": 37,
+     "fn": 13
+    },
+    "constructor_type": {
+     "tp": 112,
+     "fp": 9,
+     "fn": 13
+    },
+    "array_type": {
+     "tp": 54628,
+     "fp": 0,
+     "fn": 0
+    },
+    "import_type": {
+     "tp": 0,
+     "fp": 0,
+     "fn": 89
+    }
+   },
+   "repo": "jkrinke/tree-sitter-typescript",
+   "branch": "semclore-1.1",
+   "sha": "372ca0a929458cffd34d548c66599ba57fd5d952",
+   "date": "2026-12-14"
+  },
+  {
    "name": "tree-sitter/tree-sitter-typescript@master",
    "files": 14533,
    "filesWithErrors": 231,
@@ -2006,12 +2618,12 @@
    "files": 14533,
    "filesWithErrors": 239,
    "total": {
-    "tp": 6203106,
+    "tp": 6203108,
     "fp": 14567,
-    "fn": 15902
+    "fn": 15900
    },
-   "precision": 0.997657162092635,
-   "recall": 0.9974430005557157,
+   "precision": 0.9976571628462407,
+   "recall": 0.9974433221504136,
    "categories": {
     "call": {
      "tp": 1889325,
@@ -2069,9 +2681,9 @@
      "fn": 0
     },
     "spread": {
-     "tp": 42346,
+     "tp": 42348,
      "fp": 1,
-     "fn": 15
+     "fn": 13
     },
     "function_type": {
      "tp": 17767,
