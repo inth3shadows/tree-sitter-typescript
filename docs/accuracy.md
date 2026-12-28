@@ -173,14 +173,17 @@ The numbers above are for 9ebf7b4. The same lists, measured again later:
 Measured 2026-12-28 with the rules above, with the same files
 and tsc as above. The table includes upstream `master` and every fork on GitHub whose default
 branch has a grammar that differs from upstream: 18 of the 206 forks listed that day. The others
-are upstream as it was at some past commit. Each row is the tip of the default branch with its
-committed `typescript/src` and `tsx/src` compiled to wasm (tree-sitter-cli 0.25.10). Rows are
-sorted by wrong + missed. A fork's work on other branches is not measured.
+are upstream as it was at some past commit. grammar-grove is listed too: its README says it was
+forked from upstream and detached from the fork network, so GitHub doesn't list it. Each row is
+the tip of the default branch with its committed `typescript/src` and `tsx/src` compiled to wasm
+(tree-sitter-cli 0.25.10). Rows are sorted by wrong + missed. A fork's work on other branches is
+not measured.
 
 | Fork | Branch | Commit | Committed | Precision % | Recall % | Wrong | Missed | Error files |
 |---|---|---|---|---|---|---|---|---|
 | **this fork, main** | `main` | 21ca5ca | 2026-12-28 | 100.000 | 100.000 | 0 | 0 | 0 |
 | dokimasia | `master` | 839d520 | 2026-10-21 | 99.897 | 99.906 | 6,392 | 5,822 | 127 |
+| grammar-grove (detached, see above) | `main` | 5525e5a | 2026-12-26 | 99.883 | 99.887 | 7,258 | 7,023 | 1 |
 | volarized | `rift` | e61e859 | 2026-12-08 | 99.871 | 99.882 | 8,037 | 7,361 | 135 |
 | marionebl | `master` | 53071c9 | 2026-03-27 | 99.868 | 99.881 | 8,214 | 7,371 | 17 |
 | lzehrung | `codegraph-main` | 3329094 | 2026-12-27 | 99.862 | 99.872 | 8,572 | 7,984 | 11 |
@@ -203,9 +206,9 @@ sorted by wrong + missed. A fork's work on other branches is not measured.
 - marionebl's tip is the commit this fork started from, and its numbers match the fork-seed row
   above exactly. Upstream `master` matches the v0.23.2 release.
 - Since the measurement of 2026-11-18, lzehrung's branch moved from f0a42fe (8,865 wrong, 8,019
-  missed, 141 error files), and CaptainEmpower, jkrinke and volarized are new. The other 15 rows
-  are the same commits, with the same counts except etchpad's: 2 fewer missed, because a rest in a
-  destructuring assignment now counts as tsc's spread.
+  missed, 141 error files), and CaptainEmpower, grammar-grove, jkrinke and volarized are new. The
+  other 15 rows are the same commits, with the same counts except etchpad's: 2 fewer missed,
+  because a rest in a destructuring assignment now counts as tsc's spread.
 - Several forks change only queries, packaging or one construct, so their totals equal upstream.
 - plewg's committed parser may not have been regenerated from its grammar. That was not checked,
   so treat its row as a measurement of what the branch ships, not of its grammar.

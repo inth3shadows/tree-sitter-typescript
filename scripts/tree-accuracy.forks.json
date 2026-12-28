@@ -319,6 +319,159 @@
    "date": "2026-10-21"
   },
   {
+   "name": "grammar-grove/tree-sitter-typescript@main",
+   "files": 14533,
+   "filesWithErrors": 1,
+   "total": {
+    "tp": 6211985,
+    "fp": 7258,
+    "fn": 7023
+   },
+   "precision": 0.9988329769394764,
+   "recall": 0.9988707202177582,
+   "categories": {
+    "call": {
+     "tp": 1890173,
+     "fp": 1488,
+     "fn": 1421
+    },
+    "member": {
+     "tp": 2634101,
+     "fp": 632,
+     "fn": 406
+    },
+    "yield": {
+     "tp": 36048,
+     "fp": 0,
+     "fn": 0
+    },
+    "new": {
+     "tp": 136429,
+     "fp": 2,
+     "fn": 2
+    },
+    "arrow": {
+     "tp": 301079,
+     "fp": 1,
+     "fn": 5
+    },
+    "binary": {
+     "tp": 488027,
+     "fp": 469,
+     "fn": 467
+    },
+    "unary": {
+     "tp": 116183,
+     "fp": 264,
+     "fn": 264
+    },
+    "cast": {
+     "tp": 36919,
+     "fp": 360,
+     "fn": 360
+    },
+    "union_type": {
+     "tp": 93460,
+     "fp": 1112,
+     "fn": 1073
+    },
+    "spread": {
+     "tp": 42361,
+     "fp": 0,
+     "fn": 0
+    },
+    "function_type": {
+     "tp": 21144,
+     "fp": 0,
+     "fn": 0
+    },
+    "ternary": {
+     "tp": 61309,
+     "fp": 0,
+     "fn": 0
+    },
+    "non_null": {
+     "tp": 19886,
+     "fp": 484,
+     "fn": 484
+    },
+    "parenthesized": {
+     "tp": 50372,
+     "fp": 0,
+     "fn": 0
+    },
+    "await": {
+     "tp": 125092,
+     "fp": 1242,
+     "fn": 1242
+    },
+    "intersection_type": {
+     "tp": 3362,
+     "fp": 11,
+     "fn": 10
+    },
+    "subscript": {
+     "tp": 68824,
+     "fp": 59,
+     "fn": 57
+    },
+    "type_predicate": {
+     "tp": 2764,
+     "fp": 0,
+     "fn": 0
+    },
+    "tuple_type": {
+     "tp": 5402,
+     "fp": 0,
+     "fn": 4
+    },
+    "parenthesized_type": {
+     "tp": 4082,
+     "fp": 0,
+     "fn": 1
+    },
+    "instantiation": {
+     "tp": 141,
+     "fp": 0,
+     "fn": 0
+    },
+    "conditional_type": {
+     "tp": 2803,
+     "fp": 0,
+     "fn": 0
+    },
+    "type_operator": {
+     "tp": 15473,
+     "fp": 1112,
+     "fn": 1116
+    },
+    "constructor_type": {
+     "tp": 116,
+     "fp": 9,
+     "fn": 9
+    },
+    "type_assertion": {
+     "tp": 1807,
+     "fp": 13,
+     "fn": 13
+    },
+    "array_type": {
+     "tp": 54628,
+     "fp": 0,
+     "fn": 0
+    },
+    "import_type": {
+     "tp": 0,
+     "fp": 0,
+     "fn": 89
+    }
+   },
+   "repo": "grammar-grove/tree-sitter-typescript",
+   "branch": "main",
+   "sha": "5525e5aa98468421500205a4aa85bb8d4baa5014",
+   "date": "2026-12-26"
+  },
+  {
    "name": "volarized/tree-sitter-typescript@rift",
    "files": 14533,
    "filesWithErrors": 135,
