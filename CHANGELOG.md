@@ -4,7 +4,7 @@ Changes in this fork since tree-sitter/tree-sitter-typescript v0.23.2. Every cha
 `node-types.json` (a node added, renamed, moved or removed) is listed under **Node types**,
 because editor queries match on node names.
 
-## Unreleased
+## 0.25.7
 
 The parsers are the same as in 0.25.6, which reached crates.io and GitHub but not npm. On npm this
 version follows 0.25.5, so it also brings everything listed under 0.25.6.
