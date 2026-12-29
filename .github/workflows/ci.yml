@@ -71,8 +71,9 @@ jobs:
         # (Server 2025).
         # No macOS: its runner often never starts, and the job is cancelled after 15
         # minutes with no step run. The weekly release needs this workflow to pass on
-        # main, so one stall blocked it. build-npm.yml still builds and loads the npm
-        # package on both macOS architectures, for each release and rehearsal.
+        # main, so one stall blocked it. build-npm.yml still builds the npm package's
+        # binaries for both macOS architectures, and loads the Intel one, for each
+        # release and rehearsal.
         os: [ubuntu-latest, windows-2022]
     steps:
       - name: Checkout repository
